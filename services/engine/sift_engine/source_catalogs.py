@@ -6,6 +6,7 @@ import xml.etree.ElementTree as ET
 from urllib.parse import quote, urlencode
 
 from sift_engine.public_fetch import SourceError
+from sift_engine.named_catalogs import DataGov, Kaggle, requested_catalogs
 
 WB = "https://api.worldbank.org/v2"
 PMC = "https://www.ebi.ac.uk/europepmc/webservices/rest"
@@ -409,6 +410,8 @@ BACKENDS = {
         Bibliography(),
         Encyclopedia(),
         NewsIndex(),
+        Kaggle(),
+        DataGov(),
     )
 }
 
@@ -419,6 +422,8 @@ def choose_backend(kind, query, name=None):
             raise SourceError("Unknown public search backend.")
         return BACKENDS[name]
     if kind == "dataset":
+        if platforms := requested_catalogs(query):
+            return BACKENDS[platforms[0]]
         # Civic catalog covers local records across many disciplines. The global
         # indicator catalog is more relevant for country-level development data.
         indicator = {

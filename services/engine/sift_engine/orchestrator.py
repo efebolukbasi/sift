@@ -572,7 +572,9 @@ class Runner:
             if p["kind"] == "dataset"
             else p["query"]
         )
-        for req in research_sources.search_requests(p["kind"], query)[:3]:
+        for req in research_sources.search_requests(
+            p["kind"], query, question=question
+        )[:3]:
             s.progress(nid, "Searching " + req["backend"] + " for " + query)
             candidates = await self.network(nid, [req], "search")
             for rec in candidates:
@@ -647,13 +649,20 @@ class Runner:
                 )
         chosen = [lookup[k] for k in selected]
         if chosen:
-            acquired = await self.network(nid, chosen, "read")
+            acquired = await self.acquire_selected(nid, chosen)
             for record in acquired:
                 previous = s.restore("source-registry", record["id"], {})
                 s.source(nid, {**previous, **record, "included": True})
                 s.finding(
                     nid, "Saved " + record["title"] + " with a verified content hash."
                 )
+            distributions = [
+                d for record in acquired for d in record.get("distributions", [])
+            ]
+            if distributions:
+                for distribution in distributions:
+                    s.source(nid, distribution)
+                await self.read_candidates(nid, query, distributions, identifiers)
             return bool(acquired)
         return False
 

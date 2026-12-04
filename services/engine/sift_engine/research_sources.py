@@ -16,6 +16,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from sift_engine.named_catalogs import read_catalog_record, requested_catalogs
 from sift_engine.public_fetch import MAX_BYTES, SourceError, get_public, public_url
 from sift_engine.responses import SECRET
 from sift_engine.source_catalogs import (
@@ -147,14 +148,19 @@ def search_request(kind, query, backend=None):
     return dict(kind=kind, query=query, backend=adapter.name, url=url, fetch_url=url)
 
 
-def search_requests(kind, query):
+def search_requests(kind, query, *, question=""):
+    names = requested_catalogs(question or query) if kind == "dataset" else []
+    if names:
+        return [search_request(kind, query, name) for name in names]
     first = search_request(kind, query)
     return [
         first,
         *[
             search_request(kind, query, name)
             for name, a in BACKENDS.items()
-            if a.kind == kind and name != first["backend"]
+            if a.kind == kind
+            and name != first["backend"]
+            and not getattr(a, "targeted", False)
         ],
     ]
 
@@ -277,6 +283,8 @@ def _artifact(source, payload):
     kind = source["format"]
     raw = payload.body
     note = {}
+    if kind in {"data-gov-record", "kaggle-record"}:
+        return read_catalog_record(source, _text(raw))
     if kind == "indicator":
         result = json.loads(_text(raw))
         page, data = result
@@ -700,6 +708,8 @@ def _acquire(project, source):
         quality=quality,
         citation=f"{source['title']}. {source['publisher']}. Retrieved {retrieved[:10]}. {source['url']}",
     )
+    if quality.get("metadata_only"):
+        record["license"] = quality["license"]
     # Serialize the capacity check with the index update across acquisition workers.
     with closing(_index(root)) as db, db:
         db.execute("BEGIN IMMEDIATE")
@@ -723,4 +733,29 @@ def _acquire(project, source):
         _put_data(path, blob)
         if raw_path != path:
             _put_data(raw_path, payload.body)
+        if quality.get("distribution_urls"):
+            record["distributions"] = []
+            for href in quality["distribution_urls"]:
+                proposal = _proposal(
+                    dict(
+                        candidate(
+                            "dataset",
+                            source["title"] + " · CSV",
+                            source["url"],
+                            href,
+                            source["publisher"],
+                            record["license"],
+                            "Publisher-listed CSV distribution.",
+                            format="csv",
+                            identifier=source["identifier"],
+                            license_url=source["url"],
+                        ),
+                        catalog=source["catalog"],
+                        parent_source=source["id"],
+                    ),
+                    "distribution",
+                )
+                saved = _save(db, proposal)
+                if saved.get("format") == "csv":
+                    record["distributions"].append(saved)
         return _save(db, record)
