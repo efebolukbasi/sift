@@ -14,6 +14,7 @@ from fastapi import HTTPException
 
 from sift_engine.kernel import Kernel
 from sift_engine.responses import redact
+from sift_engine.research_sources import list_sources
 
 
 def stamp():
@@ -285,6 +286,7 @@ class Project(Notebook):
             "run": self.run_id,
             "kernel": "ready" if self.kernel.alive else "offline",
             "active_cell": self.active_cell,
+            "sources": list_sources(self.folder),
             "cells": self.nb.cells,
             "events": [dict(e) for e in reversed(events)],
         }
