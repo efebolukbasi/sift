@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { ChevronRight, ShieldCheck } from "lucide-react";
 import { Button, Dialog, Input } from "./ui";
+import { KeychainHint } from "./Providers";
 import {
   defaultModels,
   modelNames,
@@ -178,6 +179,7 @@ export function ResearchSetup({
         <Button
           type="submit"
           variant="primary"
+          aria-describedby={pending ? "run-keychain-hint" : undefined}
           disabled={!valid || !profile || pending || !connected}
         >
           {pending
@@ -190,6 +192,11 @@ export function ResearchSetup({
                 ? "Resume paid run"
                 : "Start paid run"}
         </Button>
+        <KeychainHint
+          pending={pending}
+          profile={chosen}
+          id="run-keychain-hint"
+        />
       </form>
     </Dialog>
   );

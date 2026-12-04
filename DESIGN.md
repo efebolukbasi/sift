@@ -41,6 +41,7 @@ Each task row shows confirmed model spend with up to nine decimal places. Reserv
 - [New project and starter](https://www.figma.com/design/eYLNKPDydVXwbpQfEcwbx3/Sift-Desktop-UI?node-id=24-187)
 - [Research workspace](https://www.figma.com/design/eYLNKPDydVXwbpQfEcwbx3/Sift-Desktop-UI?node-id=25-4)
 - [Run setup](https://www.figma.com/design/eYLNKPDydVXwbpQfEcwbx3/Sift-Desktop-UI?node-id=19-234)
+- [Saved-key access during run setup and connection testing](https://www.figma.com/design/eYLNKPDydVXwbpQfEcwbx3/Sift-Desktop-UI?node-id=39-244)
 - [Role model overrides](https://www.figma.com/design/eYLNKPDydVXwbpQfEcwbx3/Sift-Desktop-UI?node-id=24-3)
 - [Research graph](https://www.figma.com/design/eYLNKPDydVXwbpQfEcwbx3/Sift-Desktop-UI?node-id=19-2)
 - [Results ledger](https://www.figma.com/design/eYLNKPDydVXwbpQfEcwbx3/Sift-Desktop-UI?node-id=20-5)

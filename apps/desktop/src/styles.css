@@ -1385,6 +1385,16 @@ td {
   gap: var(--space-8);
   align-items: center;
 }
+.keychain-guidance {
+  display: block;
+  max-width: 48ch;
+  font-size: var(--type-13);
+  line-height: 1.5;
+  color: var(--color-secondary);
+}
+.provider-info .keychain-guidance {
+  margin-top: var(--space-8);
+}
 .provider-actions {
   margin-left: auto;
   flex-wrap: wrap;

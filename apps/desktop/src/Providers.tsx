@@ -33,6 +33,27 @@ const endpoints: Record<Kind, string> = {
   anthropic: "https://api.anthropic.com/v1",
   gemini: "https://generativelanguage.googleapis.com/v1beta",
 };
+export function KeychainHint({
+  pending,
+  profile,
+  id,
+}: {
+  pending: boolean;
+  profile?: Profile;
+  id: string;
+}) {
+  const show = pending && profile?.has_key;
+  return (
+    <span
+      role="status"
+      id={id}
+      className={show ? "keychain-guidance" : "sr-only"}
+    >
+      {show &&
+        "If your system asks to use the saved API key, respond in the keychain dialog. It may be behind Sift."}
+    </span>
+  );
+}
 export function Settings() {
   const [items, setItems] = useState<Profile[]>([]),
     [open, setOpen] = useState(false),
@@ -156,6 +177,11 @@ export function Settings() {
                 {names[p.kind]} · {p.model}
               </p>
               <small>{p.endpoint}</small>
+              <KeychainHint
+                pending={busy === p.id}
+                profile={p}
+                id={"keychain-" + p.id}
+              />
             </div>
             <div className="provider-actions">
               {testError.id === p.id && (
@@ -171,6 +197,9 @@ export function Settings() {
               )}
               <Button
                 data-command={"Test " + p.name}
+                aria-describedby={
+                  busy === p.id ? "keychain-" + p.id : undefined
+                }
                 disabled={!!busy}
                 onClick={() => test(p)}
               >

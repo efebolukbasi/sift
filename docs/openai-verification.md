@@ -28,6 +28,8 @@ Verification checks overlapping branch execution, a Critic send-back, a Replicat
 
 ## Minimum-wage panel and cap refusal
 
+To repeat the published study in the desktop app, test the saved provider in Settings, start a project with the published question, and attach the public panel. In **Configure run**, choose that provider, a $2.91 run limit and a $3 project limit. Once the report is complete, choose **New run** in the same project and set a $0.04 run limit. Both desktop runs in the published study used the default role models. The exact call at which the budget stops depends on the usage and reservations in that run. If macOS requests access to the saved provider, respond in its Keychain dialog. [Study inputs, findings and screenshots](studies/minimum-wage/README.md)
+
 The wage-panel verifier runs the checked-in study twice in a single project. The full study has a $2.91 run limit. The second run uses a smaller limit derived from the first Lead reservation and the project's shared memory, up to $0.09. Both runs share a $3.00 project limit. The second run assigns a mini model to the Lead and a full model to branch agents so the exported trace can show a paid call followed by a pre-dispatch refusal.
 
 Build the current macOS app, save an official OpenAI keychain profile with access to both models, and choose an absolute private output directory. The driver creates its `wage-panel` child exclusively. Repeating the command for the same directory stops before another project starts.

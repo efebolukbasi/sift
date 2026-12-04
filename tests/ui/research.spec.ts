@@ -370,6 +370,79 @@ test("live graph controls, costs, full trace and report provenance", async ({
     ),
   ).toBe(true);
 });
+
+test("pending saved-key invocations identify the system dialog for run setup and connection tests", async ({
+  page,
+}) => {
+  await workspace(page, null);
+  let finish: () => void;
+  await page.exposeFunction(
+    "waitForProvider",
+    () =>
+      new Promise<void>((resolve) => {
+        finish = resolve;
+      }),
+  );
+  await page.evaluate(() => {
+    const target = window as unknown as {
+      waitForProvider: () => Promise<void>;
+      __TAURI_INTERNALS__: {
+        invoke: (cmd: string, args?: unknown) => Promise<unknown>;
+      };
+    };
+    const invoke = target.__TAURI_INTERNALS__.invoke;
+    target.__TAURI_INTERNALS__.invoke = async (cmd, args) => {
+      if (cmd === "provider_action") return target.waitForProvider();
+      if (cmd === "provider_list")
+        return [
+          ...((await invoke(cmd, args)) as object[]),
+          {
+            id: "local",
+            name: "Local connection",
+            kind: "compatible",
+            endpoint: "http://127.0.0.1:8080/v1",
+            model: "local",
+            has_key: false,
+          },
+        ];
+      return invoke(cmd, args);
+    };
+  });
+  const guidance = /respond in the keychain dialog/;
+  await page
+    .getByRole("button", { name: "Configure run", exact: true })
+    .click();
+  const setup = page.getByRole("dialog", { name: "Start research run" });
+  await expect(setup.getByRole("status")).toBeEmpty();
+  await setup.getByRole("button", { name: "Start paid run" }).click();
+  await expect(setup.getByRole("status")).toHaveText(guidance);
+  await expect(
+    setup.getByRole("button", { name: "Connecting…" }),
+  ).toHaveAccessibleDescription(guidance);
+  await screenshot(page, "keychain-start");
+  finish!();
+  await expect(setup).toBeHidden();
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  const remote = page
+    .locator(".provider")
+    .filter({ hasText: "Research connection" });
+  const local = page
+    .locator(".provider")
+    .filter({ hasText: "Local connection" });
+  await remote.getByRole("button", { name: "Test connection" }).click();
+  await expect(
+    remote.getByRole("button", { name: "Testing…" }),
+  ).toHaveAccessibleDescription(guidance);
+  await expect(remote.getByRole("status")).toHaveText(guidance);
+  await screenshot(page, "keychain-test");
+  finish!();
+  await expect(remote.getByRole("status")).toBeEmpty();
+  await local.getByRole("button", { name: "Test connection" }).click();
+  await expect(local.getByRole("button", { name: "Testing…" })).toBeDisabled();
+  await expect(local.getByRole("status")).toBeEmpty();
+  finish!();
+  await expect(local.getByText("Connected", { exact: true })).toBeVisible();
+});
 test("paper account and public quote require separate user actions", async ({
   page,
 }) => {
