@@ -6,9 +6,25 @@ use std::{
     sync::Mutex,
 };
 use tauri::Manager;
+mod providers;
+#[derive(Clone, serde::Serialize)]
+struct Session {
+    url: String,
+    token: String,
+}
+#[tauri::command]
+fn engine_session(engine: tauri::State<'_, Engine>) -> Result<Session, String> {
+    engine
+        .session
+        .lock()
+        .unwrap()
+        .clone()
+        .ok_or("Local engine is starting.".into())
+}
 
 #[derive(Default)]
 struct Engine {
+    session: Mutex<Option<Session>>,
     child: Mutex<Option<Child>>,
     status: Mutex<String>,
 }
@@ -36,6 +52,13 @@ fn engine_command() -> Result<Command, String> {
 
 fn start_engine(app: tauri::AppHandle) -> Result<(), String> {
     let mut child = engine_command()?
+        .env(
+            "SIFT_DATA_DIR",
+            app.path()
+                .app_local_data_dir()
+                .map_err(|e| e.to_string())?
+                .join("lab"),
+        )
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::inherit())
@@ -49,11 +72,19 @@ fn start_engine(app: tauri::AppHandle) -> Result<(), String> {
         .read_line(&mut line)
         .map_err(|e| e.to_string())?;
     let ready: serde_json::Value = serde_json::from_str(&line).map_err(|e| e.to_string())?;
-    ready
+    let port = ready
         .get("port")
         .and_then(|p| p.as_u64())
         .filter(|p| (1..=65535).contains(p))
         .ok_or("Invalid readiness message")?;
+    let token = ready
+        .get("token")
+        .and_then(|v| v.as_str())
+        .ok_or("Missing session token")?;
+    *state.session.lock().unwrap() = Some(Session {
+        url: format!("http://127.0.0.1:{port}"),
+        token: token.to_string(),
+    });
     Ok(())
 }
 
@@ -85,7 +116,14 @@ fn main() {
             });
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![engine_status])
+        .invoke_handler(tauri::generate_handler![
+            engine_status,
+            engine_session,
+            providers::provider_list,
+            providers::provider_save,
+            providers::provider_remove,
+            providers::provider_action
+        ])
         .build(tauri::generate_context!())
         .expect("Sift could not open its window")
         .run(|app, event| {

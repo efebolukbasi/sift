@@ -1325,6 +1325,10 @@ version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
     { name = "fastapi" },
+    { name = "httpx" },
+    { name = "ipykernel" },
+    { name = "jupyter-client" },
+    { name = "nbformat" },
     { name = "uvicorn", extra = ["standard"] },
 ]
 
@@ -1333,10 +1337,7 @@ bundle = [
     { name = "pyinstaller" },
 ]
 dev = [
-    { name = "httpx" },
-    { name = "ipykernel" },
     { name = "nbclient" },
-    { name = "nbformat" },
     { name = "pytest" },
     { name = "ruff" },
 ]
@@ -1344,16 +1345,17 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "fastapi", specifier = ">=0.115,<1" },
+    { name = "httpx", specifier = ">=0.27,<1" },
+    { name = "ipykernel", specifier = ">=6.29,<8" },
+    { name = "jupyter-client", specifier = ">=8,<9" },
+    { name = "nbformat", specifier = ">=5.10,<6" },
     { name = "uvicorn", extras = ["standard"], specifier = ">=0.32,<1" },
 ]
 
 [package.metadata.requires-dev]
 bundle = [{ name = "pyinstaller", specifier = ">=6.12,<7" }]
 dev = [
-    { name = "httpx", specifier = ">=0.27,<1" },
-    { name = "ipykernel", specifier = ">=6.29,<8" },
     { name = "nbclient", specifier = ">=0.10,<1" },
-    { name = "nbformat", specifier = ">=5.10,<6" },
     { name = "pytest", specifier = ">=8,<10" },
     { name = "ruff", specifier = "==0.11.13" },
 ]

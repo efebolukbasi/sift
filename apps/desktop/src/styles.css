@@ -1357,3 +1357,44 @@ td {
   top: var(--titlebar);
   z-index: 9;
 }
+
+.provider-heading {
+  padding-bottom: var(--space-16);
+  border-bottom: 1px solid var(--color-border);
+}
+.provider-empty {
+  padding: var(--space-24);
+  margin-top: var(--space-24);
+}
+.provider-empty h3 {
+  margin-top: var(--space-12);
+}
+.provider-empty p,
+.provider-info small {
+  color: var(--color-secondary);
+  margin-top: var(--space-4);
+}
+.provider-info {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.provider-actions,
+.key-hint {
+  display: flex;
+  gap: var(--space-8);
+  align-items: center;
+}
+.provider-actions {
+  margin-left: auto;
+  flex-wrap: wrap;
+}
+.provider-form {
+  gap: var(--space-12);
+}
+.form-error {
+  color: var(--color-error);
+  overflow-wrap: anywhere;
+}
+.confirm-actions {
+  margin-top: var(--space-20);
+}

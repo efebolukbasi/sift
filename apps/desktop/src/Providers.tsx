@@ -1,0 +1,283 @@
+import { useEffect, useState, type FormEvent } from "react";
+import { Cable, Check, KeyRound, Plus, Trash2 } from "lucide-react";
+import {
+  Badge,
+  Button,
+  Dialog,
+  Heading,
+  IconButton,
+  Input,
+  Panel,
+  StatusDot,
+} from "./ui";
+import {
+  message,
+  native,
+  profiles,
+  removeProfile,
+  saveProfile,
+  useProvider,
+  type Config,
+  type Kind,
+  type Profile,
+} from "./native";
+const names: Record<Kind, string> = {
+  compatible: "Compatible endpoint",
+  anthropic: "Anthropic",
+  gemini: "Google Gemini",
+};
+const endpoints: Record<Kind, string> = {
+  compatible: "http://127.0.0.1:8080/v1",
+  anthropic: "https://api.anthropic.com/v1",
+  gemini: "https://generativelanguage.googleapis.com/v1beta",
+};
+export function Settings() {
+  const [items, setItems] = useState<Profile[]>([]),
+    [open, setOpen] = useState(false),
+    [removing, setRemoving] = useState<Profile | null>(null),
+    [busy, setBusy] = useState(""),
+    [error, setError] = useState(""),
+    [tested, setTested] = useState<string[]>([]);
+  const [config, setConfig] = useState<Config>({
+      name: "",
+      kind: "compatible",
+      model: "",
+      endpoint: endpoints.compatible,
+    }),
+    [key, setKey] = useState("");
+  useEffect(() => {
+    void profiles()
+      .then(setItems)
+      .catch((e) => setError(message(e)));
+  }, []);
+  const field = (k: keyof Config, v: string) =>
+    setConfig((c) => ({ ...c, [k]: v }));
+  function close() {
+    if (busy === "save") return;
+    setOpen(false);
+    setKey("");
+    setError("");
+  }
+  async function save(e: FormEvent) {
+    e.preventDefault();
+    setError("");
+    setBusy("save");
+    try {
+      const p = await saveProfile(config, key);
+      setItems((v) => [...v, p]);
+      setKey("");
+      setOpen(false);
+    } catch (e) {
+      setError(message(e));
+    } finally {
+      setBusy("");
+    }
+  }
+  async function test(p: Profile) {
+    setBusy(p.id);
+    setError("");
+    setTested((t) => t.filter((id) => id !== p.id));
+    try {
+      await useProvider(p.id, null);
+      setTested((t) => [...t, p.id]);
+    } catch (e) {
+      setError(message(e));
+    } finally {
+      setBusy("");
+    }
+  }
+  async function remove() {
+    if (!removing) return;
+    setBusy("remove");
+    try {
+      await removeProfile(removing.id);
+      setItems(items.filter((p) => p.id !== removing.id));
+      setRemoving(null);
+    } catch (e) {
+      setError(message(e));
+    } finally {
+      setBusy("");
+    }
+  }
+  return (
+    <section className="page settings">
+      <Heading
+        title="Settings"
+        description="Manage the model connections available to this workspace."
+      />
+      <div className="settings-content">
+        <div className="row spread provider-heading">
+          <h2>Provider connections</h2>
+          <Button
+            variant="primary"
+            onClick={() => {
+              setError("");
+              setKey("");
+              setConfig({
+                name: "",
+                kind: "compatible",
+                endpoint: endpoints.compatible,
+                model: "",
+              });
+              setOpen(true);
+            }}
+          >
+            <Plus />
+            Add provider
+          </Button>
+        </div>
+        {!items.length && (
+          <Panel className="provider-empty">
+            <Cable />
+            <h3>Connect a model</h3>
+            <p>
+              Use a local model or your own provider account to run an
+              experiment.
+            </p>
+          </Panel>
+        )}
+        {items.map((p) => (
+          <div className="provider" key={p.id}>
+            <Cable />
+            <div className="provider-info">
+              <h3>{p.name}</h3>
+              <p>
+                {names[p.kind]} · {p.model}
+              </p>
+              <small>{p.endpoint}</small>
+            </div>
+            <div className="provider-actions">
+              {tested.includes(p.id) && (
+                <Badge>
+                  <StatusDot />
+                  Connected
+                </Badge>
+              )}
+              <Button disabled={!!busy} onClick={() => test(p)}>
+                {busy === p.id ? "Testing…" : "Test connection"}
+              </Button>
+              <IconButton
+                label={"Remove " + p.name}
+                onClick={() => setRemoving(p)}
+              >
+                <Trash2 />
+              </IconButton>
+            </div>
+          </div>
+        ))}
+        {error && !open && !removing && (
+          <p role="alert" className="form-error">
+            {error}
+          </p>
+        )}
+      </div>
+      <Dialog
+        open={open}
+        onOpenChange={(v) => {
+          if (!v) close();
+        }}
+        title="Add provider"
+      >
+        <form className="project-form provider-form" onSubmit={save}>
+          <label>
+            Interface
+            <select
+              className="input"
+              value={config.kind}
+              onChange={(e) => {
+                const kind = e.target.value as Kind;
+                setKey("");
+                setConfig((c) => ({ ...c, kind, endpoint: endpoints[kind] }));
+              }}
+            >
+              {Object.entries(names).map(([v, n]) => (
+                <option value={v} key={v}>
+                  {n}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Connection name
+            <Input
+              value={config.name}
+              onChange={(e) => field("name", e.target.value)}
+              placeholder="Local research model"
+              required
+              maxLength={120}
+            />
+          </label>
+          <label>
+            Endpoint
+            <Input
+              type="url"
+              value={config.endpoint}
+              onChange={(e) => field("endpoint", e.target.value)}
+              required
+            />
+          </label>
+          <label>
+            Model
+            <Input
+              value={config.model}
+              onChange={(e) => field("model", e.target.value)}
+              placeholder="Model identifier"
+              required
+              maxLength={160}
+            />
+          </label>
+          <label>
+            API key
+            <Input
+              type="password"
+              autoComplete="off"
+              spellCheck={false}
+              value={key}
+              onChange={(e) => setKey(e.target.value)}
+              placeholder="Optional for local endpoints"
+              disabled={!native}
+            />
+          </label>
+          <p className="key-hint">
+            <KeyRound />
+            {native
+              ? "Keys are stored in your system keychain."
+              : "Open the desktop app to save a connection."}
+          </p>
+          {error && (
+            <p role="alert" className="form-error">
+              {error}
+            </p>
+          )}
+          <Button
+            type="submit"
+            variant="primary"
+            disabled={
+              !native || !!busy || !config.name.trim() || !config.model.trim()
+            }
+          >
+            {busy === "save" ? "Saving…" : "Save connection"}
+          </Button>
+        </form>
+      </Dialog>
+      <Dialog
+        open={!!removing}
+        onOpenChange={(v) => {
+          if (!v) setRemoving(null);
+        }}
+        title="Remove connection"
+      >
+        <p>
+          Remove {removing?.name} and its saved credential from this device?
+        </p>
+        {error && <p role="alert">{error}</p>}
+        <div className="actions confirm-actions">
+          <Button onClick={() => setRemoving(null)}>Cancel</Button>
+          <Button disabled={!!busy} onClick={remove}>
+            Remove connection
+          </Button>
+        </div>
+      </Dialog>
+    </section>
+  );
+}

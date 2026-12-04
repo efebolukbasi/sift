@@ -7,6 +7,7 @@ import threading
 import uvicorn
 
 from sift_engine.api import app
+from sift_engine.security import SESSION
 
 
 async def serve() -> None:
@@ -22,7 +23,7 @@ async def serve() -> None:
         if task.done():
             await task
             raise RuntimeError("Engine failed to start")
-        print(json.dumps({"port": sock.getsockname()[1]}), flush=True)
+        print(json.dumps({"port": sock.getsockname()[1], "token": SESSION}), flush=True)
 
         def watch_parent() -> None:
             sys.stdin.buffer.read()

@@ -499,37 +499,7 @@ export function Compare({ onSource }: { onSource: (b: Branch) => void }) {
     </section>
   );
 }
-export function Settings() {
-  return (
-    <section className="page settings">
-      <Heading
-        title="Settings"
-        description="Manage the model connections available to this workspace."
-      />
-      <div className="settings-content">
-        <h2>Providers</h2>
-        <p>
-          Provider setup arrives in the next milestone. Credentials will use
-          your system keychain.
-        </p>
-        {[
-          ["Compatible endpoint", "Hosted or local model endpoint."],
-          ["Anthropic", "Native messages interface."],
-          ["Google Gemini", "Native content generation interface."],
-        ].map(([a, b]) => (
-          <div className="provider" key={a}>
-            <Cable />
-            <div>
-              <h3>{a}</h3>
-              <p>{b}</p>
-            </div>
-            <span>Planned</span>
-          </div>
-        ))}
-      </div>
-    </section>
-  );
-}
+export { Settings } from "./Providers";
 export function Gallery() {
   const [open, setOpen] = useState(false),
     [tab, setTab] = useState("a");

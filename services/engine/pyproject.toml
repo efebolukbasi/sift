@@ -2,9 +2,9 @@
 name = "sift-engine"
 version = "0.1.0"
 requires-python = ">=3.11"
-dependencies = ["fastapi>=0.115,<1", "uvicorn[standard]>=0.32,<1"]
+dependencies = ["fastapi>=0.115,<1", "uvicorn[standard]>=0.32,<1", "httpx>=0.27,<1", "ipykernel>=6.29,<8", "nbformat>=5.10,<6", "jupyter-client>=8,<9"]
 [dependency-groups]
-dev = ["pytest>=8,<10", "httpx>=0.27,<1", "ruff==0.11.13", "nbclient>=0.10,<1", "nbformat>=5.10,<6", "ipykernel>=6.29,<8"]
+dev = ["pytest>=8,<10", "ruff==0.11.13", "nbclient>=0.10,<1"]
 bundle = ["pyinstaller>=6.12,<7"]
 [tool.pytest.ini_options]
 pythonpath = ["."]
