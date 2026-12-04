@@ -851,3 +851,91 @@ def test_transient_source_retry_requires_distinct_exact_consent(
             await lab.close()
 
     asyncio.run(check())
+
+
+def test_purpose_is_not_a_finding_and_critic_can_quote_another_observation(
+    tmp_path, monkeypatch
+):
+    from sift_engine.research_tools import Quotation, ReadingCheck
+    from sift_engine.study_sources import can_cite_passage, result_quotation
+
+    purpose = "We present findings from twelve interviews to better understand access to community services."
+    method = (
+        "The focus groups gathered insights regarding access to community services."
+    )
+    observation = "Residents reported that shorter travel times made home appointments more accessible."
+    assert not can_cite_passage({"text": purpose, "section": "discussion"})
+    assert not can_cite_passage({"text": method, "section": "conclusions"})
+    assert result_quotation({"text": observation, "section": "results"})
+    lab, s = create(tmp_path)
+    s.add("source-review", "critic", "Review")
+    s.checkpoint(
+        "reading",
+        "passages",
+        [
+            {
+                "id": "P1",
+                "title": "Field study",
+                "source": "first",
+                "text": "Residents described difficulty reaching the clinics during the rainy season.",
+                "section": "results",
+            },
+            {
+                "id": "P2",
+                "title": "Field study",
+                "source": "first",
+                "text": observation,
+                "section": "results",
+            },
+            {
+                "id": "P3",
+                "title": "Another paper",
+                "source": "other",
+                "text": "Participants preferred appointments scheduled during the afternoon.",
+                "section": "results",
+            },
+            {
+                "id": "P4",
+                "title": "Field study",
+                "source": "first",
+                "text": purpose,
+                "section": "discussion",
+            },
+        ],
+    )
+    s.checkpoint(
+        "reading",
+        "readings",
+        {
+            "nominated": ["P1"],
+            "findings": [
+                {
+                    "passage_id": "P1",
+                    "interpretation": "Travel to care was impossible for everyone.",
+                }
+            ],
+        },
+    )
+
+    async def ask(*args, **kwargs):
+        if args[2] == "verify_citations":
+            return ReadingCheck(
+                accepted=[],
+                limitation="The passage does not support the claim about all residents.",
+            )
+        assert args[2] == "verify_quotation"
+        assert [p["id"] for p in args[4]["passages"]] == ["P2"]
+        return Quotation(
+            passage_id="P2",
+            reason="The residents linked shorter travel to accessible care.",
+        )
+
+    r = Runner(s, connection())
+    monkeypatch.setattr(r, "ask", ask)
+    try:
+        asyncio.run(r.stage_source_review(s.node("source-review")))
+        assert s.restore("source-review", "accepted") == [
+            {"passage_id": "P2", "interpretation": "", "extractive": True}
+        ]
+    finally:
+        asyncio.run(lab.close())

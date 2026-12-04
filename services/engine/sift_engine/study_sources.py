@@ -172,6 +172,37 @@ REJECTS_RELEVANCE = re.compile(
 )
 
 
+PURPOSE_OR_METHOD = re.compile(
+    r"^(?:the |this |our |we )?(?:study|research|trial|paper|analysis|review|project)?\s*"
+    r"(?:aim(?:s|ed)? (?:to|at)|seek(?:s)? to|sought to|was designed to|was conducted (?:to|as|in)|"
+    r"was undertaken to|was carried out|investigat(?:e|es|ed) whether|examin(?:e|es|ed) whether|"
+    r"(?:used|employed|conducted|recruited|enrolled|interviewed|surveyed|collected)\b)"
+    r"|^(?:we|this (?:study|paper|article)) (?:present|report|summari[sz]e|describe)s? "
+    r"(?:the |our )?(?:findings|results|data).{0,110}\b(?:to|in order to) (?:better )?(?:understand|examine|assess|explore|evaluate|identify|investigate)"
+    r"|\b(?:aim|purpose|objective|goal) (?:of (?:this|the|our) (?:study|work|analysis|research) )?(?:was|is) to\b"
+    r"|\b(?:gathered|sought|collected) (?:insights?|information|data) (?:about|on|regarding|from)\b"
+    r"|^(?:we|researchers|investigators) (?:assembled|conducted|ran|performed|interviewed|recruited|enrolled)\b"
+    r"|\b(?:participants|respondents|patients|subjects) were (?:recruited|enrolled|interviewed|randomi[sz]ed|assigned)\b",
+    re.I,
+)
+FINDING_RELATION = re.compile(
+    r"\b(?:depend(?:s|ed|ent)? (?:on|upon)|associated with|because|conditional on|provided that|"
+    r"(?:greater|lower|higher|more|less) (?:than|likely)|(?:would|could) be .{0,45} if|"
+    r"preferred|reduced|increased|decreased|improved|worsened|predicted|was linked to)\b",
+    re.I,
+)
+
+
+def purpose_or_method(sentence):
+    # A clause reporting an actual result can follow a methods clause. Keep
+    # the result if it explicitly states what was found in the same sentence.
+    return bool(PURPOSE_OR_METHOD.search(sentence)) and not re.search(
+        r"\b(?:and|but|which) (?:we )?(?:found|showed|revealed|observed|demonstrated)\b",
+        sentence,
+        re.I,
+    )
+
+
 def can_cite_passage(record):
     text = " ".join(str(record.get("text", "")).split()).strip()
     title = " ".join(str(record.get("title", "")).split()).strip()
@@ -188,6 +219,10 @@ def can_cite_passage(record):
         re.I,
     ):
         return False
+    if all(
+        purpose_or_method(sentence) for sentence in re.split(r"(?<=[.!?])\s+", text)
+    ):
+        return False
     if len(text.split()) < 6:
         return False
     # Publisher headers commonly lack final sentence punctuation. Exclude
@@ -195,8 +230,42 @@ def can_cite_passage(record):
     return bool(re.search(r"[.!?][\s\"'”)\]]*$", text))
 
 
+def result_quotation(record):
+    if not can_cite_passage(record):
+        return False
+    # A Results heading is context, not evidence; the sentence itself must say
+    # what happened or what people observed, valued, or experienced.
+    text = record["text"]
+    if (
+        record.get("section", "")
+        .lower()
+        .startswith(("method", "objective", "background", "introduction"))
+    ):
+        return False
+    return bool(
+        FINDING_RELATION.search(text)
+        or re.search(
+            r"\b(?:found|observed|reported|experienced|showed|preferred|valued|stated|"
+            r"perceived|described|identified|explained|demonstrated|produced|estimated|"
+            r"agreed|disagreed|indicated|expressed|revealed|positively|negatively)\b"
+            r"|\b(?:no|little|greater|lower|higher) (?:significant |clear )?(?:difference|association|effect|change|risk)\b",
+            text,
+            re.I,
+        )
+    )
+
+
 def ranked_passages(text, question, title="", publisher_title_first=False):
-    terms = set(re.findall(r"[a-z]{4,}", question.lower())) - STOP_WORDS
+    terms = {
+        w[:5] for w in set(re.findall(r"[a-z]{4,}", question.lower())) - STOP_WORDS
+    }
+    seeks_factors = bool(
+        re.search(
+            r"\b(?:factors|conditions|barriers|predictors|determines|drivers|influences)\b",
+            question,
+            re.I,
+        )
+    )
     section = "text"
     candidates = []
     for position, paragraph in enumerate(re.split(r"\n+", text.strip())):
@@ -212,21 +281,15 @@ def ranked_passages(text, question, title="", publisher_title_first=False):
         if not paragraph or len(paragraph) < 36:
             continue
         sentences = re.split(r"(?<=[.!?])\s+(?=[A-Z0-9\u201c])", paragraph)
-        for i, line in enumerate(sentences):
+        for line in sentences:
             if len(line) < 30:
                 continue
             passage = line.strip()
             if len(passage) > 550:
                 continue
-            if (
-                len(passage) < 160
-                and i + 1 < len(sentences)
-                and len(passage) + len(sentences[i + 1]) < 420
-            ):
-                passage += " " + sentences[i + 1]
             if not can_cite_passage({"text": passage, "title": title}):
                 continue
-            tokens = set(re.findall(r"[a-z]{4,}", passage.lower()))
+            tokens = {w[:5] for w in re.findall(r"[a-z]{4,}", passage.lower())}
             overlap = len(terms & tokens)
             substance = bool(RESULT_WORDS.search(passage))
             outcome = section.startswith(
@@ -238,6 +301,7 @@ def ranked_passages(text, question, title="", publisher_title_first=False):
             )
             score = (
                 min(overlap, 5) * 2
+                + (7 if seeks_factors and FINDING_RELATION.search(passage) else 0)
                 + 9 * outcome
                 + 4 * discussion
                 + 4 * substance
@@ -247,7 +311,7 @@ def ranked_passages(text, question, title="", publisher_title_first=False):
     # Prioritize result-bearing passages while preserving coverage across sections.
     selected = []
     counts = {}
-    for _ in range(5):
+    for _ in range(7):
         remaining = [
             x
             for x in candidates
@@ -315,9 +379,9 @@ def passages(store):
                     "section": section,
                 }
             )
-            if len(out) >= 10:
+            if len(out) >= 14:
                 break
-        if len(out) >= 10:
+        if len(out) >= 14:
             break
     store.checkpoint("reading", "passages", out)
     return out

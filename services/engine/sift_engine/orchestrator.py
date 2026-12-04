@@ -18,6 +18,7 @@ from sift_engine.table_study import (
 )
 from sift_engine.study_sources import (
     REJECTS_RELEVANCE,
+    result_quotation,
     index_uploads,
     study_inputs,
     freeze_sources,
@@ -1314,6 +1315,12 @@ class Runner:
             return
         by_id = {r["id"]: r for r in corpus}
 
+        # Keep an independent pool of result passages for a second reading of
+        # the same source when a proposed interpretation overstates the evidence.
+        shown = []
+        for source in dict.fromkeys(p["source"] for p in corpus):
+            shown.extend([p for p in corpus if p["source"] == source][:4])
+        proposed_ids = {p["id"] for p in shown}
         result = await self.ask(
             n["id"],
             Readings,
@@ -1327,10 +1334,10 @@ class Runner:
                         "section": p.get("section", "text"),
                         "text": p["text"],
                     }
-                    for p in corpus
+                    for p in shown
                 ]
             },
-            choices={"passage_id": by_id},
+            choices={"passage_id": sorted(proposed_ids)},
         )
         retained = {}
         for finding in result.findings:
@@ -1376,6 +1383,14 @@ class Runner:
         nominations = set(
             reading.get("nominated", [c["passage_id"] for c in claims])
         ) & set(by_id)
+        nominated_sources = {by_id[k]["source"] for k in nominations}
+        # Reconsider the article only where the reader identified specific
+        # evidence. A new verbatim candidate must actually describe a finding.
+        quotable = {
+            k
+            for k, p in by_id.items()
+            if p["source"] in nominated_sources and result_quotation(p)
+        }
         accepted = []
         for claim in claims:
             key = claim["passage_id"]
@@ -1396,7 +1411,7 @@ class Runner:
                 {"accepted": [key]},
             )
             if REJECTS_RELEVANCE.search(review.limitation):
-                nominations.discard(key)
+                quotable.discard(key)
                 s.trace(
                     n["id"],
                     "observation",
@@ -1405,17 +1420,17 @@ class Runner:
             elif key in review.accepted:
                 accepted.append(claim)
             s.finding(n["id"], review.limitation)
-        if not accepted and nominations:
+        if not accepted and quotable:
 
             def valid_quote(result):
-                if result.passage_id and result.passage_id not in nominations:
+                if result.passage_id and result.passage_id not in quotable:
                     raise ValueError("Choose a listed passage or return an empty ID.")
 
             choice = await self.ask(
                 n["id"],
                 Quotation,
                 "verify_quotation",
-                "No paraphrase has been verified. Independently decide whether a single verbatim finding from the actual study directly answers the research question. Select a result, conclusion, or participant observation only when it provides substantive evidence on its own. Titles, methods, context and mentions of a location are insufficient. Return an empty passage_id if none qualifies. The report will quote the selected original wording without embellishment.",
+                "No paraphrase has been verified. Independently decide whether a single verbatim finding from the actual study directly answers the research question. Select a result, conclusion, or participant observation only when it provides substantive evidence on its own. Select the sentence that states the observed outcome, condition, participant view, or limitation answering the question. A statement that the authors sought to understand a topic supplies no result. Titles, methods, context and mentions of a location are insufficient. Return an empty passage_id if none qualifies. The report will quote the selected original wording without embellishment.",
                 {
                     "passages": [
                         {
@@ -1424,15 +1439,15 @@ class Runner:
                             "text": p["text"],
                         }
                         for k, p in by_id.items()
-                        if k in nominations
+                        if k in quotable
                     ]
                 },
                 valid_quote,
-                {"passage_id": ["", *sorted(nominations)]},
+                {"passage_id": ["", *sorted(quotable)]},
             )
             if (
                 choice.passage_id
-                and choice.passage_id in nominations
+                and choice.passage_id in quotable
                 and not REJECTS_RELEVANCE.search(choice.reason)
             ):
                 accepted = [
