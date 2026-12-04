@@ -454,9 +454,9 @@ class ResearchStore:
             rating = self.restore("report", "conclusion")
             if rating is None:
                 # Existing reports retain their immutable Markdown and capture files.
-                from sift_engine.conclusions import conclusion
+                from sift_engine.conclusions import historical_conclusion
 
-                rating = conclusion(self)
+                rating = historical_conclusion(self)
         if rating is not None:
             panel = self.restore("protocol", "panel_methods")
             if panel or rating["verdict"] == "Inconclusive":

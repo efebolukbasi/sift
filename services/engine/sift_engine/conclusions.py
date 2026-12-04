@@ -378,6 +378,36 @@ def conclusion(store):
     )
 
 
+def historical_conclusion(store):
+    result = conclusion(store)
+    # Historic runs are read-only. When capture files have been cleaned up,
+    # return the remaining evidence without claiming a now-unverifiable finding.
+    folder = (store.project.folder / "research" / store.run).resolve()
+    by_id = {m["id"]: m for m in store.ledger()}
+    surviving = []
+    for slug in result["evidence"]:
+        m = by_id[slug]
+        try:
+            notebook = store.relative(m["notebook"])
+        except ValueError:
+            continue
+        receipt = (folder / "ledger" / (slug + ".md")).resolve()
+        if (
+            notebook.is_relative_to(folder)
+            and notebook.is_file()
+            and receipt.is_relative_to(folder / "ledger")
+            and receipt.is_file()
+        ):
+            surviving.append(m)
+    if len(surviving) != len(result["evidence"]):
+        return verdict(
+            "Inconclusive",
+            "This older report is missing one or more original notebook captures or ledger receipts needed to verify its conclusion.",
+            *surviving,
+        )
+    return result
+
+
 def verdict_markdown(text, result, evidence):
     from sift_engine.study_sources import markdown_text
 

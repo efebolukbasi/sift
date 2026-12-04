@@ -87,7 +87,8 @@ def test_market_criterion_requires_review_and_repeated_measured_fills(
                 "UPDATE research_runs SET report='Original report',state='complete' WHERE id=?",
                 (s.run,),
             )
-        assert s.snapshot()["conclusion"] == result
+        assert s.snapshot()["conclusion"]["verdict"] == "Inconclusive"
+        assert s.snapshot()["conclusion"]["evidence"] == []
         assert s.snapshot()["report"] == "Original report"
         s.checkpoint("candidate", "accepted", False)
         assert conclusion(s)["verdict"] == "Inconclusive"
@@ -155,5 +156,67 @@ def test_directional_claim_is_verified_before_measurement_and_against_actual_end
         }
         s.checkpoint("describe", "stated_change", None)
         assert conclusion(s)["verdict"] == "Weak"
+    finally:
+        asyncio.run(lab.close())
+
+
+@pytest.mark.parametrize("mode", ["sensor", "generic"])
+def test_no_benchmark_improvement_cannot_select_a_scientific_winner(tmp_path, mode):
+    lab, s = create(tmp_path)
+    try:
+        if mode == "sensor":
+            with s.db:
+                s.db.execute(
+                    "UPDATE projects SET starter='sensor' WHERE id=?", (s.project.id,)
+                )
+        s.add("plan", "pi", "Plan", params={"operation": "plan"})
+        s.add(
+            "candidate", "branch", "Method", params={"operation": "branch"}, branch="x"
+        )
+        s.add(
+            "final-x",
+            "branch",
+            "Freeze",
+            params={"operation": "holdout", "source": "candidate"},
+            branch="x",
+        )
+        s.add(
+            "replicate",
+            "replicator",
+            "Replicate",
+            params={"operation": "replicate", "source": "candidate"},
+            branch="x",
+        )
+        s.add("report", "synthesizer", "Report", params={"operation": "synthesize"})
+        s.checkpoint("candidate", "accepted", True)
+        for key in ("candidate", "final-x", "replicate"):
+            s.state(key, "complete")
+        data = (
+            {"mean_absolute_error": 10, "unfiltered_mean_absolute_error": 3}
+            if mode == "sensor"
+            else {"score": -10, "baseline_score": -3}
+        )
+        for node in ("final-x", "replicate"):
+            for metric, value in data.items():
+                with s.db:
+                    s.db.execute(
+                        "INSERT INTO research_ledger VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
+                        (
+                            str(uuid4()),
+                            s.run,
+                            node,
+                            metric,
+                            value,
+                            "holdout",
+                            "cell",
+                            "capture.ipynb",
+                            "sha",
+                            "data",
+                            0,
+                            0,
+                        ),
+                    )
+        result = conclusion(s)
+        assert result["verdict"] == "Inconclusive" and len(result["evidence"]) >= 2
     finally:
         asyncio.run(lab.close())

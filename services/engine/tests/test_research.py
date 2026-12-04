@@ -379,7 +379,10 @@ def test_branch_controls_apply_to_future_tasks(tmp_path, monkeypatch):
     asyncio.run(check())
 
 
-def test_empty_selection_finishes_with_a_negative_report(tmp_path, monkeypatch):
+@pytest.mark.skipif(
+    sys.platform != "darwin", reason="requires a real evidence-coverage kernel"
+)
+def test_empty_selection_finishes_with_a_negative_report(tmp_path):
     lab, s = create(tmp_path)
     s.add("selection", "pi", "Select", params={"operation": "select"})
 

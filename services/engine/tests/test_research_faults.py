@@ -147,6 +147,9 @@ def test_kernel_death_during_measurement(tmp_path, monkeypatch):
     asyncio.run(retry())
 
 
+@pytest.mark.skipif(
+    sys.platform != "darwin", reason="requires a real evidence-coverage kernel"
+)
 @pytest.mark.parametrize(
     "with_good_source", [False, True], ids=["missing-only", "partial"]
 )

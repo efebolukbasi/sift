@@ -231,6 +231,13 @@ def test_event_comparison_through_scheduler_with_ties_and_replication(
                 "Inconclusive" if reject_all or retain_failed else "Weak"
             )
             assert result == s.restore("report", "conclusion")
+            # A legacy read derives the same judgment from surviving receipts.
+            with s.db:
+                s.db.execute(
+                    "DELETE FROM research_checkpoints WHERE run=? AND node='report' AND name='conclusion'",
+                    (s.run,),
+                )
+            assert s.snapshot()["conclusion"] == result
             assert result["evidence"] and set(result["evidence"]) <= {
                 row["id"] for row in s.ledger()
             }
