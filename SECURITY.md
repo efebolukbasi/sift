@@ -18,6 +18,12 @@ The **Add data** action imports explicitly selected UTF-8 datasets into the loca
 
 Research tasks use separate kernels and checkpoints. A completed measurement captures a notebook snapshot with raw kernel output. The ledger references the snapshot, cell, run, code hash, data hash, execution time and seed. The report renderer resolves numeric citations from these records. Anyone with write access to the workspace can modify its files. Provenance supports inspection and reproduction.
 
+## Public research sources
+
+A search can disclose its query to the named catalog. The Sources view shows the exact destination of each proposed search or download. Approval is tied to that request and agent. The engine connects over HTTPS to a validated public address and checks the server certificate. Redirects need a separate destination approval. The source transport sends no provider keys, account cookies or authorization headers.
+
+Source records distinguish catalog descriptions from downloaded evidence. The project stores the publisher URL, license information when available, retrieval time and content hash. Study-copy downloads verify the hash against the saved receipt. The originating notebook kernel continues to run inside its existing sandbox. [Source coverage and limits](docs/research-sources.md)
+
 ## Spending and interruption
 
 The engine reserves a conservative upper bound for a model call under a SQLite write lock before dispatch. Per-run and per-project limits both default to $5. An individual call reserving at least $0.25 requires a separate approval. Completed calls use provider-reported token counts and the supported model’s standard processing rates. If the response ends before usage arrives, the full reservation counts against the cap as an unconfirmed charge. Pausing or stopping a run can leave a previously dispatched call billable. The live integration test reads a previously saved credential from the system keychain after a local opt-in. [Verification guide](docs/openai-verification.md)

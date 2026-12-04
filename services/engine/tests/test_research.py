@@ -480,12 +480,12 @@ def test_repair_cannot_borrow_another_branch_allocation(tmp_path):
 @pytest.mark.skipif(
     sys.platform != "darwin", reason="requires isolated Jupyter kernels"
 )
-@pytest.mark.parametrize("mode", ["empirical", "literature"])
+@pytest.mark.parametrize("mode", ["empirical", "computational", "literature"])
 def test_lead_routes_attached_evidence_to_verified_report(tmp_path, mode):
     lab, s = create(tmp_path)
     files = s.project.folder / "files"
     files.mkdir(exist_ok=True)
-    if mode == "empirical":
+    if mode != "literature":
         (files / "groups.csv").write_text("group,value\nA,1\nB,4\nA,3\nC,12\n")
     else:
         (files / "paper.txt").write_text(
@@ -506,6 +506,12 @@ def test_lead_routes_attached_evidence_to_verified_report(tmp_path, mode):
                 "paper_query": "",
                 "web_query": "",
                 "dataset_query": "",
+            }
+        elif name == "analyze_inputs":
+            assert mode == "computational" and ctx["tables"]
+            result = {
+                "source": "print(undefined_table)",
+                "rationale": "Inspect the attached table.",
             }
         elif name == "summarize_table":
             result = {
@@ -561,7 +567,7 @@ def test_lead_routes_attached_evidence_to_verified_report(tmp_path, mode):
             assert any(m["role"] == "lead" for m in snap["thread"])
             report = snap["report"]
             assert "(sources/local-" in report and "(ledger/" in report
-            if mode == "empirical":
+            if mode != "literature":
                 assert (
                     "Highest mean: [C (12)]" in report and "smallest was [10]" in report
                 )
@@ -718,3 +724,130 @@ def test_section_rank_preserves_substantive_verbatim_results():
     assert ranked[0][0] in {"results", "conclusion"}
     assert ("results", result) in ranked
     assert all(p in " ".join(text.split()) for _, p in ranked)
+
+
+def test_source_review_excludes_titles_and_conflicting_quotation(tmp_path, monkeypatch):
+    from sift_engine.research_tools import Quotation
+    from sift_engine.study_sources import ranked_passages
+
+    title = "African Doctorates in Mathematics from Burkina-Faso"
+    sentence = "Participants reported reducing travel costs when appointments were held in the neighborhood."
+    ranked = ranked_passages(
+        title + "\n\nResults\n\n" + sentence,
+        "Which changes did participants report?",
+        title,
+        True,
+    )
+    assert ranked == [("results", sentence)]
+    lab, s = create(tmp_path)
+    s.add("source-review", "critic", "Review", params={"operation": "source_review"})
+    s.checkpoint(
+        "reading",
+        "passages",
+        [
+            {
+                "id": "P1",
+                "source": "paper",
+                "title": title,
+                "text": title,
+                "section": "text",
+            },
+            {
+                "id": "P2",
+                "source": "paper",
+                "title": title,
+                "text": sentence,
+                "section": "results",
+            },
+        ],
+    )
+    calls = []
+
+    async def ask(*args, **kwargs):
+        calls.append(args[2])
+        return Quotation(
+            passage_id="P2",
+            reason="The passage does not contain any relevant information about this question.",
+        )
+
+    runner = Runner(s, connection())
+    monkeypatch.setattr(runner, "ask", ask)
+
+    async def check():
+        try:
+            for nominated in ([], ["P1"], ["P2"]):
+                s.checkpoint(
+                    "reading",
+                    "readings",
+                    {
+                        "findings": [],
+                        "nominated": nominated,
+                        "limitation": "No supported interpretation.",
+                    },
+                )
+                await runner.stage_source_review(s.node("source-review"))
+                assert s.restore("source-review", "accepted") == []
+            assert calls == ["verify_quotation"]
+        finally:
+            await lab.close()
+
+    asyncio.run(check())
+
+
+@pytest.mark.parametrize("operation", ["read", "search"])
+def test_transient_source_retry_requires_distinct_exact_consent(
+    tmp_path, monkeypatch, operation
+):
+    from sift_engine import research_sources
+    from sift_engine.orchestrator import SourceConsent
+
+    lab, s = create(tmp_path)
+    s.add("src", "discovery", "Read")
+    s.state("src", "running")
+    r = Runner(s, connection())
+    s.project.research_runner = r
+    request = research_sources.attachment_request("https://example.org/study.txt")
+    if operation == "search":
+        request = research_sources.search_request("dataset", "life expectancy")
+    monkeypatch.setattr("sift_engine.research.current", lambda _: (s.project, s))
+    contacted = []
+
+    async def acquire(project, item, *, approved):
+        assert approved
+        contacted.append(item["fetch_url"])
+        if len(contacted) == 1:
+            raise ValueError("Public HTTPS retrieval failed.")
+        return [item] if operation == "search" else item
+
+    monkeypatch.setattr(
+        research_sources, "search" if operation == "search" else "acquire", acquire
+    )
+
+    async def check():
+        try:
+            ids = []
+            for expected in [
+                operation.capitalize() + ":",
+                "Retry failed " + operation + ":",
+            ]:
+                with pytest.raises(SourceConsent):
+                    await r.approved_retrieval("src", [request], operation)
+                pending = s.restore("src", "network_request")
+                assert pending["description"].startswith(expected)
+                assert pending["requests"][0]["url"] == request["fetch_url"]
+                ids.append(pending["id"])
+                s.state("src", "approval")
+                await control(
+                    s.project.id,
+                    Command(node="src", action="approve", request_id=pending["id"]),
+                )
+                s.state("src", "running")
+            assert ids[0] != ids[1]
+            assert contacted == [request["fetch_url"]]
+            assert await r.approved_retrieval("src", [request], operation) == [request]
+            assert await r.approved_retrieval("src", [request], operation) == [request]
+            assert contacted == [request["fetch_url"]] * 2
+        finally:
+            await lab.close()
+
+    asyncio.run(check())

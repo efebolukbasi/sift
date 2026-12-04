@@ -68,6 +68,14 @@ type Study = {
   trace: { kind: string; detail: string }[];
 };
 
+function checkedStudyCopy(root: string, receipt: Study["sources"][number]) {
+  const file = path.resolve(root, receipt.path!);
+  expect(file.startsWith(root + path.sep)).toBeTruthy();
+  const bytes = readFileSync(file);
+  expect(createHash("sha256").update(bytes).digest("hex")).toBe(receipt.sha256);
+  return bytes.toString("utf8");
+}
+
 function verifyFinding(
   slug: string,
   run: Study,
@@ -78,7 +86,38 @@ function verifyFinding(
     run.report.includes("ledger/" + e.id + ".md"),
   );
   if (slug === "cool-roofs") {
-    expect(run.report).toMatch(/^> .{20}/m);
+    const paper = run.sources.find(
+      (s) => s.sha256 && /cool roofs/i.test(s.title) && /Nouna/i.test(s.title),
+    );
+    expect(paper).toBeTruthy();
+    const original = checkedStudyCopy(projectFolder, paper!).replace(
+      /\s+/g,
+      " ",
+    );
+    const citedPassages = [
+      ...run.report.matchAll(
+        /^> ([^\n]+)\n\n\[[^\n]+\]\(sources\/([\w-]+)\.md\)/gm,
+      ),
+    ]
+      .filter((match) => match[2] === paper!.id)
+      .map((match) =>
+        match[1]
+          .replace(/\\([^a-zA-Z0-9])/g, "$1")
+          .replaceAll("&#58;", ":")
+          .replaceAll("&amp;", "&")
+          .replaceAll("&lt;", "<")
+          .replaceAll("&gt;", ">"),
+      );
+    expect(
+      citedPassages.some(
+        (quote) =>
+          /affordab|production|ownership|maintenance|acceptab|preference/i.test(
+            quote,
+          ) &&
+          quote.length > 110 &&
+          original.includes(quote),
+      ),
+    ).toBeTruthy();
     expect(
       cited.some((e) => e.metric === "sources_read" && e.value >= 1),
     ).toBeTruthy();
@@ -113,11 +152,7 @@ function verifyFinding(
     (s) => s.path && s.sha256 && /life expectancy/i.test(s.title),
   );
   expect(input?.path).toBeTruthy();
-  const filename = path.resolve(projectFolder, input!.path!);
-  expect(filename.startsWith(projectFolder + path.sep)).toBeTruthy();
-  const bytes = readFileSync(filename);
-  expect(createHash("sha256").update(bytes).digest("hex")).toBe(input!.sha256);
-  const rows = bytes.toString("utf8").trim().split("\n");
+  const rows = checkedStudyCopy(projectFolder, input!).trim().split("\n");
   for (const [iso, name] of [
     ["BRA", "Brazil"],
     ["MEX", "Mexico"],
@@ -141,7 +176,6 @@ function verifyFinding(
 async function captureWorkspace(page: Page, filename: string) {
   const selected = page.getByRole("tab", { selected: true }).first();
   await expect(selected).toBeVisible();
-  const content = await selected.getAttribute("aria-controls");
   await expect
     .poll(() =>
       selected.evaluate((tab) => {
@@ -149,7 +183,10 @@ async function captureWorkspace(page: Page, filename: string) {
           .querySelector(".tab-underline")
           ?.getBoundingClientRect();
         const bounds = tab.getBoundingClientRect();
-        return line
+        const panel = document.getElementById(
+          tab.getAttribute("aria-controls") ?? "",
+        );
+        return line && panel?.getClientRects().length
           ? Math.max(
               Math.abs(line.left - bounds.left),
               Math.abs(line.right - bounds.right),
@@ -158,9 +195,6 @@ async function captureWorkspace(page: Page, filename: string) {
       }),
     )
     .toBeLessThan(1.5);
-  await expect(
-    page.locator("[id=" + JSON.stringify(content) + "]"),
-  ).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
   const visible = await page.locator("body").innerText();
   expect(
@@ -367,12 +401,7 @@ for (const study of studies) {
               study.slug === "demography"
                 ? ["api.worldbank.org"]
                 : study.slug === "cool-roofs"
-                  ? [
-                      "www.ebi.ac.uk",
-                      "api.crossref.org",
-                      "europepmc.org",
-                      "export.arxiv.org",
-                    ]
+                  ? ["www.ebi.ac.uk"]
                   : [];
             const approve =
               node.approval!.requests.length > 0 &&

@@ -164,12 +164,47 @@ STOP_WORDS = {
 }
 
 
-def ranked_passages(text, question):
+REJECTS_RELEVANCE = re.compile(
+    r"\b(?:irrelevant|unrelated|off[- ]topic)\b"
+    r"|\b(?:do(?:es)? not|did not|cannot|can.t|fails? to|unable to)\s+(?:directly\s+)?(?:address|relate to|answer|support|substantiate|contain|provide)\s+(?:any |the |this |relevant |specific |sufficient |direct |substantive |information |evidence |about |on |for ){0,8}(?:question|claim|topic|findings?|evidence|information)\b"
+    r"|\bno\s+(?:direct |relevant |substantive |supporting ){1,3}(?:evidence|finding|information|connection|relationship)\b",
+    re.I,
+)
+
+
+def can_cite_passage(record):
+    text = " ".join(str(record.get("text", "")).split()).strip()
+    title = " ".join(str(record.get("title", "")).split()).strip()
+
+    def normalize(value):
+        return " ".join(re.findall(r"[^\W_]+", value.casefold()))
+
+    if not text or (title and normalize(text) == normalize(title)):
+        return False
+    # Headings and metadata are useful for discovery but cannot be stand-alone findings.
+    if SECTION.fullmatch(text) or re.match(
+        r"^(?:#{1,6}\s|(?:doi|keywords?|affiliations?|authors?|publisher|copyright|issn|article (?:id|history))\s*[:=])",
+        text,
+        re.I,
+    ):
+        return False
+    if len(text.split()) < 6:
+        return False
+    # Publisher headers commonly lack final sentence punctuation. Exclude
+    # them conservatively; direct result quotations must be complete prose.
+    return bool(re.search(r"[.!?][\s\"'”)\]]*$", text))
+
+
+def ranked_passages(text, question, title="", publisher_title_first=False):
     terms = set(re.findall(r"[a-z]{4,}", question.lower())) - STOP_WORDS
     section = "text"
     candidates = []
-    for paragraph in re.split(r"\n+", text):
+    for position, paragraph in enumerate(re.split(r"\n+", text.strip())):
         paragraph = " ".join(paragraph.split())
+        if publisher_title_first and position == 0:
+            continue
+        if title and paragraph.casefold().strip(".: ") == title.casefold().strip(".: "):
+            continue
         heading = SECTION.fullmatch(paragraph)
         if heading:
             section = heading.group(1).lower()
@@ -180,13 +215,17 @@ def ranked_passages(text, question):
         for i, line in enumerate(sentences):
             if len(line) < 30:
                 continue
-            passage = line[:480]
+            passage = line.strip()
+            if len(passage) > 550:
+                continue
             if (
                 len(passage) < 160
                 and i + 1 < len(sentences)
                 and len(passage) + len(sentences[i + 1]) < 420
             ):
                 passage += " " + sentences[i + 1]
+            if not can_cite_passage({"text": passage, "title": title}):
+                continue
             tokens = set(re.findall(r"[a-z]{4,}", passage.lower()))
             overlap = len(terms & tokens)
             substance = bool(RESULT_WORDS.search(passage))
@@ -229,7 +268,7 @@ def passages(store):
 
     saved = store.restore("reading", "passages")
     if saved is not None:
-        return saved
+        return [p for p in saved if can_cite_passage(p)]
     out = []
     question = store.project.info["question"]
     for src in store.run_sources():
@@ -261,7 +300,12 @@ def passages(store):
             text = research_sources.source_excerpt(
                 store.project.folder, src, limit=16000
             )
-        for section, passage in ranked_passages(text, question):
+        for section, passage in ranked_passages(
+            text,
+            question,
+            src.get("title", ""),
+            src.get("format") in {"atom-abstract", "jats"},
+        ):
             out.append(
                 {
                     "id": "P" + str(len(out) + 1),
@@ -325,7 +369,7 @@ def source_section(store, readings):
     lines = []
     for reading in readings:
         ref = refs.get(reading["passage_id"])
-        if not ref or ref["source"] not in records:
+        if not ref or not can_cite_passage(ref) or ref["source"] not in records:
             continue
         source = records[ref["source"]]
         cite = (

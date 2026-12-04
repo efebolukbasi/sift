@@ -17,6 +17,7 @@ from sift_engine.table_study import (
     resolve_groups,
 )
 from sift_engine.study_sources import (
+    REJECTS_RELEVANCE,
     index_uploads,
     study_inputs,
     freeze_sources,
@@ -503,9 +504,13 @@ class Runner:
             s.finding(nid, "The operator declined this source request.")
             return []
         if saved.get("state") != "approved":
-            detail = ("Search: " if operation == "search" else "Read: ") + ", ".join(
-                x["fetch_url"] for x in requests
-            )
+            label = {
+                "search": "Search: ",
+                "retry search": "Retry failed search: ",
+                "read": "Read: ",
+                "retry read": "Retry failed read: ",
+            }[operation]
+            detail = label + ", ".join(x["fetch_url"] for x in requests)
             s.checkpoint(
                 nid,
                 "network_request",
@@ -525,7 +530,7 @@ class Runner:
         for req in requests:
             await self.gate(nid)
             try:
-                if operation == "search":
+                if operation in {"search", "retry search"}:
                     result = await research_sources.search(
                         s.project.folder, req, approved=True
                     )
@@ -540,6 +545,27 @@ class Runner:
                 reason = str(exc)[:350]
                 s.finding(nid, "Source unavailable: " + reason)
                 s.trace(nid, "source_error", reason)
+                if operation in {"read", "search"} and (
+                    isinstance(exc, (TimeoutError, httpx.TransportError))
+                    or re.search(
+                        r"(?:timed out|HTTPS retrieval failed|Could not connect|Incomplete public source response|HTTP (?:408|429|5\d\d))",
+                        reason,
+                        re.I,
+                    )
+                ):
+                    s.checkpoint(
+                        nid,
+                        "retry-"
+                        + operation
+                        + "-"
+                        + hashlib.sha256(
+                            json.dumps(
+                                [req["fetch_url"], req.get("query", "")]
+                            ).encode()
+                        ).hexdigest(),
+                        True,
+                    )
+
         s.checkpoint(nid, key, {"state": "done", "results": received})
         s.trace(
             nid,
@@ -548,6 +574,30 @@ class Runner:
             + ", ".join(x["fetch_url"] for x in requests),
         )
         return received
+
+    async def approved_retrieval(self, nid, requests, operation):
+        records = await self.network(nid, requests, operation)
+        if operation == "search" and records:
+            return records
+        urls = {r["fetch_url"] for r in records}
+        retry = []
+        for request in requests:
+            key = (
+                "retry-"
+                + operation
+                + "-"
+                + hashlib.sha256(
+                    json.dumps(
+                        [request["fetch_url"], request.get("query", "")]
+                    ).encode()
+                ).hexdigest()
+            )
+            if request["fetch_url"] not in urls and self.s.restore(nid, key):
+                retry.append(request)
+        if retry and not self.s.restore(nid, "declined_source"):
+            # Each retry has its own consent ID; replay reads its checkpoint.
+            records = records + await self.network(nid, retry, "retry " + operation)
+        return records
 
     async def stage_discover(self, n):
         from sift_engine import research_sources
@@ -576,7 +626,7 @@ class Runner:
             p["kind"], query, question=question
         )[:3]:
             s.progress(nid, "Searching " + req["backend"] + " for " + query)
-            candidates = await self.network(nid, [req], "search")
+            candidates = await self.approved_retrieval(nid, [req], "search")
             for rec in candidates:
                 s.source(nid, rec)
             if candidates and await self.read_candidates(
@@ -626,8 +676,21 @@ class Runner:
             valid,
             {"source_id": lookup},
         )
-        selected = {x.source_id: x.reason for x in decision.selected}
+        selected = {
+            x.source_id: x.reason
+            for x in decision.selected
+            if not REJECTS_RELEVANCE.search(x.reason)
+        }
         rejected = {x.source_id: x.reason for x in decision.rejected}
+        rejected.update(
+            {
+                x.source_id: x.reason
+                for x in decision.selected
+                if x.source_id not in selected
+            }
+        )
+        for sid in rejected:
+            selected.pop(sid, None)
         for alias, rec in lookup.items():
             state = "selected" if alias in selected else "rejected"
             reason = (
@@ -649,7 +712,7 @@ class Runner:
                 )
         chosen = [lookup[k] for k in selected]
         if chosen:
-            acquired = await self.acquire_selected(nid, chosen)
+            acquired = await self.approved_retrieval(nid, chosen, "read")
             for record in acquired:
                 previous = s.restore("source-registry", record["id"], {})
                 s.source(nid, {**previous, **record, "included": True})
@@ -672,7 +735,7 @@ class Runner:
             rec = s.restore("source-registry", sid)
             if not rec:
                 continue
-            acquired = await self.network(n["id"], [rec], "read")
+            acquired = await self.approved_retrieval(n["id"], [rec], "read")
             for asset in acquired:
                 s.source(n["id"], {**asset, "included": True})
                 s.finding(
@@ -785,7 +848,10 @@ class Runner:
         if not available["file_count"]:
             s.finding(nid, "No observed inputs were available to answer the question.")
             return
-        context = {"files": available}
+        context = {
+            "files": available,
+            "tables": s.restore("table-profile", "tables", []),
+        }
         for attempt in range(2):
             study = await self.ask(
                 nid,
@@ -830,12 +896,18 @@ class Runner:
         s = self.s
         nid = n["id"]
         tables = s.restore("table-profile", "tables", [])
-        if (
-            not tables
-            or s.restore("plan", "commission", {}).get("mode") == "computational"
-        ):
+        if not tables:
             await self.analyze_files(n)
             return
+        if s.restore("plan", "commission", {}).get("mode") == "computational":
+            await self.analyze_files(n)
+            if s.restore(nid, "source"):
+                return
+            s.trace(
+                nid,
+                "decision",
+                "The custom notebook did not produce measurements. Check whether a supported table calculation can answer the question.",
+            )
         lookup = {t["path"]: t for t in tables}
         question = " ".join([s.project.info["question"], *s.directions(nid)])
         dates = sorted(
@@ -1281,7 +1353,15 @@ class Runner:
         s.checkpoint(
             "reading",
             "readings",
-            {"findings": list(retained.values()), "limitation": result.limitation},
+            {
+                "findings": list(retained.values()),
+                "limitation": result.limitation,
+                "nominated": list(
+                    dict.fromkeys(
+                        f.passage_id for f in result.findings if f.passage_id in by_id
+                    )
+                ),
+            },
         )
         s.finding(n["id"], result.limitation)
 
@@ -1291,9 +1371,16 @@ class Runner:
         claims = reading.get("findings", [])
         by_id = {p["id"]: p for p in passages(s)}
 
+        # A quotation needs independent nomination by a reader. An unrelated
+        # catalog hit that the reader never proposed cannot become evidence.
+        nominations = set(
+            reading.get("nominated", [c["passage_id"] for c in claims])
+        ) & set(by_id)
         accepted = []
         for claim in claims:
             key = claim["passage_id"]
+            if key not in by_id:
+                continue
 
             def valid(result):
                 if any(k != key for k in result.accepted):
@@ -1308,13 +1395,20 @@ class Runner:
                 valid,
                 {"accepted": [key]},
             )
-            if key in review.accepted:
+            if REJECTS_RELEVANCE.search(review.limitation):
+                nominations.discard(key)
+                s.trace(
+                    n["id"],
+                    "observation",
+                    "Reviewer found the cited passage insufficient to support the claim.",
+                )
+            elif key in review.accepted:
                 accepted.append(claim)
             s.finding(n["id"], review.limitation)
-        if not accepted and by_id:
+        if not accepted and nominations:
 
             def valid_quote(result):
-                if result.passage_id and result.passage_id not in by_id:
+                if result.passage_id and result.passage_id not in nominations:
                     raise ValueError("Choose a listed passage or return an empty ID.")
 
             choice = await self.ask(
@@ -1330,12 +1424,17 @@ class Runner:
                             "text": p["text"],
                         }
                         for k, p in by_id.items()
+                        if k in nominations
                     ]
                 },
                 valid_quote,
-                {"passage_id": ["", *by_id]},
+                {"passage_id": ["", *sorted(nominations)]},
             )
-            if choice.passage_id:
+            if (
+                choice.passage_id
+                and choice.passage_id in nominations
+                and not REJECTS_RELEVANCE.search(choice.reason)
+            ):
                 accepted = [
                     {
                         "passage_id": choice.passage_id,
