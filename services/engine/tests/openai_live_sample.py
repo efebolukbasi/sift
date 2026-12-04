@@ -199,7 +199,7 @@ def verify_execution(run, trace):
     )
 
 
-def verify_evidence(project, run):
+def verify_notebooks(project, run):
     folder = (project / "research" / str(UUID(run["id"]))).resolve()
     report = (folder / "report.md").read_text()
     require(
@@ -237,6 +237,11 @@ def verify_evidence(project, run):
             == 1,
             "A ledger entry could not be traced to its executed notebook and output.",
         )
+    return folder, report, evidence
+
+
+def verify_evidence(project, run):
+    folder, report, evidence = verify_notebooks(project, run)
     citations = CITATION.findall(report)
     require(
         citations and not re.search(r"\d", CITATION.sub("", report)),

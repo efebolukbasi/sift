@@ -25,3 +25,22 @@ The driver prints a private workspace path and retains it after success or failu
 | `lab/projects/<project>/research/<run>/tasks/`    | Agent notebooks, kernel outputs and their capture history    |
 
 Verification checks overlapping branch execution, a Critic send-back, a Replicator check, usage billed to each role and both spending caps. It resolves each report number to its ledger entry and checks every ledger value against the saved kernel output, source hash and data provenance. It also scans retained artifacts for the exact provider credential. A call that requires separate spend approval stops the unattended test.
+
+## Minimum-wage panel and cap refusal
+
+The wage-panel verifier runs the checked-in study twice in a single project. The full study has a $2.91 run limit. The second run uses a smaller limit derived from the first Lead reservation and the project's shared memory, up to $0.09. Both runs share a $3.00 project limit. The second run assigns a mini model to the Lead and a full model to branch agents so the exported trace can show a paid call followed by a pre-dispatch refusal.
+
+Build the current macOS app, save an official OpenAI keychain profile with access to both models, and choose an absolute private output directory. The driver creates its `wage-panel` child exclusively. Repeating the command for the same directory stops before another project starts.
+
+```sh
+SIFT_OPENAI_PROFILE_ID=PROFILE_UUID \
+SIFT_OPENAI_REVIEW_DIR=/absolute/private/review-directory \
+cargo test --locked --manifest-path apps/desktop/src-tauri/Cargo.toml \
+  openai_live_test::live_openai_wage_panel -- --ignored --exact --nocapture
+```
+
+The verifier attaches the public panel through the project inputs API. It requires the checked-in question, panel and source manifest and runs with attachment-only source access. The OS-keychain test passes the provider key to the driver through an anonymous pipe.
+
+Each of `full/` and `capped/` contains the terminal project snapshot, full trace, `calls.tsv`, `nodes.tsv` and `cost.json`. The per-call table records the Responses ID, task, model, input, cached and output tokens, applied standard rates, reservation, recomputed cost and recorded cost. The per-task table includes zero-spend nodes. The verifier checks these figures against the terminal Responses usage events and the cumulative project commitment. They represent token usage priced at Sift's tariff. An account invoice may also reflect credits, taxes or other pricing. Keep response IDs and local workspace files private when preparing public examples.
+
+The frozen `full/lab/` can reopen the completed report. The shared `lab/` reopens the capped run. The driver also saves a live full-run snapshot if it observes a branch executing. A failed or interrupted verification retains its workspace for inspection.

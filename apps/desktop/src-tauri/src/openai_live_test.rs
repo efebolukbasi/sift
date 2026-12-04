@@ -17,7 +17,29 @@ struct SavedCredential {
 #[test]
 #[ignore = "paid local test with a saved OS-keychain profile and a macOS release bundle"]
 fn live_openai_sample() {
+    verify("openai_live_sample.py");
+}
+
+#[test]
+#[ignore = "paid local wage-panel verification, full and capped runs share a $3 project cap"]
+fn live_openai_wage_panel() {
+    verify("openai_live_wage_panel.py");
+}
+
+fn verify(script: &'static str) {
     assert!(env::var_os("CI").is_none(), "This test is local only.");
+    let selected = format!(
+        "openai_live_test::{}",
+        if script == "openai_live_wage_panel.py" {
+            "live_openai_wage_panel"
+        } else {
+            "live_openai_sample"
+        }
+    );
+    assert!(
+        env::args().any(|a| a == "--exact") && env::args().any(|a| a == selected),
+        "Select exactly one paid test with its full name and --ignored --exact."
+    );
     let profile = env::var("SIFT_OPENAI_PROFILE_ID")
         .ok()
         .and_then(|id| Uuid::parse_str(&id).ok())
@@ -34,6 +56,25 @@ fn live_openai_sample() {
     let review_root = env::var_os("SIFT_OPENAI_REVIEW_DIR")
         .map(Into::into)
         .unwrap_or_else(env::temp_dir);
+    if script == "openai_live_wage_panel.py" {
+        assert!(
+            env::var_os("SIFT_OPENAI_REVIEW_DIR").is_some() && review_root.is_absolute(),
+            "Set SIFT_OPENAI_REVIEW_DIR to an absolute private review directory."
+        );
+        assert!(
+            !review_root.join("wage-panel").exists(),
+            "This wage-panel review already exists."
+        );
+        for name in ["panel.csv", "question.txt", "source-manifest.json"] {
+            assert!(
+                manifest
+                    .join("../../../docs/studies/minimum-wage")
+                    .join(name)
+                    .is_file(),
+                "The wage-panel study inputs are missing."
+            );
+        }
+    }
 
     let entry = keyring::Entry::new("org.siftlab.desktop.providers", &profile.to_string())
         .ok()
@@ -59,7 +100,7 @@ fn live_openai_sample() {
     // memory and sends it to the authenticated sidecar over loopback.
     let mut driver = Command::new(python)
         .arg("-I")
-        .arg(service.join("tests/openai_live_sample.py"))
+        .arg(service.join("tests").join(script))
         .arg(engine)
         .arg(review_root)
         .env_clear()
