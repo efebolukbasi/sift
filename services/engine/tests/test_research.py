@@ -47,8 +47,9 @@ def test_cap_claims_survive_recovery_and_retries(tmp_path):
             "UPDATE research_nodes SET approved=? WHERE run=?", (DOLLAR, s.run)
         )
     claim = a.reserve("gpt-5.4", 700_000_000, args)
-    with pytest.raises(BudgetLimit):
+    with pytest.raises(BudgetLimit, match=r"Run cap of \$1\.00") as blocked:
         b.reserve("gpt-5.4", 310_000_000, args)
+    assert "$0.70 committed, $0.31 needed" in str(blocked.value)
     b.close(b.reserve("gpt-5.4", 100_000_000, args), "billed", Usage(200, 100, 5), "")
     before = s.snapshot()
     assert (
@@ -67,6 +68,55 @@ def test_cap_claims_survive_recovery_and_retries(tmp_path):
         ).fetchone()[0]
         == "unconfirmed"
     )
+    asyncio.run(lab.close())
+
+
+@pytest.mark.parametrize("scope", ["Task", "Project"])
+def test_reservation_identifies_binding_cap_without_dispatch(tmp_path, scope):
+    lab, s = create(tmp_path)
+    s.add("plan", "pi", "Lead", budget=10 if scope == "Task" else DOLLAR)
+    s.state("plan", "running")
+    if scope == "Project":
+        with s.db:
+            s.db.execute(
+                "UPDATE research_settings SET cap=10 WHERE project=?", (s.project.id,)
+            )
+    args = {"instructions": "Count", "input": "{}", "tools": [{"name": "count"}]}
+    with pytest.raises(BudgetLimit, match=scope + r" cap of \$0\.00000001"):
+        CallBook(s, "plan").reserve("gpt-5.4-mini", 11, args)
+    assert s.snapshot()["calls"] == []
+    asyncio.run(lab.close())
+
+
+def test_streamed_characters_and_cost_settle_on_their_own_attempt(tmp_path):
+    lab, s = create(tmp_path)
+    s.add("plan", "pi", "Lead")
+    s.state("plan", "running")
+    book = CallBook(s, "plan")
+    args = {"instructions": "Count", "input": "{}", "tools": [{"name": "count"}]}
+    first = book.reserve("gpt-5.4-mini", 1000, args)
+    book.streaming(first, 12)
+    book.close(first, "unconfirmed", None, "")
+    second = book.reserve("gpt-5.4-mini", 2000, args)
+    book.streaming(second, 125)
+    book.close(second, "billed", Usage(1, 1, 0), "")
+    book.close(second, "unconfirmed", None, "")
+    snapshot = s.snapshot()
+    assert [c["streamed_chars"] for c in snapshot["calls"]] == [12, 125]
+    assert snapshot["reserved"] == 0
+    assert snapshot["unconfirmed"] == 1000 / DOLLAR
+    assert snapshot["spent"] == 75 / DOLLAR
+    assert snapshot["project_spent"] == 1075 / DOLLAR
+    assert snapshot["trace"][-1]["detail"].endswith("$0.000000075")
+    with pytest.raises(BudgetLimit, match=r"\$0.000001075 already committed"):
+        ResearchStore.create(
+            s.project,
+            Settings(
+                action="start", sample=False, project_cap=0.000001, run_cap=0.000001
+            ),
+        )
+    assert s.snapshot()["project_cap"] == 5
+    assert s.db.execute("SELECT count(*) FROM research_runs").fetchone()[0] == 1
     asyncio.run(lab.close())
 
 
@@ -468,7 +518,7 @@ def test_repair_cannot_borrow_another_branch_allocation(tmp_path):
     for nid in ("a", "fix-a"):
         s.state(nid, "running")
     CallBook(s, "a").reserve("gpt-5.4-mini", 900, args)
-    with pytest.raises(BudgetLimit):
+    with pytest.raises(BudgetLimit, match="Branch cap"):
         CallBook(s, "fix-a").reserve("gpt-5.4-mini", 101, args)
     s.state("fix-a", "paused")
 

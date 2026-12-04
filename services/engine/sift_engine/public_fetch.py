@@ -107,29 +107,39 @@ def get_public(value):
     return _get_public(url)
 
 
+def _connect_public(host, end):
+    try:
+        addresses = socket.getaddrinfo(host, 443, type=socket.SOCK_STREAM)
+    except socket.gaierror as exc:
+        if exc.errno == socket.EAI_NONAME:
+            raise SourceError("The approved hostname has no DNS address.") from None
+        raise SourceError("Could not resolve the approved hostname.") from None
+    if not addresses or any(not public_ip(a[4][0]) for a in addresses):
+        raise SourceError("Destination has a nonpublic network address.")
+    context = ssl.create_default_context()
+    sock = None
+    for family, socktype, proto, _, addr in addresses[:6]:
+        try:
+            with socket.socket(family, socktype, proto) as raw:
+                raw.settimeout(max(0.1, min(4.0, end - time.monotonic())))
+                raw.connect(addr)
+                sock = context.wrap_socket(raw, server_hostname=host)
+            break
+        except (OSError, ssl.SSLError):
+            if time.monotonic() > end:
+                break
+    if sock is None:
+        raise SourceError("Could not connect to the approved HTTPS destination.")
+    return sock
+
+
 def _get_public(value):
     url = public_url(value)
     parsed = urlsplit(url)
     host = parsed.hostname
     end = time.monotonic() + DEADLINE
     try:
-        addresses = socket.getaddrinfo(host, 443, type=socket.SOCK_STREAM)
-        if not addresses or any(not public_ip(a[4][0]) for a in addresses):
-            raise SourceError("Destination has a nonpublic network address.")
-        context = ssl.create_default_context()
-        sock = None
-        for family, socktype, proto, _, addr in addresses[:6]:
-            try:
-                with socket.socket(family, socktype, proto) as raw:
-                    raw.settimeout(max(0.1, min(4.0, end - time.monotonic())))
-                    raw.connect(addr)
-                    sock = context.wrap_socket(raw, server_hostname=host)
-                break
-            except (OSError, ssl.SSLError):
-                if time.monotonic() > end:
-                    break
-        if sock is None:
-            raise SourceError("Could not connect to the approved HTTPS destination.")
+        sock = _connect_public(host, end)
         conn = http.client.HTTPSConnection(host, 443)
         conn.sock = sock  # HTTPConnection uses this TLS socket; no second name lookup.
         try:
@@ -173,5 +183,7 @@ def _get_public(value):
             return Payload(bytes(data), response.headers.get_content_type())
         finally:
             conn.close()
+    except TimeoutError:
+        raise SourceError("Public source timed out.") from None
     except (OSError, http.client.HTTPException, UnicodeError):
         raise SourceError("Public HTTPS retrieval failed.") from None

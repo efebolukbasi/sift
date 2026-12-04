@@ -29,6 +29,8 @@ from sift_engine.study_sources import (
 )
 
 from sift_engine import responses, sensor_sample
+from sift_engine.kernel import KernelError
+from sift_engine.panel_study import PanelStudy, panel_requested
 from sift_engine.providers import ProviderError
 from sift_engine.research_store import (
     ApprovalNeeded,
@@ -86,7 +88,11 @@ class SourceConsent(Exception):
     """Execution yields here until the operator approves the exact destination."""
 
 
-class Runner:
+class SourcesUnavailable(Exception):
+    """A source task exhausted its approved requests without saving usable evidence."""
+
+
+class Runner(PanelStudy):
     def __init__(self, store, connection, transport=None):
         self.s, self.conn, self.transport = store, connection, transport
         self.active = {}
@@ -296,6 +302,8 @@ class Runner:
                                 "literature_report",
                                 "table_report",
                                 "protocol",
+                                "panel_review",
+                                "panel_report",
                             }:
                                 s.state(
                                     nid, "killed", "Dependency stopped by operator."
@@ -348,6 +356,14 @@ class Runner:
                 "Approval required before contacting an external source.",
             )
             s.progress(nid, str(consent)[:500])
+        except SourcesUnavailable as exc:
+            s.progress(nid, str(exc))
+            s.state(nid, "rejected", str(exc))
+        except KernelError as exc:
+            reason = f"{exc} Resume the run to retry this task."
+            s.progress(nid, reason)
+            s.state(nid, "error", reason)
+            s.run_state("failed")
         except ApprovalNeeded as e:
             s.checkpoint(nid, "approval", e.maximum)
             s.state(nid, "approval", str(e))
@@ -399,7 +415,7 @@ class Runner:
             n["id"],
             LeadPlan,
             "commission_research",
-            "Act as Lead. Choose the research method and roles needed for this question. Use literature for a review of published evidence, empirical or descriptive for simple tabular summaries of observations, computational for custom programming or complex analyses of provided source files, benchmark for testing competing methods on a common performance measure, mixed for descriptive data and literature. Use analytical for mathematical work or simulation only when requested. Prefer sufficient attached evidence. If the operator restricts the study to supplied files, leave every public search query empty. Commission a dataset, paper, or web researcher by supplying a concise search query naming the measured phenomenon and exact identifiers (not just geography or publisher), or leave its string empty when unnecessary. A missing empirical dataset calls for discovery. Never substitute simulated data for missing real observations. Explain your plan to the user.",
+            "Act as Lead. Choose the research method and roles needed for this question. Use literature for a review of published evidence, empirical or descriptive for simple tabular summaries of observations, computational for custom programming or complex analyses of provided source files, event_panel for a comparative annual treatment-event panel with tagged treated and control units, neighboring flags, an onset year and pre-event placebo validation. Use benchmark for testing other competing methods on a common performance measure, mixed for descriptive data and literature. Use analytical for mathematical work or simulation only when requested. Prefer sufficient attached evidence. If the operator restricts the study to supplied files, leave every public search query empty. Commission a dataset, paper, or web researcher by supplying a concise search query naming the measured phenomenon and exact identifiers (not just geography or publisher), or leave its string empty when unnecessary. A missing empirical dataset calls for discovery. Never substitute simulated data for missing real observations. Explain your plan to the user.",
             {
                 "files": inventory(frozen_inputs(s)),
                 "attached_urls": [
@@ -418,7 +434,8 @@ class Runner:
         has_files = bool(s.run_sources()) or bool(incoming)
         question = s.project.info["question"]
         if (
-            selected.mode in {"empirical", "descriptive", "benchmark", "mixed"}
+            selected.mode
+            in {"empirical", "descriptive", "benchmark", "event_panel", "mixed"}
             and not has_files
             and not searches["dataset"]
         ):
@@ -529,6 +546,7 @@ class Runner:
         from sift_engine import research_sources
 
         received = []
+        failures = s.restore(nid, "source_failures", {})
         for req in requests:
             await self.gate(nid)
             try:
@@ -544,13 +562,29 @@ class Runner:
                         )
                     )
             except (OSError, ValueError, RuntimeError, httpx.HTTPError) as exc:
-                reason = str(exc)[:350]
-                s.finding(nid, "Source unavailable: " + reason)
-                s.trace(nid, "source_error", reason)
+                reason = str(exc)[:350] or "The source request failed."
+                url = req["fetch_url"]
+                failures[url] = reason
+                if req.get("id"):
+                    previous = s.restore("source-registry", req["id"], req)
+                    if not previous.get("included"):
+                        record = {**previous, "status": "unavailable", "reason": reason}
+                        for field in (
+                            "path",
+                            "sha256",
+                            "raw_path",
+                            "raw_sha256",
+                            "input_path",
+                        ):
+                            record.pop(field, None)
+                        s.source(nid, record)
+                detail = f"{reason} {url}"
+                s.finding(nid, "Source unavailable: " + detail)
+                s.trace(nid, "source_error", detail)
                 if operation in {"read", "search"} and (
                     isinstance(exc, (TimeoutError, httpx.TransportError))
                     or re.search(
-                        r"(?:timed out|HTTPS retrieval failed|Could not connect|Incomplete public source response|HTTP (?:408|429|5\d\d))",
+                        r"(?:timed out|HTTPS retrieval failed|Could not (?:connect|resolve)|Incomplete public source response|HTTP (?:408|429|5\d\d))",
                         reason,
                         re.I,
                     )
@@ -567,12 +601,17 @@ class Runner:
                         ).hexdigest(),
                         True,
                     )
+            else:
+                failures.pop(req["fetch_url"], None)
 
+        s.checkpoint(nid, "source_failures", failures)
         s.checkpoint(nid, key, {"state": "done", "results": received})
         s.trace(
             nid,
             "source_network",
-            f"Completed approved {operation} for "
+            f"Approved {operation} returned {len(received)} "
+            + ("record" if len(received) == 1 else "records")
+            + " from "
             + ", ".join(x["fetch_url"] for x in requests),
         )
         return received
@@ -601,6 +640,12 @@ class Runner:
             records = records + await self.network(nid, retry, "retry " + operation)
         return records
 
+    def check_source_outcome(self, nid, saved):
+        failures = self.s.restore(nid, "source_failures", {})
+        if not saved and failures:
+            url, reason = next(reversed(failures.items()))
+            raise SourcesUnavailable(f"{reason} No source was saved. {url}")
+
     async def stage_discover(self, n):
         from sift_engine import research_sources
 
@@ -624,6 +669,7 @@ class Runner:
             if p["kind"] == "dataset"
             else p["query"]
         )
+        saved = False
         for req in research_sources.search_requests(
             p["kind"], query, question=question
         )[:3]:
@@ -634,6 +680,7 @@ class Runner:
             if candidates and await self.read_candidates(
                 nid, query, candidates, identifiers
             ):
+                saved = True
                 break
             if s.restore(nid, "declined_source"):
                 break
@@ -643,6 +690,7 @@ class Runner:
         self.notebook(nid).note(
             "\n\n".join(markdown_text(x) for x in s.restore(nid, "findings", []))
         )
+        self.check_source_outcome(nid, saved)
 
     async def read_candidates(self, nid, query, candidates, identifiers):
         s = self.s
@@ -715,9 +763,17 @@ class Runner:
         chosen = [lookup[k] for k in selected]
         if chosen:
             acquired = await self.approved_retrieval(nid, chosen, "read")
+            reasons = {lookup[k]["id"]: reason for k, reason in selected.items()}
             for record in acquired:
-                previous = s.restore("source-registry", record["id"], {})
-                s.source(nid, {**previous, **record, "included": True})
+                s.source(
+                    nid,
+                    {
+                        **record,
+                        "selection": "selected",
+                        "reason": reasons[record["id"]],
+                        "included": True,
+                    },
+                )
                 s.finding(
                     nid, "Saved " + record["title"] + " with a verified content hash."
                 )
@@ -733,17 +789,20 @@ class Runner:
 
     async def stage_attachments(self, n):
         s = self.s
+        saved = False
         for sid in n["params"]["ids"]:
             rec = s.restore("source-registry", sid)
             if not rec:
                 continue
             acquired = await self.approved_retrieval(n["id"], [rec], "read")
             for asset in acquired:
+                saved = True
                 s.source(n["id"], {**asset, "included": True})
                 s.finding(
                     n["id"],
                     "Saved " + asset["title"] + " with a verified content hash.",
                 )
+        self.check_source_outcome(n["id"], saved)
 
     async def stage_protocol(self, n):
         s = self.s
@@ -772,6 +831,10 @@ class Runner:
                 ["source-review"],
                 {"operation": "literature_report"},
             )
+        elif panel_requested(
+            design["mode"], inventory(study_inputs(s)), s.project.info["question"]
+        ):
+            await self.plan_panel(n)
         elif design["mode"] in {"empirical", "descriptive", "computational", "mixed"}:
             s.add(
                 "table-profile",
@@ -1528,6 +1591,10 @@ class Runner:
 
         if self.generic:
             context["inputs"] = inventory(study_inputs(s))
+            if s.restore("plan", "commission", {}).get("mode") == "benchmark":
+                context["method_design"] = (
+                    "For an open-ended comparison, prefer three or more genuinely different method families. Honor any set of methods explicitly requested. Specify each assumption and one common evaluation population. Parameter variations alone are insufficient."
+                )
         if self.sensor:
             context["study"] = sensor_sample.NOTES
             context["scope"] = (

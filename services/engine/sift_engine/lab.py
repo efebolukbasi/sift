@@ -12,7 +12,7 @@ from uuid import uuid4
 import nbformat
 from fastapi import HTTPException
 
-from sift_engine.kernel import Kernel
+from sift_engine.kernel import Kernel, KernelError
 from sift_engine.responses import redact
 from sift_engine.research_sources import list_sources
 
@@ -186,6 +186,10 @@ class Notebook:
                 "Cell raised an error" if failed else "Cell finished",
                 cell=cid,
             )
+        except KernelError as exc:
+            cell.metadata.sift.update(status="interrupted", reason=str(exc))
+            self.log("error", "Cell interrupted", str(exc), cell=cid)
+            raise
         except BaseException:
             cell.metadata.sift["status"] = "interrupted"
             self.log("error", "Cell interrupted", cell=cid)

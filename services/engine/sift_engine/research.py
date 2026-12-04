@@ -15,7 +15,7 @@ from pydantic import BaseModel, Field
 from sift_engine.orchestrator import Runner
 from sift_engine.projects import workspace
 from sift_engine.providers import Connection
-from sift_engine.research_store import ResearchStore
+from sift_engine.research_store import BudgetLimit, ResearchStore, usd
 from sift_engine import responses
 from sift_engine.responses import DOLLAR, official, redact
 from sift_engine.security import authorized
@@ -96,7 +96,10 @@ async def start(pid: UUID, request: Request):
         raise HTTPException(409, "A project run is already open.")
     p.idle()
     if cfg.action == "start":
-        store = ResearchStore.create(p, cfg)
+        try:
+            store = ResearchStore.create(p, cfg)
+        except BudgetLimit as exc:
+            raise HTTPException(409, str(exc)) from None
         store.checkpoint("lead", "source_access", cfg.source_access)
         store.checkpoint(
             "lead",
@@ -120,7 +123,7 @@ async def start(pid: UUID, request: Request):
             "opt_in",
             "Local operator selected on-device inference."
             if is_local
-            else f"Local operator authorized standard OpenAI inference up to ${min(cfg.run_cap, cfg.project_cap):.2f}.",
+            else f"Local operator authorized standard OpenAI inference up to {usd(int(min(cfg.run_cap, cfg.project_cap) * DOLLAR))}.",
         )
     else:
         store = latest(p)

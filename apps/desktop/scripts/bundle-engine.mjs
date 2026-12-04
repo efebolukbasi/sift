@@ -45,6 +45,8 @@ run("uv", [
     "--add-data",
     `${resolve("../../services/engine/sift_engine/market_sample", name)}:sift_engine/market_sample`,
   ]),
+  "--add-data",
+  `${resolve("../../services/engine/sift_engine/panel_methods.py")}:sift_engine`,
   "--copy-metadata",
   "ipython",
   "--paths",

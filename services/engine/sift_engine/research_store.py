@@ -52,10 +52,25 @@ class BudgetLimit(ValueError):
     pass
 
 
+def usd(nanodollars):
+    whole, fraction = divmod(nanodollars, DOLLAR)
+    decimals = f"{fraction:09d}".rstrip("0").ljust(2, "0")
+    return f"${whole}.{decimals}"
+
+
+def require_budget(scope, limit, committed, reservation):
+    if committed + reservation <= limit:
+        return
+    raise BudgetLimit(
+        f"{scope} cap of {usd(limit)} would be exceeded. "
+        f"{usd(committed)} committed, {usd(reservation)} needed for this call."
+    )
+
+
 class ApprovalNeeded(ValueError):
     def __init__(self, maximum):
         self.maximum = maximum
-        super().__init__(f"Approve a call reserving up to ${maximum / DOLLAR:.4f}.")
+        super().__init__(f"Approve a call reserving up to {usd(maximum)}.")
 
 
 def unpack(row):
@@ -72,10 +87,18 @@ class ResearchStore:
     @classmethod
     def create(cls, p, settings):
         rid = str(uuid4())
+        store = cls(p, rid)
+        project_cap = int(settings.project_cap * DOLLAR)
         with p.db:
+            p.db.execute("BEGIN IMMEDIATE")
+            committed, _ = store.project_cost()
+            if project_cap < committed:
+                raise BudgetLimit(
+                    f"Project cap must cover {usd(committed)} already committed."
+                )
             p.db.execute(
                 "INSERT INTO research_settings VALUES(?,?) ON CONFLICT(project) DO UPDATE SET cap=excluded.cap",
-                (p.id, int(settings.project_cap * DOLLAR)),
+                (p.id, project_cap),
             )
             p.db.execute(
                 "INSERT INTO research_runs(id,project,created,state,cap,models,sample) VALUES(?,?,?,'running',?,?,?)",
@@ -88,7 +111,7 @@ class ResearchStore:
                     settings.sample,
                 ),
             )
-        return cls(p, rid)
+        return store
 
     def info(self):
         return dict(
@@ -214,6 +237,11 @@ class ResearchStore:
         prior = self.restore("source-registry", record["id"], {})
         if prior.get("included") and not record.get("included"):
             record = {**record, **prior}
+        elif (
+            prior.get("status") == "unavailable" and record.get("status") == "proposed"
+        ):
+            # Replaying a catalog selection does not establish that a failed read recovered.
+            record = {**record, "status": "unavailable", "reason": prior["reason"]}
         self.checkpoint("source-registry", record["id"], record)
         ids = self.restore(node, "sources", [])
         if record["id"] not in ids:
@@ -456,18 +484,15 @@ class CallBook:
             n = s.node(self.node)
             if info["state"] != "running" or n["state"] != "running":
                 raise TaskInactive("The task is no longer running.")
-            used, branch = s.db.execute(
+            used, task_used = s.db.execute(
                 """SELECT COALESCE(sum(v),0),COALESCE(sum(CASE WHEN node=? THEN v ELSE 0 END),0)
               FROM (SELECT node,CASE WHEN status='reserved' THEN maximum ELSE cost END AS v FROM research_calls WHERE run=?)""",
                 (self.node, s.run),
             ).fetchone()
             project_total, cap = s.project_cost()
-            if (
-                used + amount > info["cap"]
-                or project_total + amount > cap
-                or branch + amount > n["budget"]
-            ):
-                raise BudgetLimit("Spending cap reached before dispatch.")
+            require_budget("Run", info["cap"], used, amount)
+            require_budget("Project", cap, project_total, amount)
+            require_budget("Task", n["budget"], task_used, amount)
             if n["branch"] and n["role"] == "branch" and not info["sample"]:
                 cohort = [
                     t
@@ -485,10 +510,8 @@ class CallBook:
                     WHERE c.run=? AND n.branch=? AND n.role='branch'""",
                     (s.run, n["branch"]),
                 ).fetchone()[0]
-                if allocations and branch_used + amount > allocations:
-                    raise BudgetLimit(
-                        "The branch's allocated development budget is exhausted."
-                    )
+                if allocations:
+                    require_budget("Branch", allocations, branch_used, amount)
             if amount >= DOLLAR // 4 and n["approved"] < amount:
                 raise ApprovalNeeded(amount)
             s.db.execute(
@@ -535,6 +558,7 @@ class CallBook:
     def close(self, ticket, status, usage, response):
         s = self.s
         with s.db:
+            s.db.execute("BEGIN IMMEDIATE")
             row = s.db.execute(
                 "SELECT maximum,model FROM research_calls WHERE id=? AND status='reserved'",
                 (ticket,),
@@ -556,7 +580,8 @@ class CallBook:
                 else (None, None, None)
             )
             s.db.execute(
-                "UPDATE research_calls SET status=?,cost=?,input_tokens=?,cached_tokens=?,output_tokens=?,response=? WHERE id=?",
-                (status, cost, *counts, response, ticket),
+                "UPDATE research_calls SET status=?,cost=?,input_tokens=?,cached_tokens=?,output_tokens=?,response=?,streamed_chars=streamed_chars+? WHERE id=?",
+                (status, cost, *counts, response, self.last_progress, ticket),
             )
-        s.trace(self.node, "usage", f"{status} · {row[1]} · ${cost / DOLLAR:.6f}")
+        self.last_progress = 0
+        s.trace(self.node, "usage", f"{status} · {row[1]} · {usd(cost)}")

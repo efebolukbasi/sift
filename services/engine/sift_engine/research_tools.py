@@ -340,12 +340,10 @@ def write_text(path, text):
     os.replace(tmp, path)
 
 
-def report(store, chosen, variants, replica, selection):
+def write_ledger_receipts(store):
     from sift_engine.study_sources import markdown_text
 
     evidence = store.ledger()
-    by_id = {m["id"]: m for m in evidence}
-    rows = {n: {m["metric"]: m for m in evidence if m["node"] == n} for n in chosen}
     folder = store.project.folder / "research" / store.run
     for m in evidence:
         source = Path("..") / os.path.relpath(store.relative(m["notebook"]), folder)
@@ -353,6 +351,17 @@ def report(store, chosen, variants, replica, selection):
             folder / "ledger" / (m["id"] + ".md"),
             f"# {markdown_text(m['metric'])}\n\nCaptured value: {m['value']}\n\n[Notebook]({source.as_posix()}) · cell `{m['cell']}` · run `{store.run}`\n\nCode SHA-256: `{m['code_hash']}`\n\nData SHA-256: `{m['data_hash']}`\n\nSeed: `{m['seed']}`\n\nPhase: {m['phase']}\n",
         )
+
+    return evidence
+
+
+def report(store, chosen, variants, replica, selection):
+    from sift_engine.study_sources import markdown_text
+
+    evidence = write_ledger_receipts(store)
+    by_id = {m["id"]: m for m in evidence}
+    rows = {n: {m["metric"]: m for m in evidence if m["node"] == n} for n in chosen}
+    folder = store.project.folder / "research" / store.run
 
     def cite(m):
         value = m["value"]
@@ -560,6 +569,7 @@ class LeadPlan(Tool):
         "descriptive",
         "computational",
         "benchmark",
+        "event_panel",
         "analytical",
         "simulation",
         "literature",

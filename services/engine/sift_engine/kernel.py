@@ -29,6 +29,11 @@ class Kernel:
     def alive(self):
         return self.process is not None and self.process.returncode is None
 
+    def exit_error(self, when):
+        code = self.process.returncode
+        cause = f"signal {-code}" if code < 0 else f"exit code {code}"
+        return KernelError(f"Notebook kernel exited {when} ({cause}).")
+
     async def start(self):
         if self.alive:
             return
@@ -96,7 +101,7 @@ class Kernel:
                             return
                         except RuntimeError:
                             await asyncio.sleep(0.12)
-                    raise KernelError("The isolated kernel exited during startup.")
+                    raise self.exit_error("during startup")
 
             ready = asyncio.create_task(wait_ready())
             exited = asyncio.create_task(self.process.wait())
@@ -105,8 +110,13 @@ class Kernel:
                     (ready, exited), return_when=asyncio.FIRST_COMPLETED
                 )
                 if exited in done:
-                    raise KernelError("The isolated kernel could not start.")
-                await ready
+                    raise self.exit_error("during startup")
+                try:
+                    await ready
+                except TimeoutError:
+                    raise KernelError(
+                        "Notebook kernel timed out during startup."
+                    ) from None
             finally:
                 for t in (ready, exited):
                     if not t.done():
@@ -132,7 +142,21 @@ class Kernel:
             self.temp.cleanup()
             self.temp = None
 
+    async def _message(self, receive, msg_id):
+        while self.alive:
+            try:
+                msg = await receive(timeout=1)
+            except Empty:
+                continue
+            if msg["parent_header"].get("msg_id") == msg_id:
+                return msg
+        raise self.exit_error("during cell execution")
+
     async def execute(self, code, on_message):
+        if self.process is not None and not self.alive:
+            error = self.exit_error("between cells")
+            await self.stop()
+            raise error
         await self.start()
         assert self.client
         msg_id = self.client.execute(code, allow_stdin=False, store_history=True)
@@ -140,22 +164,21 @@ class Kernel:
         try:
             async with asyncio.timeout(45):
                 while True:
-                    try:
-                        msg = await self.client.get_iopub_msg(timeout=1)
-                    except Empty:
-                        if not self.alive:
-                            raise KernelError("Kernel exited during execution.")
-                        continue
-                    if msg["parent_header"].get("msg_id") != msg_id:
-                        continue
+                    msg = await self._message(self.client.get_iopub_msg, msg_id)
                     kind, content = msg["msg_type"], msg["content"]
                     if kind == "status" and content["execution_state"] == "idle":
-                        while True:
-                            reply = await self.client.get_shell_msg(timeout=5)
-                            if reply["parent_header"].get("msg_id") == msg_id:
-                                if reply["content"].get("status") != "ok":
-                                    on_message("execution_failed", {})
-                                return
+                        try:
+                            async with asyncio.timeout(5):
+                                reply = await self._message(
+                                    self.client.get_shell_msg, msg_id
+                                )
+                        except TimeoutError:
+                            raise KernelError(
+                                "Notebook kernel did not confirm the cell result."
+                            ) from None
+                        if reply["content"].get("status") != "ok":
+                            on_message("execution_failed", {})
+                        return
                     if kind in {
                         "execute_input",
                         "stream",
