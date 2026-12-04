@@ -22,7 +22,7 @@ Open Sift and choose **Settings → Add provider**. Save your connection and sel
 
 Use **Cmd/Ctrl+K** to open the command palette. [Source catalogs and terms](docs/research-sources.md)
 
-Three verified runs cover public data discovery, a literature review and an attached local dataset. [Findings and screenshots](docs/research-verification.md)
+Verified runs cover public data discovery, a literature review, a local file analysis and a five-method study of teen employment. The employment study includes the Critic's decisions, a replicated notebook and per-agent costs from two paid runs. [Findings and screenshots](docs/research-verification.md) · [Employment study](docs/studies/minimum-wage/README.md)
 
 ## Architecture
 
