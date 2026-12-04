@@ -939,3 +939,32 @@ def test_purpose_is_not_a_finding_and_critic_can_quote_another_observation(
         ]
     finally:
         asyncio.run(lab.close())
+
+
+def test_quote_review_prefers_primary_findings_and_keeps_unstructured_sources():
+    from sift_engine.study_sources import primary_quotations
+
+    observations = [
+        {
+            "id": "A",
+            "source": "paper",
+            "section": "discussion",
+            "text": "Longer trips reduced local productivity.",
+        },
+        {
+            "id": "B",
+            "source": "paper",
+            "section": "results",
+            "text": "Patients preferred clinics offering shorter visits.",
+        },
+        {
+            "id": "C",
+            "source": "interview",
+            "section": "text",
+            "text": "Evening appointments were easier to reach.",
+        },
+    ]
+    assert primary_quotations(observations, "Which clinics did patients prefer?") == {
+        "B",
+        "C",
+    }

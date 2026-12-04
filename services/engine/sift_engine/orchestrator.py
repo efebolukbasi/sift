@@ -19,6 +19,7 @@ from sift_engine.table_study import (
 from sift_engine.study_sources import (
     REJECTS_RELEVANCE,
     result_quotation,
+    primary_quotations,
     index_uploads,
     study_inputs,
     freeze_sources,
@@ -1421,6 +1422,10 @@ class Runner:
                 accepted.append(claim)
             s.finding(n["id"], review.limitation)
         if not accepted and quotable:
+            quotable = primary_quotations(
+                [p for k, p in by_id.items() if k in quotable],
+                s.project.info["question"],
+            )
 
             def valid_quote(result):
                 if result.passage_id and result.passage_id not in quotable:

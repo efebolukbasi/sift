@@ -255,10 +255,29 @@ def result_quotation(record):
     )
 
 
+def topic_terms(text):
+    return {w[:5] for w in set(re.findall(r"[a-z]{4,}", text.lower())) - STOP_WORDS}
+
+
+def primary_quotations(records, question):
+    # Prefer an article's on-topic findings over its discussion of background
+    # conditions. Unstructured documents can still supply the best evidence.
+    terms = topic_terms(question.partition("?")[0])
+    selected = set()
+    for source in dict.fromkeys(p["source"] for p in records):
+        candidates = [p for p in records if p["source"] == source]
+        primary = [
+            p
+            for p in candidates
+            if p.get("section", "").startswith(("result", "finding", "conclusion"))
+            and terms & topic_terms(p["text"])
+        ]
+        selected.update(p["id"] for p in primary or candidates)
+    return selected
+
+
 def ranked_passages(text, question, title="", publisher_title_first=False):
-    terms = {
-        w[:5] for w in set(re.findall(r"[a-z]{4,}", question.lower())) - STOP_WORDS
-    }
+    terms = topic_terms(question)
     seeks_factors = bool(
         re.search(
             r"\b(?:factors|conditions|barriers|predictors|determines|drivers|influences)\b",

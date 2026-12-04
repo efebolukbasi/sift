@@ -111,7 +111,7 @@ function verifyFinding(
     expect(
       citedPassages.some(
         (quote) =>
-          /affordab|local production|ownership|maintenance|durability|effective.{0,18}reducing heat|indoor cooling/i.test(
+          /affordab|local production|produced locally|ownership|maintenance|durability|effective.{0,18}reducing heat|indoor cooling/i.test(
             quote,
           ) &&
           quote.length > 110 &&
