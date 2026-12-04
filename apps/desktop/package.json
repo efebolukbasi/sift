@@ -8,7 +8,7 @@
     "web": "vite --host 127.0.0.1 --port 1420 --strictPort",
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
-    "prepare:engine": "uv sync --project ../../services/engine",
+    "prepare:engine": "uv sync --locked --project ../../services/engine",
     "dev:frontend": "pnpm prepare:engine && pnpm web",
     "bundle": "tauri build --config src-tauri/bundle.conf.json"
   },
@@ -28,7 +28,8 @@
     "@lezer/highlight": "1.2.1",
     "@codemirror/language": "6.11.3",
     "@fontsource-variable/geist": "5.2.6",
-    "@fontsource-variable/geist-mono": "5.2.6"
+    "@fontsource-variable/geist-mono": "5.2.6",
+    "@tanstack/react-virtual": "3.13.12"
   },
   "devDependencies": {
     "@tauri-apps/cli": "2.8.4",

@@ -8,14 +8,16 @@
     "node": ">=22.12"
   },
   "scripts": {
-    "dev": "pnpm install --prefer-offline && pnpm --filter @sift/desktop dev",
+    "dev": "pnpm install --frozen-lockfile --prefer-offline && pnpm --filter @sift/desktop dev",
     "web": "pnpm --filter @sift/desktop web",
     "build": "pnpm --filter @sift/desktop build",
     "typecheck": "pnpm --filter @sift/desktop typecheck",
     "lint": "prettier --check . && uv run --project services/engine --locked ruff check services/engine",
-    "test": "uv run --project services/engine --locked pytest services/engine/tests"
+    "test": "uv run --project services/engine --locked pytest services/engine/tests && playwright test",
+    "package": "pnpm --filter @sift/desktop bundle"
   },
   "devDependencies": {
-    "prettier": "3.8.1"
+    "prettier": "3.8.1",
+    "@playwright/test": "1.60.0"
   }
 }

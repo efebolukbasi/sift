@@ -25,6 +25,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
       - run: pnpm typecheck
+      - run: pnpm exec playwright install chromium
       - run: pnpm test
       - run: pnpm build
       - run: cargo fmt --manifest-path apps/desktop/src-tauri/Cargo.toml -- --check
