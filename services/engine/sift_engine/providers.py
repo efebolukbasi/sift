@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field, SecretStr, field_validator
 
 
 class Connection(BaseModel):
-    kind: Literal["compatible", "anthropic", "gemini"]
+    kind: Literal["compatible", "anthropic", "gemini", "openai"]
     endpoint: str = Field(max_length=500)
     model: str = Field(min_length=1, max_length=160)
     key: SecretStr = SecretStr("")
@@ -38,6 +38,10 @@ class ProviderError(Exception):
 async def complete(
     connection: Connection, system: str, prompt: str, limit: int
 ) -> tuple[str, int]:
+    from sift_engine.responses import official
+
+    if official(connection) or connection.kind == "openai":
+        raise ProviderError("Start a budgeted research run to use OpenAI.")
     key = connection.key.get_secret_value()
     headers = {}
     base, model = connection.endpoint, connection.model

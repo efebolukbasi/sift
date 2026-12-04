@@ -92,8 +92,10 @@ pub async fn provider_save(
     }
     let name = config.name.trim();
     let model = config.model.trim();
-    if !matches!(config.kind.as_str(), "compatible" | "anthropic" | "gemini")
-        || name.is_empty()
+    if !matches!(
+        config.kind.as_str(),
+        "compatible" | "anthropic" | "gemini" | "openai"
+    ) || name.is_empty()
         || name.len() > 120
         || model.is_empty()
         || model.len() > 160
@@ -104,6 +106,9 @@ pub async fn provider_save(
     }
     if !local && key.is_empty() && config.kind != "compatible" {
         return Err("This provider requires an API key.".into());
+    }
+    if config.kind == "openai" && (endpoint != "https://api.openai.com/v1" || key.is_empty()) {
+        return Err("OpenAI requires the official endpoint and a keychain credential.".into());
     }
     let id = Uuid::new_v4();
     let dir = directory(&app)?;
@@ -156,6 +161,7 @@ pub async fn provider_action(
     app: AppHandle,
     id: Uuid,
     project: Option<Uuid>,
+    research: Option<serde_json::Value>,
 ) -> Result<serde_json::Value, String> {
     let p = profile(&app, id)?;
     let mut key = String::new();
@@ -179,9 +185,25 @@ pub async fn provider_action(
         .unwrap()
         .clone()
         .ok_or("Local engine is not ready.")?;
-    let path = match project {
-        Some(pid) => format!("/projects/{pid}/run"),
-        None => "/providers/test".into(),
+    let credential =
+        serde_json::json!({"kind":p.kind,"model":p.model,"endpoint":p.endpoint,"key":key});
+    let (path, body) = if let Some(settings) = research {
+        let pid = project.ok_or("Choose a project before starting research.")?;
+        if p.endpoint != "https://api.openai.com/v1" || !p.has_key {
+            return Err("Select a saved OpenAI connection.".into());
+        }
+        (
+            format!("/projects/{pid}/research"),
+            serde_json::json!({"connection":credential,"settings":settings}),
+        )
+    } else {
+        (
+            match project {
+                Some(pid) => format!("/projects/{pid}/run"),
+                None => "/providers/test".into(),
+            },
+            credential,
+        )
     };
     let response = reqwest::Client::builder()
         .no_proxy()
@@ -191,7 +213,7 @@ pub async fn provider_action(
         .map_err(|_| "Cannot contact the local engine.")?
         .post(format!("{}{path}", session.url))
         .bearer_auth(session.token)
-        .json(&serde_json::json!({"kind":p.kind,"model":p.model,"endpoint":p.endpoint,"key":key}))
+        .json(&body)
         .send()
         .await
         .map_err(|_| "The local engine did not respond.")?;
