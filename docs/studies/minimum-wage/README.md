@@ -1,0 +1,33 @@
+# Minimum wage and teen employment
+
+This study compares changes in the civilian employment-to-population ratio for residents ages 16–19 around a state's first qualifying minimum-wage increase. Other states supply the comparison trends. The local project contains the same public input for every approach. [Study question](question.txt) · [Event panel](panel.csv) · [Download URLs and SHA-256 checksums](source-manifest.json)
+
+## Population and exposure
+
+The employment ratio is 100 times employed civilian teenagers divided by all civilian teenagers, including those outside the labor force. The numerator adds the male and female employed cells in American Community Survey one-year table B23001. The denominator adds the two age-group totals and subtracts the Armed Forces counts. The six estimate cells are 007, 093, 003, 089, 005 and 091. The regular 2020 one-year release is unavailable. The panel leaves that year missing. Each state-year uses the survey's published counts, rounded to six decimal places only after calculating the percentage. [ACS summary files](https://www.census.gov/programs-surveys/acs/data/summary-file.html) · [2020 data availability](https://www.census.gov/programs-surveys/acs/data/experimental-data/1-year.html)
+
+The historical wage series uses the higher of the published state and federal general minimum. Through 2022 it uses the annual minimum and maximum from the dated Vaghul–Zipperer release. An increase during a calendar year counts in that year, so an event-year observation can include months before the increase. For 2023, the wage column uses the January rate. The January 2024 snapshot also screens donors for a rate change late in 2023. A missing state minimum uses the federal floor. Jurisdictions with ambiguous above-federal rate ranges in either snapshot fall outside the analysis. Local ordinances, tipped and youth rates, employer exemptions and enforcement can change a teenager's actual exposure. [Historical wage data, release 1.4.0](https://github.com/benzipperer/historicalminwage/releases/tag/v1.4.0) · [Wage and Hour Division tables and coverage notes](https://www.dol.gov/agencies/whd/state/minimum-wage/history)
+
+The historical release supplies the event dates because a date check found a discrepancy in the federal retrospective table. For example, New Mexico's governor identifies January 2020 as the first effective increase since 2009. [State announcement](https://www.governor.state.nm.us/2019/04/02/gov-lujan-grisham-authorizes-first-statewide-minimum-wage-increase-since-2009/)
+
+## Comparison design
+
+Eligibility starts with the contiguous states. A treated state needs a first observed increase within 2015–2023, four consecutive observed years at a stable wage immediately beforehand, and at least one unchanged neighboring state. Controls must keep the same wage across the observed screening period. Neighbor status requires a shared boundary arc on the pinned map. It describes state adjacency, so it cannot identify local labor markets or workers who commute across a border. Repeated appearances of a control in different events refer to the same state. [State identifiers](https://www2.census.gov/geo/docs/reference/state.txt) · [Boundary data](https://github.com/vega/vega-datasets/blob/664c6e41292e9f0338f2f56f19c251e5766d0c3f/data/us-10m.json)
+
+Seven treated states qualify: Arkansas, Maine, Maryland, Massachusetts, Nebraska, South Dakota and West Virginia. Twenty states meet the unchanged-control screen. This limits the result to these cohorts, with most onsets in 2015. State survey sampling error, local wage policies, spillovers, later increases and other economic changes all matter. There are too few independent treated states to read a small difference as a national causal effect.
+
+Each method receives the same pre-event folds. The Critic can compare mean absolute errors against each other and against the prediction of no change. Only after recording the comparison does the engine measure the event-year contrast and the change through 2023. Methods use percentage points and give each qualifying treated state equal weight.
+
+## Reproduction
+
+Open a new Sift project, enter the study question and attach the CSV. The general research workspace supports this panel without a study-specific screen. The opt-in local end-to-end test uses a configured loopback model and real Jupyter kernels.
+
+```sh
+npm test -- --grep @panel-study
+```
+
+To regenerate the public input and its manifest, pass an empty cache and output directory to the builder using Python 3.11 or newer. The cache makes subsequent builds repeatable without downloading the sources again. Compare the regenerated manifest with the published one to identify upstream revisions.
+
+```sh
+python3 docs/studies/minimum-wage/build_panel.py /tmp/sift-wage-cache /tmp/sift-wage-output
+```

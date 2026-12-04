@@ -1,0 +1,1578 @@
+{
+  "20111al0108000.zip": {
+    "sha256": "4745d1dc3af22452ebc0b79a726a000cb1a891a566a03c0c035812cb56b5652c",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2011/data/1_year_seq_by_state/Alabama/20111al0108000.zip"
+  },
+  "20111ar0108000.zip": {
+    "sha256": "a129a1e931f5422ec280d1b28dffa9290fceb87e4a4919403e7c2b00cc8f0295",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2011/data/1_year_seq_by_state/Arkansas/20111ar0108000.zip"
+  },
+  "20111ga0108000.zip": {
+    "sha256": "e64a54d9ff47619a9e246d9cd988317173d2867b7b1db1f14e4849efa15b7dfb",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2011/data/1_year_seq_by_state/Georgia/20111ga0108000.zip"
+  },
+  "20111ia0108000.zip": {
+    "sha256": "f45b15992ba9dc3087f182e19d9b1ca0dc3e842dc3492a1fef1a021c4bfdf8f5",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2011/data/1_year_seq_by_state/Iowa/20111ia0108000.zip"
+  },
+  "20111id0108000.zip": {
+    "sha256": "45fe7ffc644c9f9ee43017176a50292130f684961d16b06fa0f4f82c3e1a8d16",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2011/data/1_year_seq_by_state/Idaho/20111id0108000.zip"
+  },
+  "20111in0108000.zip": {
+    "sha256": "6ec6d6e784547e7c477538d0f17af27144495040eb5efe77cf74ee4e04536c24",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2011/data/1_year_seq_by_state/Indiana/20111in0108000.zip"
+  },
+  "20111ks0108000.zip": {
+    "sha256": "559c8682e23636df70b8ca203a088834f88f75359daadde87ea3b0bdc4bb4773",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2011/data/1_year_seq_by_state/Kansas/20111ks0108000.zip"
+  },
+  "20111ky0108000.zip": {
+    "sha256": "c9954cdcbe31a959bada36fa913f97e903ce9bc6981d65c3a62337e8f5fbd4df",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2011/data/1_year_seq_by_state/Kentucky/20111ky0108000.zip"
+  },
+  "20111la0108000.zip": {
+    "sha256": "79a0a3c98f64ec36948cb3a246ef4b2667f5cb9bbc762d1760f9fcbeb0d5bebe",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2011/data/1_year_seq_by_state/Louisiana/20111la0108000.zip"
+  },
+  "20111ma0108000.zip": {
+    "sha256": "1d99d1da0501093e94bf3c679912bef1e09a6e23f799897654b49df64709b7d3",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2011/data/1_year_seq_by_state/Massachusetts/20111ma0108000.zip"
+  },
+  "20111md0108000.zip": {
+    "sha256": "39f3884a952f776f4a74ced7ab26a031e3077119a38616bc5d8883b8f1a2d303",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2011/data/1_year_seq_by_state/Maryland/20111md0108000.zip"
+  },
+  "20111me0108000.zip": {
+    "sha256": "56a2f20b55857b7e8daebb2b089821de1a7313eee0fa567d0409ea78d5336d20",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2011/data/1_year_seq_by_state/Maine/20111me0108000.zip"
+  },
+  "20111ms0108000.zip": {
+    "sha256": "54a64901d98fd9f98d7c26394cf9aca8686d5dfcd8126f999670ac565133db8b",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2011/data/1_year_seq_by_state/Mississippi/20111ms0108000.zip"
+  },
+  "20111nc0108000.zip": {
+    "sha256": "e4ffbb39e5009831a6e93d843faae95d30f7003bfe7a4003129e2973a88becd8",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2011/data/1_year_seq_by_state/NorthCarolina/20111nc0108000.zip"
+  },
+  "20111nd0108000.zip": {
+    "sha256": "629c354251860d8cf8a91001a50908ec35f1028a512a6921368d10dbedb87817",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2011/data/1_year_seq_by_state/NorthDakota/20111nd0108000.zip"
+  },
+  "20111ne0108000.zip": {
+    "sha256": "f4ba4bc0046642fc1e1c12e6d3798be363e389ca080228f2ab8370b7ce4c6ae9",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2011/data/1_year_seq_by_state/Nebraska/20111ne0108000.zip"
+  },
+  "20111nh0108000.zip": {
+    "sha256": "dbfde3e572e6cd9a88f50e98f5b24be9148f474a15a384fae25bbeb8bf0a4385",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2011/data/1_year_seq_by_state/NewHampshire/20111nh0108000.zip"
+  },
+  "20111ok0108000.zip": {
+    "sha256": "d888ba4e73d3e651825ada8c139bd73fcbca3e840f96d02a1388ef88fb51131b",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2011/data/1_year_seq_by_state/Oklahoma/20111ok0108000.zip"
+  },
+  "20111pa0108000.zip": {
+    "sha256": "23fd1aa4aae50d1e658eaee832600b023957abd6b8b65f011184cf704709d1e9",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2011/data/1_year_seq_by_state/Pennsylvania/20111pa0108000.zip"
+  },
+  "20111sc0108000.zip": {
+    "sha256": "1e687be4d8960a3ae34c06c12a56ac026e0c06863d0945157169e3bdf9c2e7cf",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2011/data/1_year_seq_by_state/SouthCarolina/20111sc0108000.zip"
+  },
+  "20111sd0108000.zip": {
+    "sha256": "cf8222877fe42ef9d6e84cef224cff7fd6d6e3b7f5fbce8bfea4455b23854e15",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2011/data/1_year_seq_by_state/SouthDakota/20111sd0108000.zip"
+  },
+  "20111tn0108000.zip": {
+    "sha256": "cc1c52618ac57a3790fc10fd037950ed0ad9e40d598805cc14b1a18757c43cd7",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2011/data/1_year_seq_by_state/Tennessee/20111tn0108000.zip"
+  },
+  "20111tx0108000.zip": {
+    "sha256": "fbb80df4cd44a8628bd9c5a19203333de992537c71be5d6ab5115361f2995436",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2011/data/1_year_seq_by_state/Texas/20111tx0108000.zip"
+  },
+  "20111ut0108000.zip": {
+    "sha256": "f0007e173ec4f45c0a815bfe8c8900355fd3217784c8245c377ce6cbadcdea22",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2011/data/1_year_seq_by_state/Utah/20111ut0108000.zip"
+  },
+  "20111wi0108000.zip": {
+    "sha256": "fffe2fb9090d0a7fea5497410837f51b8f435c2858b60a5310446224beac485a",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2011/data/1_year_seq_by_state/Wisconsin/20111wi0108000.zip"
+  },
+  "20111wv0108000.zip": {
+    "sha256": "6178e9d36075d4b0a0a2b8ae0c95e9ba9c61b8467d4a978e8f54a8b7938b87f1",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2011/data/1_year_seq_by_state/WestVirginia/20111wv0108000.zip"
+  },
+  "20111wy0108000.zip": {
+    "sha256": "5b83ea2dd2cf0e9f7344f709fcce6fb5ab55292fe1d29076909b717a47211734",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2011/data/1_year_seq_by_state/Wyoming/20111wy0108000.zip"
+  },
+  "20121al0108000.zip": {
+    "sha256": "3bdcf7a67172ac535cc4d4e478572472339b253e0cb142ee4f4c84c12db63bc0",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2012/data/1_year_seq_by_state/Alabama/20121al0108000.zip"
+  },
+  "20121ar0108000.zip": {
+    "sha256": "1d889eb729b6d2319eee3a012db4ee237e51f9a80f6de9e8275c1b54aa0341f8",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2012/data/1_year_seq_by_state/Arkansas/20121ar0108000.zip"
+  },
+  "20121ga0108000.zip": {
+    "sha256": "de037b62256389428cf1bb7e256dc35790271a76d7418430e12edc82df427dc2",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2012/data/1_year_seq_by_state/Georgia/20121ga0108000.zip"
+  },
+  "20121ia0108000.zip": {
+    "sha256": "1d54145234fd1e3028e74d8b719b73f0f3be806b51dff36b02cb5c100abe084a",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2012/data/1_year_seq_by_state/Iowa/20121ia0108000.zip"
+  },
+  "20121id0108000.zip": {
+    "sha256": "e7cb82a9a651c48a4836f91964b320da98b631229f7adb4612748fc9e0ab31bd",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2012/data/1_year_seq_by_state/Idaho/20121id0108000.zip"
+  },
+  "20121in0108000.zip": {
+    "sha256": "8548f05fc22ecae94f363308b15c1ba84a1efe1ab84030971bdf2a370cfd46c7",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2012/data/1_year_seq_by_state/Indiana/20121in0108000.zip"
+  },
+  "20121ks0108000.zip": {
+    "sha256": "88fba6381176bfe213df1bd4c4fc5c0531ae089fce3da97b95f4d17cdefda1fb",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2012/data/1_year_seq_by_state/Kansas/20121ks0108000.zip"
+  },
+  "20121ky0108000.zip": {
+    "sha256": "8239e097bd36febee74535b464b5774a9eb12b9d506be802c6d3542071398de5",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2012/data/1_year_seq_by_state/Kentucky/20121ky0108000.zip"
+  },
+  "20121la0108000.zip": {
+    "sha256": "bc4f513016a187b75d0a88a8ff325f8e67d01ec390efd7d673d2ab3419755e43",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2012/data/1_year_seq_by_state/Louisiana/20121la0108000.zip"
+  },
+  "20121ma0108000.zip": {
+    "sha256": "d3c332308b400eeea222d742fddaf9a2b18fc18cf8ee27d47ce4c045374ef6ad",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2012/data/1_year_seq_by_state/Massachusetts/20121ma0108000.zip"
+  },
+  "20121md0108000.zip": {
+    "sha256": "77942ff376a231315702ceea8eb321d72061c9e59b5e80ae44de275480bd9ea1",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2012/data/1_year_seq_by_state/Maryland/20121md0108000.zip"
+  },
+  "20121me0108000.zip": {
+    "sha256": "79ae4b29c52cb6314e9770e446010954aafa6c6fbd2c459b54c69a6d3f7ee7e7",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2012/data/1_year_seq_by_state/Maine/20121me0108000.zip"
+  },
+  "20121ms0108000.zip": {
+    "sha256": "c1a3aeadecba8974961219b62fca0ca2e12980a6a31309a165d7efa348d8b1ae",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2012/data/1_year_seq_by_state/Mississippi/20121ms0108000.zip"
+  },
+  "20121nc0108000.zip": {
+    "sha256": "dec3739f10573d2d3b45b36ac5b8041e3afc412e474d218f794b6aee60e50e98",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2012/data/1_year_seq_by_state/NorthCarolina/20121nc0108000.zip"
+  },
+  "20121nd0108000.zip": {
+    "sha256": "123e22b91bd8a567e5eb6d9c030884593b219ff4636ed1b4215c0b30711a04b3",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2012/data/1_year_seq_by_state/NorthDakota/20121nd0108000.zip"
+  },
+  "20121ne0108000.zip": {
+    "sha256": "0815380684510a50ea8899b020b125c272a52fd3789db91c57eb945cae4b6dcd",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2012/data/1_year_seq_by_state/Nebraska/20121ne0108000.zip"
+  },
+  "20121nh0108000.zip": {
+    "sha256": "e71b54fcb146449c8670f0246ef56831d7c7eb6ac108e2ddb531af32dc262627",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2012/data/1_year_seq_by_state/NewHampshire/20121nh0108000.zip"
+  },
+  "20121ok0108000.zip": {
+    "sha256": "3dec521ef0bbd56270eab3d6a214993deef79cf025fb884eeeb31cf1e99687d8",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2012/data/1_year_seq_by_state/Oklahoma/20121ok0108000.zip"
+  },
+  "20121pa0108000.zip": {
+    "sha256": "d5f5a3bd13e98b4f7897837d4e3abf407187a324df149ace5bf2eccb6150fe7d",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2012/data/1_year_seq_by_state/Pennsylvania/20121pa0108000.zip"
+  },
+  "20121sc0108000.zip": {
+    "sha256": "8337d046aafa29732e21dd9f33830f8ae034dc0acd4c2f96b76b7b9113bdfeca",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2012/data/1_year_seq_by_state/SouthCarolina/20121sc0108000.zip"
+  },
+  "20121sd0108000.zip": {
+    "sha256": "bf893a53e71b6d2481f09750888329b639795187187f91b93451a2059c64c182",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2012/data/1_year_seq_by_state/SouthDakota/20121sd0108000.zip"
+  },
+  "20121tn0108000.zip": {
+    "sha256": "605f4eaabfb68d346bb74a5ce456aa05304c74c63a3be3703a97cde39424a59a",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2012/data/1_year_seq_by_state/Tennessee/20121tn0108000.zip"
+  },
+  "20121tx0108000.zip": {
+    "sha256": "00d756b66c1cdbfc37780acd7f898d7a6b7d9ee7d256249c2f5f01585b633b7a",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2012/data/1_year_seq_by_state/Texas/20121tx0108000.zip"
+  },
+  "20121ut0108000.zip": {
+    "sha256": "91f24817fd649eca4b751a0333fdfd87b082647dadef969d0134722e8c267a7d",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2012/data/1_year_seq_by_state/Utah/20121ut0108000.zip"
+  },
+  "20121wi0108000.zip": {
+    "sha256": "a654e5b2b9f01fa45ef54b916829c2334cc34b3356b608a1ce8e4451f31a29ce",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2012/data/1_year_seq_by_state/Wisconsin/20121wi0108000.zip"
+  },
+  "20121wv0108000.zip": {
+    "sha256": "4bb0a66dab859158c8291cbebe9cd833163705a785e7039d0a2c6802de5df065",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2012/data/1_year_seq_by_state/WestVirginia/20121wv0108000.zip"
+  },
+  "20121wy0108000.zip": {
+    "sha256": "81477d26a4d75bd09087a89f8a3b927e5d5e41e4b900393d70dcc0c4ae4e41bc",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2012/data/1_year_seq_by_state/Wyoming/20121wy0108000.zip"
+  },
+  "20131al0100000.zip": {
+    "sha256": "8d88c340a877a7f28d6b4a65e73d0b5a2e4c0a6f582bdce1c39b1f45f46ed0c4",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2013/data/1_year_seq_by_state/Alabama/20131al0100000.zip"
+  },
+  "20131ar0100000.zip": {
+    "sha256": "e19481d7c0cf142cb1785ee5b542c2a9771a41519eff1dfc51557d7e09ee1ac6",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2013/data/1_year_seq_by_state/Arkansas/20131ar0100000.zip"
+  },
+  "20131ga0100000.zip": {
+    "sha256": "813e85a01cc9dc94fd878e30878653853b7b4c3adb2692cb94f02c46a4c9add4",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2013/data/1_year_seq_by_state/Georgia/20131ga0100000.zip"
+  },
+  "20131ia0100000.zip": {
+    "sha256": "0130902479c5e759b574b70ee16874aeb2a0aa481f6e49b28ff732e05aa7d84d",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2013/data/1_year_seq_by_state/Iowa/20131ia0100000.zip"
+  },
+  "20131id0100000.zip": {
+    "sha256": "6d4f94de945268f590d84a9748001b7d349bd31c31e16ba018afa3abc9e8f7f0",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2013/data/1_year_seq_by_state/Idaho/20131id0100000.zip"
+  },
+  "20131in0100000.zip": {
+    "sha256": "d08395f3c1c2309bad9ee73ac588acfa9a7df871b852683543dfcc859953f1d6",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2013/data/1_year_seq_by_state/Indiana/20131in0100000.zip"
+  },
+  "20131ks0100000.zip": {
+    "sha256": "1215a0ede86a12fbc740e37cc2baf76d776458782ffe4b17654601731bcca5a5",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2013/data/1_year_seq_by_state/Kansas/20131ks0100000.zip"
+  },
+  "20131ky0100000.zip": {
+    "sha256": "e4ab1f4eead42434fc13d370bf2eefe53a7ec69d37cc9761c5975a2f47f8d702",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2013/data/1_year_seq_by_state/Kentucky/20131ky0100000.zip"
+  },
+  "20131la0100000.zip": {
+    "sha256": "d1a05a7db46c6383c5c518f523a63428fe58e52d0bc779dea83b854f7aa581d2",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2013/data/1_year_seq_by_state/Louisiana/20131la0100000.zip"
+  },
+  "20131ma0100000.zip": {
+    "sha256": "a912df1d3614daabfd2ca240bc38d68389434261b1828ae1198d9806cc4a4dcd",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2013/data/1_year_seq_by_state/Massachusetts/20131ma0100000.zip"
+  },
+  "20131md0100000.zip": {
+    "sha256": "fa18330c5291318383bdfa7588af4dc4f14d01bbfad232d285b51330cdeb2927",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2013/data/1_year_seq_by_state/Maryland/20131md0100000.zip"
+  },
+  "20131me0100000.zip": {
+    "sha256": "8a328e7153e35e86055d2632f13d0757ac11888c2c4cb8701eb9e380d67c1e73",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2013/data/1_year_seq_by_state/Maine/20131me0100000.zip"
+  },
+  "20131ms0100000.zip": {
+    "sha256": "7a76928fca6b97a52d792c3fd8d037c587f313d3a1d6c320633891455283eebe",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2013/data/1_year_seq_by_state/Mississippi/20131ms0100000.zip"
+  },
+  "20131nc0100000.zip": {
+    "sha256": "8dddd880421561c4a29f2c573262dd933f88982c7a1972f42afe78878a84003b",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2013/data/1_year_seq_by_state/NorthCarolina/20131nc0100000.zip"
+  },
+  "20131nd0100000.zip": {
+    "sha256": "89f5a79fca6de607b4f4018d358aca224f02efade4e21f8e30e755f525fe3932",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2013/data/1_year_seq_by_state/NorthDakota/20131nd0100000.zip"
+  },
+  "20131ne0100000.zip": {
+    "sha256": "11be2c0b9382ee411b9f8d68c6252224b6e2560539b16dbdfbe50ba09160a266",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2013/data/1_year_seq_by_state/Nebraska/20131ne0100000.zip"
+  },
+  "20131nh0100000.zip": {
+    "sha256": "da6ae5fb182113ef088b24552bd453bc74e638dc8899ad9ae76bfb1fbf8b8429",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2013/data/1_year_seq_by_state/NewHampshire/20131nh0100000.zip"
+  },
+  "20131ok0100000.zip": {
+    "sha256": "fc1950b92787b459abac0b9557868e8e16e250ac8c2c25b4a07019c25d1b7c0b",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2013/data/1_year_seq_by_state/Oklahoma/20131ok0100000.zip"
+  },
+  "20131pa0100000.zip": {
+    "sha256": "447124d99a7d7b5f6859fdb5e493074f072704273ac6f3e13a89cad6ef50b042",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2013/data/1_year_seq_by_state/Pennsylvania/20131pa0100000.zip"
+  },
+  "20131sc0100000.zip": {
+    "sha256": "680d03cf72b6816ac8fbcd2ad5fc745c83baae24dfcdaf7289d3652ef89e78a4",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2013/data/1_year_seq_by_state/SouthCarolina/20131sc0100000.zip"
+  },
+  "20131sd0100000.zip": {
+    "sha256": "1a8bfff00e5eb031291f010ceac9fc0a23672dcdd2b23157b34e5f4e2e2ea3f0",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2013/data/1_year_seq_by_state/SouthDakota/20131sd0100000.zip"
+  },
+  "20131tn0100000.zip": {
+    "sha256": "b645625117f3153e4854cd8527f2c4ea54e4f655c2eb8b26851c9cd8471db921",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2013/data/1_year_seq_by_state/Tennessee/20131tn0100000.zip"
+  },
+  "20131tx0100000.zip": {
+    "sha256": "e56d7e7c025aeb5d9cc4ce47b37fe886e1e4b174e82ce26cf2eebd57a2f4bc27",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2013/data/1_year_seq_by_state/Texas/20131tx0100000.zip"
+  },
+  "20131ut0100000.zip": {
+    "sha256": "a791bd80687af1ef37ab3984482319cf18f23324bd74fbc978c8901b484dcbe2",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2013/data/1_year_seq_by_state/Utah/20131ut0100000.zip"
+  },
+  "20131wi0100000.zip": {
+    "sha256": "8cc2c0c911628ed4caf95114cbcb08ca0e63ede6ebccb1bc7c775956bc848a90",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2013/data/1_year_seq_by_state/Wisconsin/20131wi0100000.zip"
+  },
+  "20131wv0100000.zip": {
+    "sha256": "f0026a2dc19e893df0bc5ec4236a94f5bd102a642fa0801e3e62f9324db2548e",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2013/data/1_year_seq_by_state/WestVirginia/20131wv0100000.zip"
+  },
+  "20131wy0100000.zip": {
+    "sha256": "581bf0d3ab82a55140e538eae021320bc57a9914426e4469d0c30036ae7e5fb7",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2013/data/1_year_seq_by_state/Wyoming/20131wy0100000.zip"
+  },
+  "20141al0095000.zip": {
+    "sha256": "cedfac39f7320bc93150e8c6ac95b65dcccbecde76f09421f1f8ed8958f43012",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2014/data/1_year_seq_by_state/Alabama/20141al0095000.zip"
+  },
+  "20141ar0095000.zip": {
+    "sha256": "74d72e93421004feb152f373d1f77e930e13ebe1a4ece85349c910b0eb665f38",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2014/data/1_year_seq_by_state/Arkansas/20141ar0095000.zip"
+  },
+  "20141ga0095000.zip": {
+    "sha256": "e5b4ef1fc7d781dd8f845ca19014c8c790dec1db2583a02adec26962befa11d2",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2014/data/1_year_seq_by_state/Georgia/20141ga0095000.zip"
+  },
+  "20141ia0095000.zip": {
+    "sha256": "8cd5a2857970a8e815572192d4ac0414ac7ef7c5de5403720b690d3be8eecb0c",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2014/data/1_year_seq_by_state/Iowa/20141ia0095000.zip"
+  },
+  "20141id0095000.zip": {
+    "sha256": "072571b59864583d72968cff753184231982f91859ce57aeb6779eb52cbd6b9b",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2014/data/1_year_seq_by_state/Idaho/20141id0095000.zip"
+  },
+  "20141in0095000.zip": {
+    "sha256": "953af740855b2fcd8f4e5baf02a4346bbd0275de3a2eb2bfe120987e9e8346d1",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2014/data/1_year_seq_by_state/Indiana/20141in0095000.zip"
+  },
+  "20141ks0095000.zip": {
+    "sha256": "3d7d84ba83bdb047c8725fd38accfeefc691b4498d72ac027723dbf8976417e6",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2014/data/1_year_seq_by_state/Kansas/20141ks0095000.zip"
+  },
+  "20141ky0095000.zip": {
+    "sha256": "8022d265f52a997ca5c8e10cdb4e53c557e146f1f6ded417f47adfac88e3897a",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2014/data/1_year_seq_by_state/Kentucky/20141ky0095000.zip"
+  },
+  "20141la0095000.zip": {
+    "sha256": "41203eccb899c72fab7651550ae21416e4e029d63c242f14a5ad106feec9930b",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2014/data/1_year_seq_by_state/Louisiana/20141la0095000.zip"
+  },
+  "20141ma0095000.zip": {
+    "sha256": "4e7bf09ee636092284c3aaead9ec43b7b251ca3a166e27802dd5c210776778c9",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2014/data/1_year_seq_by_state/Massachusetts/20141ma0095000.zip"
+  },
+  "20141md0095000.zip": {
+    "sha256": "6b29a834d45fef98da53fa10f1704ef39f5845d47f6211ca852385e04fc5b8d2",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2014/data/1_year_seq_by_state/Maryland/20141md0095000.zip"
+  },
+  "20141me0095000.zip": {
+    "sha256": "51d539f37d720dc55c85e09686b0c5724312cf64f3daea512a583c2586af15d8",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2014/data/1_year_seq_by_state/Maine/20141me0095000.zip"
+  },
+  "20141ms0095000.zip": {
+    "sha256": "ab024385c3092115d4fd132dc555ba022010b3b84db4d329ed1421a3e65f93b7",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2014/data/1_year_seq_by_state/Mississippi/20141ms0095000.zip"
+  },
+  "20141nc0095000.zip": {
+    "sha256": "2a00efeeb818dd27ec72fba68e1d4fd5dedb9b2f19d80041020e7b3d5d7f897b",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2014/data/1_year_seq_by_state/NorthCarolina/20141nc0095000.zip"
+  },
+  "20141nd0095000.zip": {
+    "sha256": "bd187a562d6dad3b6e405a0fe28e7240422ac07c08ef6f391079740109b7cdd9",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2014/data/1_year_seq_by_state/NorthDakota/20141nd0095000.zip"
+  },
+  "20141ne0095000.zip": {
+    "sha256": "ffc7e0a07e5bc1e8c32ed7f328dfc4b7b00bf8fa4316ab8acdf27ebd38b78ae1",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2014/data/1_year_seq_by_state/Nebraska/20141ne0095000.zip"
+  },
+  "20141nh0095000.zip": {
+    "sha256": "fba291c35cbe2d36470f53db27a21b98a0f3f5237eb4b84019d5d10e867246d6",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2014/data/1_year_seq_by_state/NewHampshire/20141nh0095000.zip"
+  },
+  "20141ok0095000.zip": {
+    "sha256": "79b411ec4820272d95e8029f429b7607c40e4d454d2a8f99cfe06de200a148ca",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2014/data/1_year_seq_by_state/Oklahoma/20141ok0095000.zip"
+  },
+  "20141pa0095000.zip": {
+    "sha256": "79df24079f99d8dad54e73466a9c08baea755df955e119a07d68013f2de0bc4d",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2014/data/1_year_seq_by_state/Pennsylvania/20141pa0095000.zip"
+  },
+  "20141sc0095000.zip": {
+    "sha256": "af062ff80202baca72da4ed04759b9fa849fa16185ad4f0f901fe32f54c9fa19",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2014/data/1_year_seq_by_state/SouthCarolina/20141sc0095000.zip"
+  },
+  "20141sd0095000.zip": {
+    "sha256": "b64a13f3679bc7460cc99cbaf77d00f35b2b407e83a0da481b5c40b0d8a003b4",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2014/data/1_year_seq_by_state/SouthDakota/20141sd0095000.zip"
+  },
+  "20141tn0095000.zip": {
+    "sha256": "485549a19a01c623b14ac0d9715c5784ea4606bccbadadfc736b6e350fb1e2f2",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2014/data/1_year_seq_by_state/Tennessee/20141tn0095000.zip"
+  },
+  "20141tx0095000.zip": {
+    "sha256": "c9c35ec573ff042354c62e3e57b2965646f6eb94d735fb16bffb98906725ea13",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2014/data/1_year_seq_by_state/Texas/20141tx0095000.zip"
+  },
+  "20141ut0095000.zip": {
+    "sha256": "d7414478ed8bd363f4ba649595512debb2b27f75a63ef2eebea35c720e22d6e1",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2014/data/1_year_seq_by_state/Utah/20141ut0095000.zip"
+  },
+  "20141wi0095000.zip": {
+    "sha256": "009f79fe15149d3dedc7e57cb76ffa01bc23cc49f8d7879cd1f15bf770c50a4a",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2014/data/1_year_seq_by_state/Wisconsin/20141wi0095000.zip"
+  },
+  "20141wv0095000.zip": {
+    "sha256": "3afbe9a4634c8e090bfa98d460783d5b308923b37450c7eb3e011bd8d58847a3",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2014/data/1_year_seq_by_state/WestVirginia/20141wv0095000.zip"
+  },
+  "20141wy0095000.zip": {
+    "sha256": "22bb0a25933d42e1a1e80bbd9ea478c62ea788243e8282a62b33e07f25314077",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2014/data/1_year_seq_by_state/Wyoming/20141wy0095000.zip"
+  },
+  "20151al0095000.zip": {
+    "sha256": "f67def70c3343620ba6fd68cc68111fa806c307823c21be4fc2e90519bf978c0",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2015/data/1_year_seq_by_state/Alabama/20151al0095000.zip"
+  },
+  "20151ar0095000.zip": {
+    "sha256": "50d2ec3440845c00f0e17cdcd5eb318b90a230101f0470d3f7ff38053f1c4f32",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2015/data/1_year_seq_by_state/Arkansas/20151ar0095000.zip"
+  },
+  "20151ga0095000.zip": {
+    "sha256": "dde975ba0534781a31de7f7b74f4da448acdaa47116db644ef8f47c9a8732a3d",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2015/data/1_year_seq_by_state/Georgia/20151ga0095000.zip"
+  },
+  "20151ia0095000.zip": {
+    "sha256": "f0fb86c15fcdf9353aa4317ef55a53a05daf1e6eb5356e99ed1611f447f2e87a",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2015/data/1_year_seq_by_state/Iowa/20151ia0095000.zip"
+  },
+  "20151id0095000.zip": {
+    "sha256": "e120cab48bb720e26895e7d53b99f3a87b14702e01ecbb2c191b0d0a1e3d8712",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2015/data/1_year_seq_by_state/Idaho/20151id0095000.zip"
+  },
+  "20151in0095000.zip": {
+    "sha256": "e4047911ca45ba6482eaee3864a36109395aee12a1cea9947f4d824ca1fedfcb",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2015/data/1_year_seq_by_state/Indiana/20151in0095000.zip"
+  },
+  "20151ks0095000.zip": {
+    "sha256": "9a63fb0e20f2d06ce336bbbf1e5f086a921e9efa2e31fb6f679bc8c50dd26bd6",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2015/data/1_year_seq_by_state/Kansas/20151ks0095000.zip"
+  },
+  "20151ky0095000.zip": {
+    "sha256": "8b78134b8c99918d25aa1cbd9b6ff3165e71a41f3c2fba1eeb179cd89606aa76",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2015/data/1_year_seq_by_state/Kentucky/20151ky0095000.zip"
+  },
+  "20151la0095000.zip": {
+    "sha256": "157952163886e298eddbb07b9d70aed5fa3b92c97b0380f00ad3e8925963dd95",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2015/data/1_year_seq_by_state/Louisiana/20151la0095000.zip"
+  },
+  "20151ma0095000.zip": {
+    "sha256": "1cb1ee77a26eea45edb44b01217b3286f2b146369cba832f250db155423f22ea",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2015/data/1_year_seq_by_state/Massachusetts/20151ma0095000.zip"
+  },
+  "20151md0095000.zip": {
+    "sha256": "9f27e4710233827575f244ff7f4404443e0d4a9fea136c433b7d9264e1aa31e6",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2015/data/1_year_seq_by_state/Maryland/20151md0095000.zip"
+  },
+  "20151me0095000.zip": {
+    "sha256": "669e2a4618e8337a9fc99cf5c8b41b31df105173ad84a3eb9eadb2ffdf5af1f9",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2015/data/1_year_seq_by_state/Maine/20151me0095000.zip"
+  },
+  "20151ms0095000.zip": {
+    "sha256": "10091f95d19132b806d334b6a6f0138258f03acd0dda9745fa04c308cf1955ca",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2015/data/1_year_seq_by_state/Mississippi/20151ms0095000.zip"
+  },
+  "20151nc0095000.zip": {
+    "sha256": "05e82ebb17fb32a6e30416869619e9a63a78654361741a58e46b12cc3c758d80",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2015/data/1_year_seq_by_state/NorthCarolina/20151nc0095000.zip"
+  },
+  "20151nd0095000.zip": {
+    "sha256": "ce1068013b1639a25e06c3b79b4dadbdb66c98efa2a1e0b433c6f39f06884aff",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2015/data/1_year_seq_by_state/NorthDakota/20151nd0095000.zip"
+  },
+  "20151ne0095000.zip": {
+    "sha256": "782aeb7140087752b2ac87594172834e425cbbcbc99a106298096a6f9ccc2a54",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2015/data/1_year_seq_by_state/Nebraska/20151ne0095000.zip"
+  },
+  "20151nh0095000.zip": {
+    "sha256": "b0d8d28765c9a39bbd68ae4b621d66b7b895964c535f5b86a394d3bc72cd2b5e",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2015/data/1_year_seq_by_state/NewHampshire/20151nh0095000.zip"
+  },
+  "20151ok0095000.zip": {
+    "sha256": "6bc761b56696f2a5074cb82acb030796668c839140e3ebc224e576727f6f957d",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2015/data/1_year_seq_by_state/Oklahoma/20151ok0095000.zip"
+  },
+  "20151pa0095000.zip": {
+    "sha256": "b69a3965ddd67e855b1de9a11068af1fe344f357f52ee762ddcfc9bcafb6bf70",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2015/data/1_year_seq_by_state/Pennsylvania/20151pa0095000.zip"
+  },
+  "20151sc0095000.zip": {
+    "sha256": "30ca1ffc7178f267bb07674614914d3ee9047861d541ab7e6bbf65cc9291dacd",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2015/data/1_year_seq_by_state/SouthCarolina/20151sc0095000.zip"
+  },
+  "20151sd0095000.zip": {
+    "sha256": "72de106d6e66dee1a05d832e651ecc2b6c1c8734458409afeb03d57d24a34596",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2015/data/1_year_seq_by_state/SouthDakota/20151sd0095000.zip"
+  },
+  "20151tn0095000.zip": {
+    "sha256": "7aa4231afe8613135b22f7500dcb46dc3d0f87a7e229c6a06d6aa67ff4bd1d00",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2015/data/1_year_seq_by_state/Tennessee/20151tn0095000.zip"
+  },
+  "20151tx0095000.zip": {
+    "sha256": "1f2b58ffa023a60ff29f343be041efc14a7575aba77181ae3f9190c5e03b97b1",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2015/data/1_year_seq_by_state/Texas/20151tx0095000.zip"
+  },
+  "20151ut0095000.zip": {
+    "sha256": "e0e46b5aee03a4c486956298e4ca33182b18c7aa6b38e07039de02e9f516dced",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2015/data/1_year_seq_by_state/Utah/20151ut0095000.zip"
+  },
+  "20151wi0095000.zip": {
+    "sha256": "7acf1186acfbd2af0a15ae1e31a0038cdb583237f1e5a0218c4afe3df068aa9a",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2015/data/1_year_seq_by_state/Wisconsin/20151wi0095000.zip"
+  },
+  "20151wv0095000.zip": {
+    "sha256": "861ceebf7e75a44c07b199ec11e5679378a6c11dcdfb77d76f5ca47db752971c",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2015/data/1_year_seq_by_state/WestVirginia/20151wv0095000.zip"
+  },
+  "20151wy0095000.zip": {
+    "sha256": "622683ede18046a63902e361d93facd925908126cbf2cdaa3045b4d7d4617098",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2015/data/1_year_seq_by_state/Wyoming/20151wy0095000.zip"
+  },
+  "20161al0096000.zip": {
+    "sha256": "813d54658384f455ef902139cce8af6cd1f9c0b2ca50cfce8b9a928448dc3ffd",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2016/data/1_year_seq_by_state/Alabama/20161al0096000.zip"
+  },
+  "20161ar0096000.zip": {
+    "sha256": "3bc9ab80fb37e7b9b35dcbe5f46148ddefdb9792ae825728ad1c2fb52df3f1ea",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2016/data/1_year_seq_by_state/Arkansas/20161ar0096000.zip"
+  },
+  "20161ga0096000.zip": {
+    "sha256": "cbf89d19044feefa1d747043b61b4bd332317b1bf97cd7c0239a35042210b6c1",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2016/data/1_year_seq_by_state/Georgia/20161ga0096000.zip"
+  },
+  "20161ia0096000.zip": {
+    "sha256": "de7fa673f0788cfc5e9582489e0d61258d0e1d9b0f78574bdf7a5beafa7ad11d",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2016/data/1_year_seq_by_state/Iowa/20161ia0096000.zip"
+  },
+  "20161id0096000.zip": {
+    "sha256": "efcc1ecf5970e3709d10ef1958a287456b69351851137f4420d1c3e558012737",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2016/data/1_year_seq_by_state/Idaho/20161id0096000.zip"
+  },
+  "20161in0096000.zip": {
+    "sha256": "68ed1ae478a177fed4f3c7c6e622034046f13138b89af162bef13b35bd8216ba",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2016/data/1_year_seq_by_state/Indiana/20161in0096000.zip"
+  },
+  "20161ks0096000.zip": {
+    "sha256": "84aee480ef2f7494632d81123f5d1d307db1f912189e250a820be89c37bc7ef1",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2016/data/1_year_seq_by_state/Kansas/20161ks0096000.zip"
+  },
+  "20161ky0096000.zip": {
+    "sha256": "239dd975058e2c40d8b87953f7174296f52b3df3d3ecf15566b44f2cd6025ce0",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2016/data/1_year_seq_by_state/Kentucky/20161ky0096000.zip"
+  },
+  "20161la0096000.zip": {
+    "sha256": "a209066cc7978da89332941a6739eab775f10141521658820723a033fb9dd275",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2016/data/1_year_seq_by_state/Louisiana/20161la0096000.zip"
+  },
+  "20161ma0096000.zip": {
+    "sha256": "db18fb2d942a16dca3c8c62fe6a45eb73a9056924ea329f6a037289cbf8d6aa4",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2016/data/1_year_seq_by_state/Massachusetts/20161ma0096000.zip"
+  },
+  "20161md0096000.zip": {
+    "sha256": "2ed63022d466e58204f3dddd6e81d72b36483723b6bc4d4fc76899f8a3418214",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2016/data/1_year_seq_by_state/Maryland/20161md0096000.zip"
+  },
+  "20161me0096000.zip": {
+    "sha256": "b700bda65e2f679194ebcc825acde3c47dee6daf8f8c9086e51701d16665aa88",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2016/data/1_year_seq_by_state/Maine/20161me0096000.zip"
+  },
+  "20161ms0096000.zip": {
+    "sha256": "e38c0588dbcb2c283d408682308fdfb3cc675f4fc0ded992b095eb936cce02db",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2016/data/1_year_seq_by_state/Mississippi/20161ms0096000.zip"
+  },
+  "20161nc0096000.zip": {
+    "sha256": "543fc904e659e6a4f215dafe9d8d31fe5b6f5a56f0b9e959b222b694cad104b2",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2016/data/1_year_seq_by_state/NorthCarolina/20161nc0096000.zip"
+  },
+  "20161nd0096000.zip": {
+    "sha256": "7d0805020a8ab5129052dd552adc6bb5a467baa4c168a1ae07c8503aedca25df",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2016/data/1_year_seq_by_state/NorthDakota/20161nd0096000.zip"
+  },
+  "20161ne0096000.zip": {
+    "sha256": "6bbf1e42762afe1d97ee1685b7506587d92b61c10ea9c332d75f9cd98cd9d28c",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2016/data/1_year_seq_by_state/Nebraska/20161ne0096000.zip"
+  },
+  "20161nh0096000.zip": {
+    "sha256": "0404a5e8758ce2d742c8e33ef25a15a3cbd19c211a9796e1a90c0e3b92a09716",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2016/data/1_year_seq_by_state/NewHampshire/20161nh0096000.zip"
+  },
+  "20161ok0096000.zip": {
+    "sha256": "490f3abfa5c7f4dd96686d6b24ea377aa7819f3589009f63a4f2aa2aaf019632",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2016/data/1_year_seq_by_state/Oklahoma/20161ok0096000.zip"
+  },
+  "20161pa0096000.zip": {
+    "sha256": "6e27e17383f7fbd82d22a2a4dcf2cc68b6af1544d75f1e60b1504c2c3148277b",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2016/data/1_year_seq_by_state/Pennsylvania/20161pa0096000.zip"
+  },
+  "20161sc0096000.zip": {
+    "sha256": "905bdfb50f0319dc378534668388dcb621038ab3c3c8edaba4c9a9d5bcb98d55",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2016/data/1_year_seq_by_state/SouthCarolina/20161sc0096000.zip"
+  },
+  "20161sd0096000.zip": {
+    "sha256": "c8df44f826352a0769c8ff0af7a01bd390e57daeba5f072f0510871cf8cd0f77",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2016/data/1_year_seq_by_state/SouthDakota/20161sd0096000.zip"
+  },
+  "20161tn0096000.zip": {
+    "sha256": "66a6b3a78507821ac27436397e256aaefb36b1ceb4ab4225154382115983e98e",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2016/data/1_year_seq_by_state/Tennessee/20161tn0096000.zip"
+  },
+  "20161tx0096000.zip": {
+    "sha256": "efd1f4d836e82c5b34d1b57332e658cbe8f973108067c050c00cf006dc527bd7",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2016/data/1_year_seq_by_state/Texas/20161tx0096000.zip"
+  },
+  "20161ut0096000.zip": {
+    "sha256": "f4bee6f23ffa8512303791aee4418de3dd05af0e2025899691680aa8275741c3",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2016/data/1_year_seq_by_state/Utah/20161ut0096000.zip"
+  },
+  "20161wi0096000.zip": {
+    "sha256": "d1f8d7cc008d6e2c0d0d945bd62233d000bd397207b45c8d45f747df75002121",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2016/data/1_year_seq_by_state/Wisconsin/20161wi0096000.zip"
+  },
+  "20161wv0096000.zip": {
+    "sha256": "a136570cf6796fe4d66fe94c863d4be593d7076f14149f1c1f6413830d905cd8",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2016/data/1_year_seq_by_state/WestVirginia/20161wv0096000.zip"
+  },
+  "20161wy0096000.zip": {
+    "sha256": "a09817d62c058b29ba4b61a58b2099137e2c864427fb116d1b4f9264cc817051",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2016/data/1_year_seq_by_state/Wyoming/20161wy0096000.zip"
+  },
+  "20171al0096000.zip": {
+    "sha256": "0869aa409e57ec30f2a76760557b0e1035a6c5b51551a4c17c15b77ce6615be1",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2017/data/1_year_seq_by_state/Alabama/20171al0096000.zip"
+  },
+  "20171ar0096000.zip": {
+    "sha256": "0b1d5054bbbb8ceaf9608782ff51369eacd66ffa3328bf6bf8bbb5a2da062222",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2017/data/1_year_seq_by_state/Arkansas/20171ar0096000.zip"
+  },
+  "20171ga0096000.zip": {
+    "sha256": "aefa8b025420e3b8bda2a2d6821ead1fa0b370c6d37b29a99604d98626caf039",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2017/data/1_year_seq_by_state/Georgia/20171ga0096000.zip"
+  },
+  "20171ia0096000.zip": {
+    "sha256": "84180e399c57d90676556ee909b2278f50f7960da091bf395cd5e403166df4c5",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2017/data/1_year_seq_by_state/Iowa/20171ia0096000.zip"
+  },
+  "20171id0096000.zip": {
+    "sha256": "482e3f42e59c4426f1ed047a90a4c4b1cfd0a0cf4ca4e1c7f74a2bfca53e698a",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2017/data/1_year_seq_by_state/Idaho/20171id0096000.zip"
+  },
+  "20171in0096000.zip": {
+    "sha256": "a27ad4d028eb22e42a88a88196f3aa77e5520b74488caa56ae63cf4842f31c3f",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2017/data/1_year_seq_by_state/Indiana/20171in0096000.zip"
+  },
+  "20171ks0096000.zip": {
+    "sha256": "2e1c5c6ca3e441b87bdb906fd8c202281ec795f76bbe1f6ca33ae1cdf1332fae",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2017/data/1_year_seq_by_state/Kansas/20171ks0096000.zip"
+  },
+  "20171ky0096000.zip": {
+    "sha256": "62275789e27bdba38c71c76f99d54d7c206db0d17453b8f296b8e4043a674425",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2017/data/1_year_seq_by_state/Kentucky/20171ky0096000.zip"
+  },
+  "20171la0096000.zip": {
+    "sha256": "b47e1f883c24ae22cdfa1e9b93bb536973af0aa964c9ec4e50ae7ddcbd3bec2d",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2017/data/1_year_seq_by_state/Louisiana/20171la0096000.zip"
+  },
+  "20171ma0096000.zip": {
+    "sha256": "9b0394f75421b52cac2e9be27f8bbb5db5e4cde84fa7efc06cc9beb759dbb87f",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2017/data/1_year_seq_by_state/Massachusetts/20171ma0096000.zip"
+  },
+  "20171md0096000.zip": {
+    "sha256": "15b37b53e2af7293f569a81834c65ac817e7b11c49eec6d066f1bdcb9d8d9214",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2017/data/1_year_seq_by_state/Maryland/20171md0096000.zip"
+  },
+  "20171me0096000.zip": {
+    "sha256": "5192a121d872740144a5cb067a7771ecbe1f63884fb843b3ef127acc6092d15c",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2017/data/1_year_seq_by_state/Maine/20171me0096000.zip"
+  },
+  "20171ms0096000.zip": {
+    "sha256": "a3a2a795325c57e0874bba4e10f6a29c7c86562bae8b75dc18cb13b80e9a4cea",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2017/data/1_year_seq_by_state/Mississippi/20171ms0096000.zip"
+  },
+  "20171nc0096000.zip": {
+    "sha256": "adb3fd4b39c413a7538853262425c348a2f593930d68a99aed8d8782169194ac",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2017/data/1_year_seq_by_state/NorthCarolina/20171nc0096000.zip"
+  },
+  "20171nd0096000.zip": {
+    "sha256": "5f08ec67ac8f9844416f885caeb7be0f636ab7799467e47840574478b6b93225",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2017/data/1_year_seq_by_state/NorthDakota/20171nd0096000.zip"
+  },
+  "20171ne0096000.zip": {
+    "sha256": "48f2963671314691a798aa7e23c0cf5a8b40851d8250a5260259438afd8e9484",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2017/data/1_year_seq_by_state/Nebraska/20171ne0096000.zip"
+  },
+  "20171nh0096000.zip": {
+    "sha256": "ee65741ad72e88ca46ca2998ed67b5d70f4694cc28ccc923efb8505761ae7597",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2017/data/1_year_seq_by_state/NewHampshire/20171nh0096000.zip"
+  },
+  "20171ok0096000.zip": {
+    "sha256": "a78bc00265c6b2b87887c49df833a19df44620aae6623a596e734b4c1f3c3948",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2017/data/1_year_seq_by_state/Oklahoma/20171ok0096000.zip"
+  },
+  "20171pa0096000.zip": {
+    "sha256": "f3558606c87f690a59122ee234218d04d92baf0756145aebeab310f1710ef73d",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2017/data/1_year_seq_by_state/Pennsylvania/20171pa0096000.zip"
+  },
+  "20171sc0096000.zip": {
+    "sha256": "a2837852ed3895008f198c4b4ba282766c687eaf5bbb7d5612ae6d2f8cf489cd",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2017/data/1_year_seq_by_state/SouthCarolina/20171sc0096000.zip"
+  },
+  "20171sd0096000.zip": {
+    "sha256": "d121425028023136a91232764fbf823eadbcedb8949e6f162e02c4b24ebb0922",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2017/data/1_year_seq_by_state/SouthDakota/20171sd0096000.zip"
+  },
+  "20171tn0096000.zip": {
+    "sha256": "e900466f21eaee143d4f221712796ca79349b7feea047bf8916f822a980c2db7",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2017/data/1_year_seq_by_state/Tennessee/20171tn0096000.zip"
+  },
+  "20171tx0096000.zip": {
+    "sha256": "9633cba2a6cde550406e3aba95499a642aeec5dbf2f26bf3557a10879988b9e5",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2017/data/1_year_seq_by_state/Texas/20171tx0096000.zip"
+  },
+  "20171ut0096000.zip": {
+    "sha256": "709fed62a4789b705ffcc761d9c9137e0f9a36f5aa780264c8d786f84c8e1c0d",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2017/data/1_year_seq_by_state/Utah/20171ut0096000.zip"
+  },
+  "20171wi0096000.zip": {
+    "sha256": "cedfdba5b640a404a6b6a2caa7cbcaef28058391574568a704cba955b770210a",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2017/data/1_year_seq_by_state/Wisconsin/20171wi0096000.zip"
+  },
+  "20171wv0096000.zip": {
+    "sha256": "cec58de1c5c1f74b0111c5f372c4e97ff410fcc3f5afb8134ebc1a524eb0aa24",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2017/data/1_year_seq_by_state/WestVirginia/20171wv0096000.zip"
+  },
+  "20171wy0096000.zip": {
+    "sha256": "167cd76ea7676b65513dd51d88847633f398f103fc93d1d31c6c79b5f8f60aec",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2017/data/1_year_seq_by_state/Wyoming/20171wy0096000.zip"
+  },
+  "dol.html": {
+    "sha256": "747273a6e71c9849048b97fc3346493629265b1ce12165ba8947510b11780f70",
+    "url": "https://www.dol.gov/agencies/whd/state/minimum-wage/history"
+  },
+  "g20111al.csv": {
+    "sha256": "2c7145190e8b1794f5546dc79b03838b782ce3682d809eacffccb7ad414bc7dc",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2011/data/1_year_seq_by_state/Alabama/g20111al.csv"
+  },
+  "g20111ar.csv": {
+    "sha256": "b906895f2339331af6c2303346d352e9235c247ce131dfa47076dbe4ecebe1d6",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2011/data/1_year_seq_by_state/Arkansas/g20111ar.csv"
+  },
+  "g20111ga.csv": {
+    "sha256": "ba4cfbb7e1e5f411ffb8aa316a723a372cb54baf0ae59e3d77aa288ba3c29f43",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2011/data/1_year_seq_by_state/Georgia/g20111ga.csv"
+  },
+  "g20111ia.csv": {
+    "sha256": "0aafad70f4c871d57b3661b9e3f68c1384dd44eba1e13ee15a36a522b1980f67",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2011/data/1_year_seq_by_state/Iowa/g20111ia.csv"
+  },
+  "g20111id.csv": {
+    "sha256": "f5ea7079ae7f802b1b16e95b15259fd86a8abf527c7c372037a39c5961e60719",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2011/data/1_year_seq_by_state/Idaho/g20111id.csv"
+  },
+  "g20111in.csv": {
+    "sha256": "4e31d38c58fe79968f4c045b946fee44a494db2d84d175a070974ca4cc4521bc",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2011/data/1_year_seq_by_state/Indiana/g20111in.csv"
+  },
+  "g20111ks.csv": {
+    "sha256": "4bddff46a7e531f15e367e7f7417628ce086bf01468e5a7ffe83259983ba5184",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2011/data/1_year_seq_by_state/Kansas/g20111ks.csv"
+  },
+  "g20111ky.csv": {
+    "sha256": "6e8be2f5abdeaa10881db250150dceb20b8bfa1cf36f24e911878ce22e261c2c",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2011/data/1_year_seq_by_state/Kentucky/g20111ky.csv"
+  },
+  "g20111la.csv": {
+    "sha256": "e267430107199233611457824ba10784a1189709b5dc3348bafa42f0129dc23c",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2011/data/1_year_seq_by_state/Louisiana/g20111la.csv"
+  },
+  "g20111ma.csv": {
+    "sha256": "f398200a45a50dd4429801bb3d5d7d62ed96f871547c22cc76827844e0b58a33",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2011/data/1_year_seq_by_state/Massachusetts/g20111ma.csv"
+  },
+  "g20111md.csv": {
+    "sha256": "bb6f3269567cd815b3c9ab58e41e34aa322a303c4078ea7494e733c289e418c0",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2011/data/1_year_seq_by_state/Maryland/g20111md.csv"
+  },
+  "g20111me.csv": {
+    "sha256": "0497fd54e51736ba2c50fc9e37df6bc6fee643edc4e0028dab417a1cc6190cf1",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2011/data/1_year_seq_by_state/Maine/g20111me.csv"
+  },
+  "g20111ms.csv": {
+    "sha256": "0578f8ed76769b1d5a6eb2698ef9e4a4ffa86fcd20a3e71bf2d36b2fda5bf196",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2011/data/1_year_seq_by_state/Mississippi/g20111ms.csv"
+  },
+  "g20111nc.csv": {
+    "sha256": "423c5dc96c5f36738b23bec4d263035860282843fffc6e0918978c7cf86ed94f",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2011/data/1_year_seq_by_state/NorthCarolina/g20111nc.csv"
+  },
+  "g20111nd.csv": {
+    "sha256": "64b2d27a1eac81248735699b20fc49ad467b431cda28143817261fc6b9e3502c",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2011/data/1_year_seq_by_state/NorthDakota/g20111nd.csv"
+  },
+  "g20111ne.csv": {
+    "sha256": "ec9f89796f32acdc85322333e48400c0d6d4a6bfa792367b286bbcc2b3697496",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2011/data/1_year_seq_by_state/Nebraska/g20111ne.csv"
+  },
+  "g20111nh.csv": {
+    "sha256": "f5d801e4b1d373c797e6cf86ba583b7949d3217cb48382c1e357ae23709711ed",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2011/data/1_year_seq_by_state/NewHampshire/g20111nh.csv"
+  },
+  "g20111ok.csv": {
+    "sha256": "a30012a19bc7ff4b2cfd9afb59dba35ab44036b4c9a0ff46adad80d38366f524",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2011/data/1_year_seq_by_state/Oklahoma/g20111ok.csv"
+  },
+  "g20111pa.csv": {
+    "sha256": "cb0d160a5a848e2e06a412772a8c8a56d4d3b9a9bbc5d14df5058beb5532f21b",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2011/data/1_year_seq_by_state/Pennsylvania/g20111pa.csv"
+  },
+  "g20111sc.csv": {
+    "sha256": "f14adf6e613e9de649d1f5aa92fa162595c0b0ff8a0f31112ab27e247907c792",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2011/data/1_year_seq_by_state/SouthCarolina/g20111sc.csv"
+  },
+  "g20111sd.csv": {
+    "sha256": "95da5c2b2c8430e8e19562ff463754c1835cd648d1e085b1b2d2e99af61418c4",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2011/data/1_year_seq_by_state/SouthDakota/g20111sd.csv"
+  },
+  "g20111tn.csv": {
+    "sha256": "18207bfba855c7b44328b1a04d638060233ed40b87555c2a743ba5214b7f4385",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2011/data/1_year_seq_by_state/Tennessee/g20111tn.csv"
+  },
+  "g20111tx.csv": {
+    "sha256": "bf26db857caf2951dd0291116700318ebde6bd0c79535445978accb8d3205afe",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2011/data/1_year_seq_by_state/Texas/g20111tx.csv"
+  },
+  "g20111ut.csv": {
+    "sha256": "56750969980bd463e5c93c1687fb79490a6032cd417f43613d1b30bec3d58ada",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2011/data/1_year_seq_by_state/Utah/g20111ut.csv"
+  },
+  "g20111wi.csv": {
+    "sha256": "6cdfaeea585415c5b322acca1dc147b8c866f0daad7e3579f936dd330b34a0d0",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2011/data/1_year_seq_by_state/Wisconsin/g20111wi.csv"
+  },
+  "g20111wv.csv": {
+    "sha256": "81aee8a453359be91108e1baef7853e40d1d5bda8c0408a463b5a28f9653b668",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2011/data/1_year_seq_by_state/WestVirginia/g20111wv.csv"
+  },
+  "g20111wy.csv": {
+    "sha256": "8086d868460af5f514a6c6b9e62545ec91a61520ecd90dd93d9158447b50b746",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2011/data/1_year_seq_by_state/Wyoming/g20111wy.csv"
+  },
+  "g20121al.csv": {
+    "sha256": "38eddd14f771fb43ced628426f423bfaa835f796423c59a3fd4a2fd968a6520d",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2012/data/1_year_seq_by_state/Alabama/g20121al.csv"
+  },
+  "g20121ar.csv": {
+    "sha256": "b497a3dcf29841633ecec9220edfc78eb75c21434b53d99509b2839255277d21",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2012/data/1_year_seq_by_state/Arkansas/g20121ar.csv"
+  },
+  "g20121ga.csv": {
+    "sha256": "708e33a6eb6edf95be4b0b57bd17b4c9eeb365dbb026870899a2fdd486ca730f",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2012/data/1_year_seq_by_state/Georgia/g20121ga.csv"
+  },
+  "g20121ia.csv": {
+    "sha256": "6c7e347b99de10096073fef8fc04a13c70f383ff35bcdc7be242a443da6a9f5a",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2012/data/1_year_seq_by_state/Iowa/g20121ia.csv"
+  },
+  "g20121id.csv": {
+    "sha256": "8f712b3cab816c4d14c5db4e065a8ac92176755d041577a3fde63ea9b32899c7",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2012/data/1_year_seq_by_state/Idaho/g20121id.csv"
+  },
+  "g20121in.csv": {
+    "sha256": "fad26cd8414d2b4063c6d2f556ff410fc6c87f40b0a8e063ded04b95a346c1a3",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2012/data/1_year_seq_by_state/Indiana/g20121in.csv"
+  },
+  "g20121ks.csv": {
+    "sha256": "4d98e277798ae8685f70392abdcc1a6c7a67d35fde0f655932546163a3495b33",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2012/data/1_year_seq_by_state/Kansas/g20121ks.csv"
+  },
+  "g20121ky.csv": {
+    "sha256": "7da4ff538cd5e9ed076e9d675148affcda7af15bedfefc07253061cf025d40a8",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2012/data/1_year_seq_by_state/Kentucky/g20121ky.csv"
+  },
+  "g20121la.csv": {
+    "sha256": "5e7f5c27c50828a247c60477d7d2569f301ca22ea5abfc1be225d4f002e02f78",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2012/data/1_year_seq_by_state/Louisiana/g20121la.csv"
+  },
+  "g20121ma.csv": {
+    "sha256": "e2b2eb9a5157818240f2fc1f14f7af570f430afe7e0e02b9a382f63b99526c5a",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2012/data/1_year_seq_by_state/Massachusetts/g20121ma.csv"
+  },
+  "g20121md.csv": {
+    "sha256": "3f62dcf5e6d4731b202baf18176aa872944c6e36aa528a51c688b8431601aa33",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2012/data/1_year_seq_by_state/Maryland/g20121md.csv"
+  },
+  "g20121me.csv": {
+    "sha256": "b5d11a086602075da15c370cbdd70d380046e3c813b790ac822a0be082ef48d9",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2012/data/1_year_seq_by_state/Maine/g20121me.csv"
+  },
+  "g20121ms.csv": {
+    "sha256": "884a9d67a5e7788684a7b2461e35ba821aa4fb504c28ec0e34acec40ef1707a7",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2012/data/1_year_seq_by_state/Mississippi/g20121ms.csv"
+  },
+  "g20121nc.csv": {
+    "sha256": "6a992500d1c40dc46c6924cb7e03291f98671a02e1840f6d55312baa3bd3c249",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2012/data/1_year_seq_by_state/NorthCarolina/g20121nc.csv"
+  },
+  "g20121nd.csv": {
+    "sha256": "79e0c0ea6b301e2a5ce54363d9d49867e5e074016f126892959fa22cf01f6971",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2012/data/1_year_seq_by_state/NorthDakota/g20121nd.csv"
+  },
+  "g20121ne.csv": {
+    "sha256": "3fc910817100165c9c41aec20bc1dcba318726757e27e539eb169b18b0227c4f",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2012/data/1_year_seq_by_state/Nebraska/g20121ne.csv"
+  },
+  "g20121nh.csv": {
+    "sha256": "1d88e0e362433e2915651862961f45619c29d382b4ae45c06e53db83ed1ff3b3",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2012/data/1_year_seq_by_state/NewHampshire/g20121nh.csv"
+  },
+  "g20121ok.csv": {
+    "sha256": "a57575a984b82184a4b26267ab40b953849024c3e2853214199fc955566e7410",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2012/data/1_year_seq_by_state/Oklahoma/g20121ok.csv"
+  },
+  "g20121pa.csv": {
+    "sha256": "64aef50fb7236076cc646b7a33ab13a34ebb9d9845361857b6f622e88cd1871c",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2012/data/1_year_seq_by_state/Pennsylvania/g20121pa.csv"
+  },
+  "g20121sc.csv": {
+    "sha256": "ac7e427ef381adc5342f840413d6cc08aae21247b1a42107f7641ce3ec9f9303",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2012/data/1_year_seq_by_state/SouthCarolina/g20121sc.csv"
+  },
+  "g20121sd.csv": {
+    "sha256": "b326d7c349e822762f2b6a863cda5b726040738329f02c62fe77447712ac7c51",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2012/data/1_year_seq_by_state/SouthDakota/g20121sd.csv"
+  },
+  "g20121tn.csv": {
+    "sha256": "9916c7ae1a223c5c5929556fe56cd8d553e961c2413d5cedea8922593492aa04",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2012/data/1_year_seq_by_state/Tennessee/g20121tn.csv"
+  },
+  "g20121tx.csv": {
+    "sha256": "c052c64fb6b504a1fbee2a6c6b152ea1211cc130941f22684da128a8691a4c13",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2012/data/1_year_seq_by_state/Texas/g20121tx.csv"
+  },
+  "g20121ut.csv": {
+    "sha256": "4ea2e3f23683444b5b15ab823946a2925d7eff39e66a5becbf484025d7163ff0",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2012/data/1_year_seq_by_state/Utah/g20121ut.csv"
+  },
+  "g20121wi.csv": {
+    "sha256": "650323e4d9a20b2a8c622819ecbe77c96418b91958b6197078b74506caa87040",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2012/data/1_year_seq_by_state/Wisconsin/g20121wi.csv"
+  },
+  "g20121wv.csv": {
+    "sha256": "ba890b72a1230f895dc54b06b67162770db3a8235f726d60a1bd9192ddc1053f",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2012/data/1_year_seq_by_state/WestVirginia/g20121wv.csv"
+  },
+  "g20121wy.csv": {
+    "sha256": "2ad256415fa1bc6c3756a4abffbd6ec473f74cf3fae953dc7d74a419bcb800ba",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2012/data/1_year_seq_by_state/Wyoming/g20121wy.csv"
+  },
+  "g20131al.csv": {
+    "sha256": "38eddd14f771fb43ced628426f423bfaa835f796423c59a3fd4a2fd968a6520d",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2013/data/1_year_seq_by_state/Alabama/g20131al.csv"
+  },
+  "g20131ar.csv": {
+    "sha256": "ad21bd0d4b569f974bceff99615ce7df4861c97addea293692d95c985485113f",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2013/data/1_year_seq_by_state/Arkansas/g20131ar.csv"
+  },
+  "g20131ga.csv": {
+    "sha256": "f11704da2b22229b92705a9ac1618b6965782fa8df77c62fc220da5c42c566c0",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2013/data/1_year_seq_by_state/Georgia/g20131ga.csv"
+  },
+  "g20131ia.csv": {
+    "sha256": "67cfcc9a4620d03b8d68ce9b142e1921847c24e6ec2e90dc4e76b551edaedcc0",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2013/data/1_year_seq_by_state/Iowa/g20131ia.csv"
+  },
+  "g20131id.csv": {
+    "sha256": "4defa0862fa884be9b518eafbc8609dc23ad8a969e98f681ebda65aa6339699e",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2013/data/1_year_seq_by_state/Idaho/g20131id.csv"
+  },
+  "g20131in.csv": {
+    "sha256": "737ef35024dda436f395ef2289626c169552dd2a7d21de27e1a1d903dc829e81",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2013/data/1_year_seq_by_state/Indiana/g20131in.csv"
+  },
+  "g20131ks.csv": {
+    "sha256": "4d98e277798ae8685f70392abdcc1a6c7a67d35fde0f655932546163a3495b33",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2013/data/1_year_seq_by_state/Kansas/g20131ks.csv"
+  },
+  "g20131ky.csv": {
+    "sha256": "7da4ff538cd5e9ed076e9d675148affcda7af15bedfefc07253061cf025d40a8",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2013/data/1_year_seq_by_state/Kentucky/g20131ky.csv"
+  },
+  "g20131la.csv": {
+    "sha256": "f28cc13fd755b4ff1e250e6e9e49ee292a22bec65b62f980c8ef1674e725c056",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2013/data/1_year_seq_by_state/Louisiana/g20131la.csv"
+  },
+  "g20131ma.csv": {
+    "sha256": "8cfd2929e98756eba15b8d8d3b41ac903472d900193239cbd4c04ce134f7d759",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2013/data/1_year_seq_by_state/Massachusetts/g20131ma.csv"
+  },
+  "g20131md.csv": {
+    "sha256": "3c1eb8c070647af1f0421846e831e99c854536b82a890b8d83fc99e0acfca3e9",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2013/data/1_year_seq_by_state/Maryland/g20131md.csv"
+  },
+  "g20131me.csv": {
+    "sha256": "602f5f3014e91eeb9ec3a825ef65269256c8135013a842287362332f241cd7ed",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2013/data/1_year_seq_by_state/Maine/g20131me.csv"
+  },
+  "g20131ms.csv": {
+    "sha256": "9fc5edec289c2eead17d9dd0829892f60b754d2f9ab0b2e8d1cdafc5e057ed99",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2013/data/1_year_seq_by_state/Mississippi/g20131ms.csv"
+  },
+  "g20131nc.csv": {
+    "sha256": "143207038cd9b3a994ad32513b1941001ace5eec87ef656d3c95b80e914427ee",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2013/data/1_year_seq_by_state/NorthCarolina/g20131nc.csv"
+  },
+  "g20131nd.csv": {
+    "sha256": "ea07105470372735feddbe72b4676bbde4e0589c00e7644ee0696cf07f57f28b",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2013/data/1_year_seq_by_state/NorthDakota/g20131nd.csv"
+  },
+  "g20131ne.csv": {
+    "sha256": "3fc910817100165c9c41aec20bc1dcba318726757e27e539eb169b18b0227c4f",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2013/data/1_year_seq_by_state/Nebraska/g20131ne.csv"
+  },
+  "g20131nh.csv": {
+    "sha256": "decf58cf7ea171c0198b6fd2b29680d3128bfa089c235d9d056199b40787c631",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2013/data/1_year_seq_by_state/NewHampshire/g20131nh.csv"
+  },
+  "g20131ok.csv": {
+    "sha256": "a57575a984b82184a4b26267ab40b953849024c3e2853214199fc955566e7410",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2013/data/1_year_seq_by_state/Oklahoma/g20131ok.csv"
+  },
+  "g20131pa.csv": {
+    "sha256": "48f42a8eb674df41ebb864b4de285679541d863fe1c0fc306647367d312ba728",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2013/data/1_year_seq_by_state/Pennsylvania/g20131pa.csv"
+  },
+  "g20131sc.csv": {
+    "sha256": "3961e7c2f40834ed0c7a1bb0c42d075633dee3fc216b2f4f8c22cc79bf0d1bbd",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2013/data/1_year_seq_by_state/SouthCarolina/g20131sc.csv"
+  },
+  "g20131sd.csv": {
+    "sha256": "b326d7c349e822762f2b6a863cda5b726040738329f02c62fe77447712ac7c51",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2013/data/1_year_seq_by_state/SouthDakota/g20131sd.csv"
+  },
+  "g20131tn.csv": {
+    "sha256": "695081441588ed0b848a6ec2e9b67fdc03104d98bfa243056e2733c7e098d152",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2013/data/1_year_seq_by_state/Tennessee/g20131tn.csv"
+  },
+  "g20131tx.csv": {
+    "sha256": "b53b8cbe7133dcee07ab5c157bd6b7515a439b69fe5b5fd0aee6d149e0a20857",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2013/data/1_year_seq_by_state/Texas/g20131tx.csv"
+  },
+  "g20131ut.csv": {
+    "sha256": "5cb827b5286bdf7c5a226f5ac5ae4d2ba75e8b1524d6a0d929872a1e68b13fdb",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2013/data/1_year_seq_by_state/Utah/g20131ut.csv"
+  },
+  "g20131wi.csv": {
+    "sha256": "95f7fd404dce49db02ddb39f118bfd0e68f0013557dcc70f678425c0a7be01cc",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2013/data/1_year_seq_by_state/Wisconsin/g20131wi.csv"
+  },
+  "g20131wv.csv": {
+    "sha256": "4c359bbe99456a29a4d41a3fef5a52c02bcbbb98e4175f8ac58123dccb459dfe",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2013/data/1_year_seq_by_state/WestVirginia/g20131wv.csv"
+  },
+  "g20131wy.csv": {
+    "sha256": "2ad256415fa1bc6c3756a4abffbd6ec473f74cf3fae953dc7d74a419bcb800ba",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2013/data/1_year_seq_by_state/Wyoming/g20131wy.csv"
+  },
+  "g20141al.csv": {
+    "sha256": "7b8ab7a9ee29705ec89e393f245a2a700023d1707f5c5b78d63491d7515c05d1",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2014/data/1_year_seq_by_state/Alabama/g20141al.csv"
+  },
+  "g20141ar.csv": {
+    "sha256": "db3ce49da57462bd18c6df1705c64b89da05939781fdd1a18281b77e68b36535",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2014/data/1_year_seq_by_state/Arkansas/g20141ar.csv"
+  },
+  "g20141ga.csv": {
+    "sha256": "c666e0c0704308ab5b5a847bb3531827b41daeeaf83c9a07176db1c8e49004a8",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2014/data/1_year_seq_by_state/Georgia/g20141ga.csv"
+  },
+  "g20141ia.csv": {
+    "sha256": "80c263d7937b7d458cc6cccaf0d098c0d9e5c6dee02c59fd72d2ef056d3bfa6a",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2014/data/1_year_seq_by_state/Iowa/g20141ia.csv"
+  },
+  "g20141id.csv": {
+    "sha256": "a440e91c1e18d6be05080734b5c45f20a540eabd7a420f7ed062eb8f08298579",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2014/data/1_year_seq_by_state/Idaho/g20141id.csv"
+  },
+  "g20141in.csv": {
+    "sha256": "b58807183041c39902243e3c6c73acddce5b1de824a89d2b58f6709db9b28690",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2014/data/1_year_seq_by_state/Indiana/g20141in.csv"
+  },
+  "g20141ks.csv": {
+    "sha256": "2e7d13dbd9aa73fa5cdd83b8bbae888dd59ed59070222581e72dfe41f67a7e1e",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2014/data/1_year_seq_by_state/Kansas/g20141ks.csv"
+  },
+  "g20141ky.csv": {
+    "sha256": "9e408f37eaec9046902606df6ca4521f899764456ad4f370d8d4d55111414eaf",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2014/data/1_year_seq_by_state/Kentucky/g20141ky.csv"
+  },
+  "g20141la.csv": {
+    "sha256": "08a85e97a39d199c37f32c654271608355f34432bddb09d2606a398d3e01dccf",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2014/data/1_year_seq_by_state/Louisiana/g20141la.csv"
+  },
+  "g20141ma.csv": {
+    "sha256": "749e803640ab93839d4478ee95e6ea33915f61a1b7901d6fc06e2d1ce5f9018f",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2014/data/1_year_seq_by_state/Massachusetts/g20141ma.csv"
+  },
+  "g20141md.csv": {
+    "sha256": "4b643ae51b29c554801add104c891cf88eddbca6e564703709d03af62ba3fe1d",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2014/data/1_year_seq_by_state/Maryland/g20141md.csv"
+  },
+  "g20141me.csv": {
+    "sha256": "c1751955b4ac066df75c55949000a6547949b8809c3e78f3a0a6fda0627820ba",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2014/data/1_year_seq_by_state/Maine/g20141me.csv"
+  },
+  "g20141ms.csv": {
+    "sha256": "1c83c238143b2d74b47f4f5805e3eee951a63a7b52c720067492380cf0c00e09",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2014/data/1_year_seq_by_state/Mississippi/g20141ms.csv"
+  },
+  "g20141nc.csv": {
+    "sha256": "ff353638daf68f932196860fe0a114340b30be3eafdea049e44b461e6bb8a846",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2014/data/1_year_seq_by_state/NorthCarolina/g20141nc.csv"
+  },
+  "g20141nd.csv": {
+    "sha256": "8fd6edc1987192c2383ec0d3a7f2ed10972f28879d399094dc35454b4c18c3bc",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2014/data/1_year_seq_by_state/NorthDakota/g20141nd.csv"
+  },
+  "g20141ne.csv": {
+    "sha256": "62c5ea0b944ada37335913947b1a7cfe3ca4d9f30dec4458ceaa8064f454bfb9",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2014/data/1_year_seq_by_state/Nebraska/g20141ne.csv"
+  },
+  "g20141nh.csv": {
+    "sha256": "3fe8030e7a9052f45c8dceaee24c511224f49d62d34e42847c3f96446421b4c7",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2014/data/1_year_seq_by_state/NewHampshire/g20141nh.csv"
+  },
+  "g20141ok.csv": {
+    "sha256": "bae41f9f28238b7e6c12f2bf918c4961c1db97c3f6cd93363534633dbcca0d7e",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2014/data/1_year_seq_by_state/Oklahoma/g20141ok.csv"
+  },
+  "g20141pa.csv": {
+    "sha256": "6db9da2c0804ec40e35331b8d393a1b669c7550c6d09748fc2c75766b1cba0ac",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2014/data/1_year_seq_by_state/Pennsylvania/g20141pa.csv"
+  },
+  "g20141sc.csv": {
+    "sha256": "be4943477e69a7f0ba9c817544abcf50775d0997d326443f5f8256e94bac81a7",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2014/data/1_year_seq_by_state/SouthCarolina/g20141sc.csv"
+  },
+  "g20141sd.csv": {
+    "sha256": "596d61e329633c28c1aa42eb0f2fd8835c5373a4b7b5b166e63906f76b0e6cf5",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2014/data/1_year_seq_by_state/SouthDakota/g20141sd.csv"
+  },
+  "g20141tn.csv": {
+    "sha256": "3177cbd878c5ec5055a6c219a95f458ecc6a5149a20a4c2644b8afc440984ff7",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2014/data/1_year_seq_by_state/Tennessee/g20141tn.csv"
+  },
+  "g20141tx.csv": {
+    "sha256": "8d230adedd989e6cb961ae928a1126a80acbda9085326f14f6530fc8505ec53c",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2014/data/1_year_seq_by_state/Texas/g20141tx.csv"
+  },
+  "g20141ut.csv": {
+    "sha256": "dc61f510ec9e27b769480889f1edc233252eeef937f9062bc810cc02481e2f0e",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2014/data/1_year_seq_by_state/Utah/g20141ut.csv"
+  },
+  "g20141wi.csv": {
+    "sha256": "34ae8b236aba9e534372d2afb06e26cdea93e955cda757777072f10b99d9337f",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2014/data/1_year_seq_by_state/Wisconsin/g20141wi.csv"
+  },
+  "g20141wv.csv": {
+    "sha256": "34b1387706034c9628896dcc5319ae9ac8b34777de616673b292ee901b5c75cc",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2014/data/1_year_seq_by_state/WestVirginia/g20141wv.csv"
+  },
+  "g20141wy.csv": {
+    "sha256": "7b17f70e1270e71c6c4d364cbc07683ec12b188e97cb3da87ce0822ee75fb27c",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2014/data/1_year_seq_by_state/Wyoming/g20141wy.csv"
+  },
+  "g20151al.csv": {
+    "sha256": "7b8ab7a9ee29705ec89e393f245a2a700023d1707f5c5b78d63491d7515c05d1",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2015/data/1_year_seq_by_state/Alabama/g20151al.csv"
+  },
+  "g20151ar.csv": {
+    "sha256": "db3ce49da57462bd18c6df1705c64b89da05939781fdd1a18281b77e68b36535",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2015/data/1_year_seq_by_state/Arkansas/g20151ar.csv"
+  },
+  "g20151ga.csv": {
+    "sha256": "c666e0c0704308ab5b5a847bb3531827b41daeeaf83c9a07176db1c8e49004a8",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2015/data/1_year_seq_by_state/Georgia/g20151ga.csv"
+  },
+  "g20151ia.csv": {
+    "sha256": "24090e9d8ea2a869e1578416418a80c6e1863a9e5618be8c2ea88dea360768d6",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2015/data/1_year_seq_by_state/Iowa/g20151ia.csv"
+  },
+  "g20151id.csv": {
+    "sha256": "a440e91c1e18d6be05080734b5c45f20a540eabd7a420f7ed062eb8f08298579",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2015/data/1_year_seq_by_state/Idaho/g20151id.csv"
+  },
+  "g20151in.csv": {
+    "sha256": "b58807183041c39902243e3c6c73acddce5b1de824a89d2b58f6709db9b28690",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2015/data/1_year_seq_by_state/Indiana/g20151in.csv"
+  },
+  "g20151ks.csv": {
+    "sha256": "432fd834b5433a52174724de3f5c5670ff70f80a16d0521abb4b43018a41f30a",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2015/data/1_year_seq_by_state/Kansas/g20151ks.csv"
+  },
+  "g20151ky.csv": {
+    "sha256": "9e408f37eaec9046902606df6ca4521f899764456ad4f370d8d4d55111414eaf",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2015/data/1_year_seq_by_state/Kentucky/g20151ky.csv"
+  },
+  "g20151la.csv": {
+    "sha256": "08a85e97a39d199c37f32c654271608355f34432bddb09d2606a398d3e01dccf",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2015/data/1_year_seq_by_state/Louisiana/g20151la.csv"
+  },
+  "g20151ma.csv": {
+    "sha256": "749e803640ab93839d4478ee95e6ea33915f61a1b7901d6fc06e2d1ce5f9018f",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2015/data/1_year_seq_by_state/Massachusetts/g20151ma.csv"
+  },
+  "g20151md.csv": {
+    "sha256": "f1e837251227c4f2883b99e64bac20d57704631e9b8d044e33496df6b6b7fc37",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2015/data/1_year_seq_by_state/Maryland/g20151md.csv"
+  },
+  "g20151me.csv": {
+    "sha256": "c1751955b4ac066df75c55949000a6547949b8809c3e78f3a0a6fda0627820ba",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2015/data/1_year_seq_by_state/Maine/g20151me.csv"
+  },
+  "g20151ms.csv": {
+    "sha256": "1c83c238143b2d74b47f4f5805e3eee951a63a7b52c720067492380cf0c00e09",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2015/data/1_year_seq_by_state/Mississippi/g20151ms.csv"
+  },
+  "g20151nc.csv": {
+    "sha256": "ff353638daf68f932196860fe0a114340b30be3eafdea049e44b461e6bb8a846",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2015/data/1_year_seq_by_state/NorthCarolina/g20151nc.csv"
+  },
+  "g20151nd.csv": {
+    "sha256": "6f3f55b7bf1af8160b40dea77024a56a20fb521f2dcfb4bcee99a2faa358063f",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2015/data/1_year_seq_by_state/NorthDakota/g20151nd.csv"
+  },
+  "g20151ne.csv": {
+    "sha256": "62c5ea0b944ada37335913947b1a7cfe3ca4d9f30dec4458ceaa8064f454bfb9",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2015/data/1_year_seq_by_state/Nebraska/g20151ne.csv"
+  },
+  "g20151nh.csv": {
+    "sha256": "3fe8030e7a9052f45c8dceaee24c511224f49d62d34e42847c3f96446421b4c7",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2015/data/1_year_seq_by_state/NewHampshire/g20151nh.csv"
+  },
+  "g20151ok.csv": {
+    "sha256": "bae41f9f28238b7e6c12f2bf918c4961c1db97c3f6cd93363534633dbcca0d7e",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2015/data/1_year_seq_by_state/Oklahoma/g20151ok.csv"
+  },
+  "g20151pa.csv": {
+    "sha256": "75cd190e7350eda518a4467a7f6e1bb9bbeb2fdc2c58379b886f2f1f25afde49",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2015/data/1_year_seq_by_state/Pennsylvania/g20151pa.csv"
+  },
+  "g20151sc.csv": {
+    "sha256": "ce7378763cb3227386d13509e6c46d37f08139aa304315a948902f8009c93457",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2015/data/1_year_seq_by_state/SouthCarolina/g20151sc.csv"
+  },
+  "g20151sd.csv": {
+    "sha256": "596d61e329633c28c1aa42eb0f2fd8835c5373a4b7b5b166e63906f76b0e6cf5",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2015/data/1_year_seq_by_state/SouthDakota/g20151sd.csv"
+  },
+  "g20151tn.csv": {
+    "sha256": "3177cbd878c5ec5055a6c219a95f458ecc6a5149a20a4c2644b8afc440984ff7",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2015/data/1_year_seq_by_state/Tennessee/g20151tn.csv"
+  },
+  "g20151tx.csv": {
+    "sha256": "30e5c4c032f474f91a4ee9fdeca7bda5c85e03fd0bf585bdd98551d47dc61328",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2015/data/1_year_seq_by_state/Texas/g20151tx.csv"
+  },
+  "g20151ut.csv": {
+    "sha256": "3103bfa580cf487cd86e096eccacf917e7dcb9357b21979cbe9a54c6bf3b2bf5",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2015/data/1_year_seq_by_state/Utah/g20151ut.csv"
+  },
+  "g20151wi.csv": {
+    "sha256": "34ae8b236aba9e534372d2afb06e26cdea93e955cda757777072f10b99d9337f",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2015/data/1_year_seq_by_state/Wisconsin/g20151wi.csv"
+  },
+  "g20151wv.csv": {
+    "sha256": "34b1387706034c9628896dcc5319ae9ac8b34777de616673b292ee901b5c75cc",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2015/data/1_year_seq_by_state/WestVirginia/g20151wv.csv"
+  },
+  "g20151wy.csv": {
+    "sha256": "7b17f70e1270e71c6c4d364cbc07683ec12b188e97cb3da87ce0822ee75fb27c",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2015/data/1_year_seq_by_state/Wyoming/g20151wy.csv"
+  },
+  "g20161al.csv": {
+    "sha256": "a09bd95fed423147355bb795efd5a24e12450608129f97776bf802720232ceca",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2016/data/1_year_seq_by_state/Alabama/g20161al.csv"
+  },
+  "g20161ar.csv": {
+    "sha256": "bc094eab4884e610984f66c9eb9001e03f54c75ef6afb273e420ef5da796b17c",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2016/data/1_year_seq_by_state/Arkansas/g20161ar.csv"
+  },
+  "g20161ga.csv": {
+    "sha256": "f448a12fb39764485d9bd09e586efced97b9563ec4991ed97574f3b234667157",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2016/data/1_year_seq_by_state/Georgia/g20161ga.csv"
+  },
+  "g20161ia.csv": {
+    "sha256": "c8e305500256de93f1705f5fa9b4d754eb998ca653810fa28502dbabf733cf46",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2016/data/1_year_seq_by_state/Iowa/g20161ia.csv"
+  },
+  "g20161id.csv": {
+    "sha256": "a0c5e5841b83d4a5b4fdbf414ba9bf98b08b798dedcf6c5993b8f34a12ea9192",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2016/data/1_year_seq_by_state/Idaho/g20161id.csv"
+  },
+  "g20161in.csv": {
+    "sha256": "18c32f5729ce1c9f922bbd1d0aa2b2e7b5df21d427d67a87ece7a819a0b2ceb6",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2016/data/1_year_seq_by_state/Indiana/g20161in.csv"
+  },
+  "g20161ks.csv": {
+    "sha256": "f21c972c5c7404646098a1621ee38642c19caf1bd59dc6e1f52ec9103558b6fd",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2016/data/1_year_seq_by_state/Kansas/g20161ks.csv"
+  },
+  "g20161ky.csv": {
+    "sha256": "04c1656d6d8dfe25079674a312c5ba07c8d24b82c9db60f812fbc7e37c3ec335",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2016/data/1_year_seq_by_state/Kentucky/g20161ky.csv"
+  },
+  "g20161la.csv": {
+    "sha256": "f35c415bdc1341dbac7bd4cb8d7644c9c455ed6353b5ef03e3596410910457d1",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2016/data/1_year_seq_by_state/Louisiana/g20161la.csv"
+  },
+  "g20161ma.csv": {
+    "sha256": "102a94628358fe48a793538e24cf70111ec4eddd89d56473b33231b57e0db249",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2016/data/1_year_seq_by_state/Massachusetts/g20161ma.csv"
+  },
+  "g20161md.csv": {
+    "sha256": "f839b3d63dd05f7e1a821615857b4040ecd66bfb25446abce5c172dee636d0e3",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2016/data/1_year_seq_by_state/Maryland/g20161md.csv"
+  },
+  "g20161me.csv": {
+    "sha256": "a8834efd7b23af6066d5408b499150dc58e324bab2cc585b95031203c16cd7f5",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2016/data/1_year_seq_by_state/Maine/g20161me.csv"
+  },
+  "g20161ms.csv": {
+    "sha256": "5e8680fc2d35d84384ecf7dde5d7ff499cec4834416f876899e45cf2156185c8",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2016/data/1_year_seq_by_state/Mississippi/g20161ms.csv"
+  },
+  "g20161nc.csv": {
+    "sha256": "dad610aa0293b5e17842ba9e6f011a0a46adb5e9c2d29253cab7d2890a6d2298",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2016/data/1_year_seq_by_state/NorthCarolina/g20161nc.csv"
+  },
+  "g20161nd.csv": {
+    "sha256": "ac0b40f8caac11c07a681d80f9602c82c70a83fcfa2d6edfd5e082a70e3314f7",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2016/data/1_year_seq_by_state/NorthDakota/g20161nd.csv"
+  },
+  "g20161ne.csv": {
+    "sha256": "8f9c1c09633d42a87551da298846b6c1a1c3cdf14761af678a65eb4051226a9b",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2016/data/1_year_seq_by_state/Nebraska/g20161ne.csv"
+  },
+  "g20161nh.csv": {
+    "sha256": "64f9c44e7d75d5e3f6565353c1fb6a36d48cd87f6ec9b68d3975578d30126474",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2016/data/1_year_seq_by_state/NewHampshire/g20161nh.csv"
+  },
+  "g20161ok.csv": {
+    "sha256": "d922c3bb4062df803efefd5f3cfb38e69ccba8d9d101eed05b018ef81f846b92",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2016/data/1_year_seq_by_state/Oklahoma/g20161ok.csv"
+  },
+  "g20161pa.csv": {
+    "sha256": "a87c95ce927e7913333f7b93bb0d61025028bf9051de90004cc256e7fad35029",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2016/data/1_year_seq_by_state/Pennsylvania/g20161pa.csv"
+  },
+  "g20161sc.csv": {
+    "sha256": "9a8502f75c7709de2f788373438bfc884039e7b60bae332fab8d5fd4ea67a827",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2016/data/1_year_seq_by_state/SouthCarolina/g20161sc.csv"
+  },
+  "g20161sd.csv": {
+    "sha256": "92fae72a821cd48c7fd5d9aca8d4cca176a1813353410b34ad52286666cb89ba",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2016/data/1_year_seq_by_state/SouthDakota/g20161sd.csv"
+  },
+  "g20161tn.csv": {
+    "sha256": "a8b60ef32df31a473ecc639dac854d4e150100a8747e857fe883494c09301d56",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2016/data/1_year_seq_by_state/Tennessee/g20161tn.csv"
+  },
+  "g20161tx.csv": {
+    "sha256": "683a7f0b7fa796dc2ba40ed82bdfdb03c27839965b0461c1f5326f670fab6a04",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2016/data/1_year_seq_by_state/Texas/g20161tx.csv"
+  },
+  "g20161ut.csv": {
+    "sha256": "a404a3b6f8e185921dab48634d68824b2508a8e54b55f3b86893ae1cb01a1e2d",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2016/data/1_year_seq_by_state/Utah/g20161ut.csv"
+  },
+  "g20161wi.csv": {
+    "sha256": "0772c0d0d3a2f5d0b653488be930584179e8d7a972efdffcd4deb3f3d2e551a4",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2016/data/1_year_seq_by_state/Wisconsin/g20161wi.csv"
+  },
+  "g20161wv.csv": {
+    "sha256": "71b1f56908ccea47de036f6de03aaf08da0b04ce543b47af5cece164e7029440",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2016/data/1_year_seq_by_state/WestVirginia/g20161wv.csv"
+  },
+  "g20161wy.csv": {
+    "sha256": "ca036277c47e2556cdd5dbdca226ce285b1bf3dc580a73cb02694f6ebf9fa0e6",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2016/data/1_year_seq_by_state/Wyoming/g20161wy.csv"
+  },
+  "g20171al.csv": {
+    "sha256": "a09bd95fed423147355bb795efd5a24e12450608129f97776bf802720232ceca",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2017/data/1_year_seq_by_state/Alabama/g20171al.csv"
+  },
+  "g20171ar.csv": {
+    "sha256": "bc094eab4884e610984f66c9eb9001e03f54c75ef6afb273e420ef5da796b17c",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2017/data/1_year_seq_by_state/Arkansas/g20171ar.csv"
+  },
+  "g20171ga.csv": {
+    "sha256": "48b3946352cc01eaa6ec090e86a31119e55490b1073ce6fb06d859649fd449ad",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2017/data/1_year_seq_by_state/Georgia/g20171ga.csv"
+  },
+  "g20171ia.csv": {
+    "sha256": "c8e305500256de93f1705f5fa9b4d754eb998ca653810fa28502dbabf733cf46",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2017/data/1_year_seq_by_state/Iowa/g20171ia.csv"
+  },
+  "g20171id.csv": {
+    "sha256": "a0c5e5841b83d4a5b4fdbf414ba9bf98b08b798dedcf6c5993b8f34a12ea9192",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2017/data/1_year_seq_by_state/Idaho/g20171id.csv"
+  },
+  "g20171in.csv": {
+    "sha256": "d7d333f3558100cec68629b231e88e8264f8d2ea56c9b408b4e2525eca1ffc45",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2017/data/1_year_seq_by_state/Indiana/g20171in.csv"
+  },
+  "g20171ks.csv": {
+    "sha256": "f21c972c5c7404646098a1621ee38642c19caf1bd59dc6e1f52ec9103558b6fd",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2017/data/1_year_seq_by_state/Kansas/g20171ks.csv"
+  },
+  "g20171ky.csv": {
+    "sha256": "04c1656d6d8dfe25079674a312c5ba07c8d24b82c9db60f812fbc7e37c3ec335",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2017/data/1_year_seq_by_state/Kentucky/g20171ky.csv"
+  },
+  "g20171la.csv": {
+    "sha256": "f35c415bdc1341dbac7bd4cb8d7644c9c455ed6353b5ef03e3596410910457d1",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2017/data/1_year_seq_by_state/Louisiana/g20171la.csv"
+  },
+  "g20171ma.csv": {
+    "sha256": "102a94628358fe48a793538e24cf70111ec4eddd89d56473b33231b57e0db249",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2017/data/1_year_seq_by_state/Massachusetts/g20171ma.csv"
+  },
+  "g20171md.csv": {
+    "sha256": "8de8cba11d9e2efd120f47e8575383c3900de5c55c867fff893b00ca0a9fbfd4",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2017/data/1_year_seq_by_state/Maryland/g20171md.csv"
+  },
+  "g20171me.csv": {
+    "sha256": "a8834efd7b23af6066d5408b499150dc58e324bab2cc585b95031203c16cd7f5",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2017/data/1_year_seq_by_state/Maine/g20171me.csv"
+  },
+  "g20171ms.csv": {
+    "sha256": "5e8680fc2d35d84384ecf7dde5d7ff499cec4834416f876899e45cf2156185c8",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2017/data/1_year_seq_by_state/Mississippi/g20171ms.csv"
+  },
+  "g20171nc.csv": {
+    "sha256": "242c7d097418cae0de4e19cd223fbac91c8a8ee9797f01106d424f3e27d56cff",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2017/data/1_year_seq_by_state/NorthCarolina/g20171nc.csv"
+  },
+  "g20171nd.csv": {
+    "sha256": "f1b496176e9ad70fbd8b0653eff2dfce12d05721330fc3b7449071043a1a3c18",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2017/data/1_year_seq_by_state/NorthDakota/g20171nd.csv"
+  },
+  "g20171ne.csv": {
+    "sha256": "c6b5e544fb0847eef351a5716f9e4671ce476b1c9855f8a7a39b710fd2ea9737",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2017/data/1_year_seq_by_state/Nebraska/g20171ne.csv"
+  },
+  "g20171nh.csv": {
+    "sha256": "64f9c44e7d75d5e3f6565353c1fb6a36d48cd87f6ec9b68d3975578d30126474",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2017/data/1_year_seq_by_state/NewHampshire/g20171nh.csv"
+  },
+  "g20171ok.csv": {
+    "sha256": "d922c3bb4062df803efefd5f3cfb38e69ccba8d9d101eed05b018ef81f846b92",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2017/data/1_year_seq_by_state/Oklahoma/g20171ok.csv"
+  },
+  "g20171pa.csv": {
+    "sha256": "bd11be5e118368c918ac7ff36bf79ca726b4b3f4b0e5f3c7c715ab0106ce4067",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2017/data/1_year_seq_by_state/Pennsylvania/g20171pa.csv"
+  },
+  "g20171sc.csv": {
+    "sha256": "eb5c2f8d9b6fe1002c8e082c4c5c8b514d71dcb87770a37ec19d095ef2af34e7",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2017/data/1_year_seq_by_state/SouthCarolina/g20171sc.csv"
+  },
+  "g20171sd.csv": {
+    "sha256": "92fae72a821cd48c7fd5d9aca8d4cca176a1813353410b34ad52286666cb89ba",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2017/data/1_year_seq_by_state/SouthDakota/g20171sd.csv"
+  },
+  "g20171tn.csv": {
+    "sha256": "a8b60ef32df31a473ecc639dac854d4e150100a8747e857fe883494c09301d56",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2017/data/1_year_seq_by_state/Tennessee/g20171tn.csv"
+  },
+  "g20171tx.csv": {
+    "sha256": "88270ab67138099dd64d4f1169630a9cc5e52fd7c2fadc152f0fed2171cabfa6",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2017/data/1_year_seq_by_state/Texas/g20171tx.csv"
+  },
+  "g20171ut.csv": {
+    "sha256": "ef42d02b4bb28303bd4a06cca931c419a13898eadfa621c733e302dc87c79572",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2017/data/1_year_seq_by_state/Utah/g20171ut.csv"
+  },
+  "g20171wi.csv": {
+    "sha256": "0772c0d0d3a2f5d0b653488be930584179e8d7a972efdffcd4deb3f3d2e551a4",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2017/data/1_year_seq_by_state/Wisconsin/g20171wi.csv"
+  },
+  "g20171wv.csv": {
+    "sha256": "71b1f56908ccea47de036f6de03aaf08da0b04ce543b47af5cece164e7029440",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2017/data/1_year_seq_by_state/WestVirginia/g20171wv.csv"
+  },
+  "g20171wy.csv": {
+    "sha256": "ca036277c47e2556cdd5dbdca226ce285b1bf3dc580a73cb02694f6ebf9fa0e6",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2017/data/1_year_seq_by_state/Wyoming/g20171wy.csv"
+  },
+  "lookup-2011.txt": {
+    "sha256": "6dce93f44467c9ce5aeb2b0ef4e6edd28f5628b1a6b038e3dfed0fe3d3e08bf9",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2011/documentation/1_year/user_tools/Sequence_Number_and_Table_Number_Lookup.txt"
+  },
+  "lookup-2012.txt": {
+    "sha256": "ca59b70dd6cdea7497d4b37dbbb65ec896159fe44abd8acd8858359a5f2e0197",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2012/documentation/1_year/user_tools/Sequence_Number_and_Table_Number_Lookup.txt"
+  },
+  "lookup-2013.txt": {
+    "sha256": "f8fbeb1dfbb4ac521938f9022bce6ce5f873e0196108151e3e448223e11bbdc1",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2013/documentation/user_tools/ACS_1yr_Seq_Table_Number_Lookup.txt"
+  },
+  "lookup-2014.txt": {
+    "sha256": "b66f2b10bb932de964fad4f95466f6bc85190d181ff17578ebcf95eb910085ee",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2014/documentation/user_tools/ACS_1yr_Seq_Table_Number_Lookup.txt"
+  },
+  "lookup-2015.txt": {
+    "sha256": "ec33e9fadf4febd36864e8e9439cf31339e8bece91b32bdae8cdb7da60282e34",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2015/documentation/user_tools/ACS_1yr_Seq_Table_Number_Lookup.txt"
+  },
+  "lookup-2016.txt": {
+    "sha256": "36868b37a395e306a856140e34d4b945bb4a0cb5d6a99d8c8070a6f2b0936874",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2016/documentation/user_tools/ACS_1yr_Seq_Table_Number_Lookup.txt"
+  },
+  "lookup-2017.txt": {
+    "sha256": "d35a4facf6b39902b4df0008072b8719ef97a195279ad93619ed0b4bc98b7d5b",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2017/documentation/user_tools/ACS_1yr_Seq_Table_Number_Lookup.txt"
+  },
+  "mw_state_excel.zip": {
+    "sha256": "d4ad1df8edf10b8f73bd4edf1b60919b15a5a1479b1e754525c2ee29556edd15",
+    "url": "https://github.com/benzipperer/historicalminwage/releases/download/v1.4.0/mw_state_excel.zip"
+  },
+  "states.json": {
+    "sha256": "1f20340f18e02998937e1b086405ca6a16e6529e50af75d397452b695180164d",
+    "url": "https://raw.githubusercontent.com/vega/vega-datasets/664c6e41292e9f0338f2f56f19c251e5766d0c3f/data/us-10m.json"
+  },
+  "states.txt": {
+    "sha256": "bea4e03f71a1fa0045ae732aabad11fa541e5932b071c2369bb0d325e8cba5a0",
+    "url": "https://www2.census.gov/geo/docs/reference/state.txt"
+  },
+  "table-2018.dat": {
+    "sha256": "ae42d5e3141864a8062e59682c0e96d788d14e2029cca6b6f39ad995173232aa",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2018/prototype/1YRData/acsdt1y2018-b23001.dat"
+  },
+  "table-2019.dat": {
+    "sha256": "877a7e35fed54c1992886c5a8ac9f9af9962d5bc683acdab8fe20e6a47a9d12f",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2019/prototype/1YRData/acsdt1y2019-b23001.dat"
+  },
+  "table-2021.dat": {
+    "sha256": "51b0c547fee82905f2f491f998796a6cf565523b9fe5958c83051d403a804f3f",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2021/table-based-SF/data/1YRData/acsdt1y2021-b23001.dat"
+  },
+  "table-2022.dat": {
+    "sha256": "9884c6e33ee83615de07497dbe2810e4aa0485a482898c26ed33a7f0c128a30a",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2022/table-based-SF/data/1YRData/acsdt1y2022-b23001.dat"
+  },
+  "table-2023.dat": {
+    "sha256": "9596d595d97d37a073c4d96f569a96cb249c8d6902a5e7f989ba9432705fe617",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2023/table-based-SF/data/1YRData/acsdt1y2023-b23001.dat"
+  }
+}
