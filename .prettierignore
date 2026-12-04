@@ -1,0 +1,10 @@
+node_modules
+dist
+build
+target
+*.lock
+pnpm-lock.yaml
+*.ipynb
+apps/desktop/src-tauri/gen
+services/engine/.venv
+LICENSE

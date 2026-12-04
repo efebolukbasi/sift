@@ -1,0 +1,21 @@
+{
+  "name": "sift-lab",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "packageManager": "pnpm@10.32.1",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "pnpm install --prefer-offline && pnpm --filter @sift/desktop dev",
+    "web": "pnpm --filter @sift/desktop web",
+    "build": "pnpm --filter @sift/desktop build",
+    "typecheck": "pnpm --filter @sift/desktop typecheck",
+    "lint": "prettier --check . && uv run --project services/engine --locked ruff check services/engine",
+    "test": "uv run --project services/engine --locked pytest services/engine/tests"
+  },
+  "devDependencies": {
+    "prettier": "3.8.1"
+  }
+}
