@@ -1,0 +1,48 @@
+{
+  "model": "gpt-5.4-mini",
+  "run": "6d09e865-cb32-4b8f-990f-4d5a1c131b6e",
+  "cap_usd": "3.00",
+  "metered_usd": "0.011539500",
+  "billed_calls": 10,
+  "approaches": [
+    {
+      "method": "Pooled control change",
+      "decision": "rejected",
+      "ruling": "reject_nonlocal"
+    },
+    {
+      "method": "Adjacent-control DiD",
+      "decision": "downgraded",
+      "ruling": "downgrade_error"
+    },
+    {
+      "method": "Pretrend-matched adjacent DiD",
+      "decision": "downgraded",
+      "ruling": "downgrade_single_donor"
+    },
+    {
+      "method": "Median neighboring change",
+      "decision": "downgraded",
+      "ruling": "downgrade_error"
+    },
+    {
+      "method": "Trend-adjusted adjacent DiD",
+      "decision": "rejected",
+      "ruling": "reject_persistence"
+    }
+  ],
+  "verdict": {
+    "verdict": "Inconclusive",
+    "reason": "None of the tested methods predicted pre-event changes more accurately than assuming no change. No method qualified for a primary effect estimate. Replication of a diagnostic comparison only checks the calculation.",
+    "evidence": [
+      "96409e1b-5fd6-4517-a73b-cbc7798f607d",
+      "e608ff37-31ce-4b5e-a41f-7885142c6c64",
+      "3cae79c1-0721-4cff-b106-083a3349f3ae",
+      "333bd60a-828b-4989-b9a0-46cd8e5dc73c",
+      "17af786d-56a4-4354-9115-69a4f8496057",
+      "fd63b07e-fc03-4b60-98dc-fd65fb62ea6c"
+    ]
+  },
+  "ledger_entries": 132,
+  "panel_sha256": "1bdd7a716c017c7f7593137b117f651b4b630fddf1554a08c7ae5ad23a0ee6dc"
+}

@@ -1,0 +1,16 @@
+node	name	role	state	model	billed_calls	rejected_calls	input_tokens	cached_input_tokens	uncached_input_tokens	output_tokens	usage_cost_usd
+plan	Lead	pi	complete	gpt-5.4-mini	1	0	804	0	804	207	0.001534500
+protocol	Review available evidence	pi	complete	gpt-5.4-mini	1	0	735	0	735	185	0.001383750
+branch-pooled	Pooled control change	branch	complete	gpt-5.4-mini	1	0	595	0	595	62	0.000725250
+branch-adjacent	Adjacent-control DiD	branch	complete	gpt-5.4-mini	1	0	593	0	593	54	0.000687750
+branch-matched	Pretrend-matched adjacent DiD	branch	complete	gpt-5.4-mini	1	0	604	0	604	88	0.000849000
+branch-neighbor_median	Median neighboring change	branch	complete	gpt-5.4-mini	1	0	595	0	595	62	0.000725250
+branch-trend_adjusted	Trend-adjusted adjacent DiD	branch	complete	gpt-5.4-mini	1	0	609	0	609	72	0.000780750
+panel-review	Compare placebo errors and freeze selection	critic	complete	gpt-5.4-mini	1	0	2029	0	2029	161	0.002246250
+final-pooled	Observed contrast · Pooled control change	branch	complete		0	0	0	0	0	0	0.000000000
+final-adjacent	Observed contrast · Adjacent-control DiD	branch	complete		0	0	0	0	0	0	0.000000000
+final-matched	Observed contrast · Pretrend-matched adjacent DiD	branch	complete		0	0	0	0	0	0	0.000000000
+final-neighbor_median	Observed contrast · Median neighboring change	branch	complete		0	0	0	0	0	0	0.000000000
+final-trend_adjusted	Observed contrast · Trend-adjusted adjacent DiD	branch	complete		0	0	0	0	0	0	0.000000000
+replicate	Replicate diagnostic · Pooled control change	replicator	complete	gpt-5.4-mini	1	0	664	0	664	75	0.000835500
+report	Report the comparative study	synthesizer	complete	gpt-5.4-mini	1	0	1714	0	1714	108	0.001771500
