@@ -1,0 +1,350 @@
+"""Freeze source bytes, index bounded passages and render linked local receipts."""
+
+import hashlib
+import html
+import re
+import tempfile
+from pathlib import Path
+from urllib.parse import urlsplit
+
+from sift_engine.research_tools import copy_inputs, frozen_inputs, write_text
+
+
+def markdown_text(value):
+    value = " ".join(str(value).split())
+    # Source and model text can never introduce an image, link, HTML tag or heading.
+    return re.sub(
+        r"([\\\[\]()*_`!#|~])", r"\\\1", html.escape(value, quote=False)
+    ).replace(":", "&#58;")
+
+
+def usable_url(value):
+    if not isinstance(value, str):
+        return ""
+    try:
+        u = urlsplit(value)
+        if (
+            u.scheme == "https"
+            and u.hostname
+            and not u.username
+            and not u.password
+            and not any(ch.isspace() or ch in "<>()[]\\" for ch in value)
+        ):
+            return value
+    except ValueError:
+        pass
+    return ""
+
+
+def file_digest(path):
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def index_uploads(store):
+    folder = frozen_inputs(store)
+    for path in sorted(folder.rglob("*")):
+        if not path.is_file():
+            continue
+        name = path.relative_to(folder).as_posix()
+        digest = file_digest(path)
+        sid = "local-" + hashlib.sha256((name + digest).encode()).hexdigest()[:20]
+        store.source(
+            "plan",
+            {
+                "id": sid,
+                "kind": "attachment",
+                "origin": "local",
+                "included": True,
+                "title": name,
+                "filename": name,
+                "path": str(path.relative_to(store.project.folder)),
+                "sha256": digest,
+                "url": "",
+                "status": "attached",
+                "bytes": path.stat().st_size,
+                "publisher": "Project attachment",
+            },
+        )
+
+
+def study_folder(store):
+    return store.project.folder / "research" / store.run
+
+
+def study_inputs(store):
+    supplied = study_folder(store) / "study-inputs"
+    return supplied if supplied.is_dir() else frozen_inputs(store)
+
+
+def freeze_sources(store):
+    base = study_folder(store)
+    final = base / "study-inputs"
+    if final.is_dir():
+        return final
+    original = frozen_inputs(store)
+    with tempfile.TemporaryDirectory(dir=base) as temp:
+        staging = Path(temp) / "inputs"
+        staging.mkdir()
+        copy_inputs(original, staging)
+        namespace = "retrieved"
+        while (staging / namespace).exists():
+            namespace += "-sources"
+        files = len([p for p in staging.rglob("*") if p.is_file()])
+        size = sum(p.stat().st_size for p in staging.rglob("*") if p.is_file())
+        for record in store.run_sources():
+            if (
+                not record.get("included")
+                or record.get("origin") == "local"
+                or not record.get("sha256")
+                or not record.get("path")
+            ):
+                continue
+            origin = store.relative(record["path"])
+            if (
+                not origin.is_file()
+                or origin.is_symlink()
+                or file_digest(origin) != record["sha256"]
+            ):
+                raise ValueError(
+                    "A cached source no longer matches its recorded bytes."
+                )
+            size += origin.stat().st_size
+            files += 1
+            if files > 256 or size > 64_000_000:
+                raise ValueError(
+                    "Combined research sources exceed the project input limit."
+                )
+            # Both directory and basename are engine-controlled, never source-supplied paths.
+            key = hashlib.sha256(record["id"].encode()).hexdigest()[:10]
+            target = staging / namespace / key / Path(origin.name).name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(origin.read_bytes())
+            store.checkpoint(
+                "source-registry",
+                record["id"],
+                {**record, "input_path": target.relative_to(staging).as_posix()},
+            )
+        staging.rename(final)
+    return final
+
+
+SECTION = re.compile(
+    r"^(?:\d+[.)]?\s*)?(?:#+\s*)?(results?|findings|conclusions?|discussion|"
+    r"interpretation|limitations?|methods?|methodology|background|introduction|"
+    r"objectives?|abstract)(?:\s+and\s+(?:results?|discussion))?\s*[:.]?$",
+    re.I,
+)
+RESULT_WORDS = re.compile(
+    r"\b(found|results?|observed|reported|estimated|concluded|compared|experienced|"
+    r"showed|associated|measured|preferred|perceived|described|expressed|identified|"
+    r"supported|accepted|participants|respondents|increased|decreased)\b",
+    re.I,
+)
+STOP_WORDS = {
+    "does",
+    "what",
+    "which",
+    "with",
+    "that",
+    "this",
+    "from",
+    "were",
+    "using",
+    "about",
+    "report",
+    "studies",
+    "research",
+    "study",
+    "evidence",
+    "their",
+    "they",
+    "have",
+    "when",
+}
+
+
+def ranked_passages(text, question):
+    terms = set(re.findall(r"[a-z]{4,}", question.lower())) - STOP_WORDS
+    section = "text"
+    candidates = []
+    for paragraph in re.split(r"\n+", text):
+        paragraph = " ".join(paragraph.split())
+        heading = SECTION.fullmatch(paragraph)
+        if heading:
+            section = heading.group(1).lower()
+            continue
+        if not paragraph or len(paragraph) < 36:
+            continue
+        sentences = re.split(r"(?<=[.!?])\s+(?=[A-Z0-9\u201c])", paragraph)
+        for i, line in enumerate(sentences):
+            if len(line) < 30:
+                continue
+            passage = line[:480]
+            if (
+                len(passage) < 160
+                and i + 1 < len(sentences)
+                and len(passage) + len(sentences[i + 1]) < 420
+            ):
+                passage += " " + sentences[i + 1]
+            tokens = set(re.findall(r"[a-z]{4,}", passage.lower()))
+            overlap = len(terms & tokens)
+            substance = bool(RESULT_WORDS.search(passage))
+            outcome = section.startswith(
+                ("result", "finding", "conclusion", "interpretation")
+            )
+            discussion = section == "discussion"
+            methods = section.startswith(
+                ("method", "introduction", "background", "objective")
+            )
+            score = (
+                min(overlap, 5) * 2
+                + 9 * outcome
+                + 4 * discussion
+                + 4 * substance
+                - 8 * methods
+            )
+            candidates.append((score, section, passage, len(candidates)))
+    # Prioritize result-bearing passages while preserving coverage across sections.
+    selected = []
+    counts = {}
+    for _ in range(5):
+        remaining = [
+            x
+            for x in candidates
+            if all(
+                x[2] != r[2] and x[2] not in r[2] and r[2] not in x[2] for r in selected
+            )
+        ]
+        if not remaining:
+            break
+        row = max(remaining, key=lambda r: (r[0] - 3 * counts.get(r[1], 0), -r[3]))
+        counts[row[1]] = counts.get(row[1], 0) + 1
+        selected.append(row)
+    return [(section, p) for _, section, p, _ in selected]
+
+
+def passages(store):
+    from sift_engine import research_sources
+
+    saved = store.restore("reading", "passages")
+    if saved is not None:
+        return saved
+    out = []
+    question = store.project.info["question"]
+    for src in store.run_sources():
+        if (
+            not src.get("included")
+            or src.get("kind") == "dataset"
+            or src.get("format") == "bibliography"
+            or src.get("mime") == "application/pdf"
+            or not src.get("path")
+            or not src.get("sha256")
+        ):
+            continue
+        path = store.relative(src["path"])
+        if not path.is_file() or file_digest(path) != src["sha256"]:
+            raise ValueError("A cited source no longer matches its frozen content.")
+        if src.get("origin") == "local":
+            if path.suffix.lower() not in {".txt", ".md", ".rst", ".text"}:
+                continue
+            with path.open("rb") as stream:
+                text = stream.read(32_000).decode("utf-8", errors="replace")
+        elif src.get("mime") in {"text/plain", "text/markdown"} and src.get("kind") in {
+            "paper",
+            "web",
+            "attachment",
+        }:
+            with path.open("rb") as stream:
+                text = stream.read(1_000_000).decode("utf-8-sig", errors="replace")
+        else:
+            text = research_sources.source_excerpt(
+                store.project.folder, src, limit=16000
+            )
+        for section, passage in ranked_passages(text, question):
+            out.append(
+                {
+                    "id": "P" + str(len(out) + 1),
+                    "source": src["id"],
+                    "title": src["title"][:180],
+                    "text": passage,
+                    "section": section,
+                }
+            )
+            if len(out) >= 10:
+                break
+        if len(out) >= 10:
+            break
+    store.checkpoint("reading", "passages", out)
+    return out
+
+
+def source_receipts(store):
+    records = {}
+    base = study_folder(store)
+    import os
+
+    for rec in store.run_sources():
+        if not rec.get("included") or not rec.get("sha256") or not rec.get("path"):
+            continue
+        key = rec["id"]
+        if not re.fullmatch(r"[A-Za-z0-9_-]{1,100}", key):
+            continue
+        file = store.relative(rec["path"])
+        if not file.is_file() or file_digest(file) != rec["sha256"]:
+            raise ValueError("Cannot cite a changed or missing source.")
+        from urllib.parse import quote
+
+        link = quote(os.path.relpath(file, base / "sources"), safe="/")
+        text = [
+            "# " + markdown_text(rec["title"]),
+            "",
+            "[Frozen file](" + link + ")",
+            "",
+            "Content SHA-256: `" + rec["sha256"] + "`",
+        ]
+        url = usable_url(rec.get("url"))
+        if url:
+            text.extend(["", "[Publisher record](" + url + ")"])
+        for f in ["publisher", "license", "retrieved_at", "quality"]:
+            if rec.get(f):
+                text.extend(
+                    [
+                        "",
+                        f.replace("_", " ").capitalize() + ": " + markdown_text(rec[f]),
+                    ]
+                )
+        write_text(base / "sources" / (key + ".md"), "\n".join(text) + "\n")
+        records[key] = rec
+    return records
+
+
+def source_section(store, readings):
+    records = source_receipts(store)
+    refs = {row["id"]: row for row in store.restore("reading", "passages", [])}
+    lines = []
+    for reading in readings:
+        ref = refs.get(reading["passage_id"])
+        if not ref or ref["source"] not in records:
+            continue
+        source = records[ref["source"]]
+        cite = (
+            "[" + markdown_text(source["title"]) + "](sources/" + source["id"] + ".md)"
+        )
+        lines.extend(
+            [
+                markdown_text(reading["interpretation"]),
+                "",
+                "> " + markdown_text(ref["text"]),
+                "",
+                cite,
+                "",
+            ]
+        )
+    if records:
+        lines.extend(["## Sources", ""])
+        for sid, rec in records.items():
+            lines.append(
+                "- [" + markdown_text(rec["title"]) + "](sources/" + sid + ".md)"
+            )
+    return lines

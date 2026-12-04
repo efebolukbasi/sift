@@ -341,6 +341,8 @@ def write_text(path, text):
 
 
 def report(store, chosen, variants, replica, selection):
+    from sift_engine.study_sources import markdown_text
+
     evidence = store.ledger()
     by_id = {m["id"]: m for m in evidence}
     rows = {n: {m["metric"]: m for m in evidence if m["node"] == n} for n in chosen}
@@ -349,7 +351,7 @@ def report(store, chosen, variants, replica, selection):
         source = Path("..") / os.path.relpath(store.relative(m["notebook"]), folder)
         write_text(
             folder / "ledger" / (m["id"] + ".md"),
-            f"# {m['metric']}\n\nCaptured value: {m['value']}\n\n[Notebook]({source.as_posix()}) · cell `{m['cell']}` · run `{store.run}`\n\nCode SHA-256: `{m['code_hash']}`\n\nData SHA-256: `{m['data_hash']}`\n\nSeed: `{m['seed']}`\n\nPhase: {m['phase']}\n",
+            f"# {markdown_text(m['metric'])}\n\nCaptured value: {m['value']}\n\n[Notebook]({source.as_posix()}) · cell `{m['cell']}` · run `{store.run}`\n\nCode SHA-256: `{m['code_hash']}`\n\nData SHA-256: `{m['data_hash']}`\n\nSeed: `{m['seed']}`\n\nPhase: {m['phase']}\n",
         )
 
     def cite(m):
@@ -430,7 +432,9 @@ def report(store, chosen, variants, replica, selection):
                     if len(top) == 1
                     else "Tied highest recorded scores: "
                 )
-                + ", ".join(chosen[m["node"]] + " " + cite(m) for m in top)
+                + ", ".join(
+                    markdown_text(chosen[m["node"]]) + " " + cite(m) for m in top
+                )
                 + "."
             )
             lines.append("")
@@ -451,7 +455,7 @@ def report(store, chosen, variants, replica, selection):
             if observations:
                 lines.append(
                     "- "
-                    + n["label"]
+                    + markdown_text(n["label"])
                     + " · development measurement only: "
                     + cite(observations[-1])
                 )
@@ -480,16 +484,19 @@ def report(store, chosen, variants, replica, selection):
                 )
         else:
             outcome = "Measured score"
-        lines.extend([f"### {label}", "", outcome + ".", ""])
+        lines.extend([f"### {markdown_text(label)}", "", outcome + ".", ""])
         lines.extend(
-            f"- {k.replace('_', ' ').capitalize()} {cite(v)}" for k, v in data.items()
+            f"- {markdown_text(k.replace('_', ' ').capitalize())} {cite(v)}"
+            for k, v in data.items()
         )
         lines.append("")
     if store.ledger(replica):
         lines.extend(["## Replication", ""])
     for m in store.ledger(replica):
         if m["metric"] in ("total_return", "sharpe", "trades", "score"):
-            lines.append(f"- {m['metric'].replace('_', ' ').capitalize()} {cite(m)}")
+            lines.append(
+                f"- {markdown_text(m['metric'].replace('_', ' ').capitalize())} {cite(m)}"
+            )
     lines.extend(["", "## Search and limitations", ""])
     for m in store.ledger(variants):
         if m["metric"] == "variants_tried":
@@ -528,7 +535,7 @@ def report(store, chosen, variants, replica, selection):
     if selected:
         lines.extend(["", "## Selected evidence", ""])
         lines.extend(
-            f"- {STRATEGIES.get(store.node(m['node'])['branch'], 'Research')} · {m['metric']}: {cite(m)}"
+            f"- {STRATEGIES.get(store.node(m['node'])['branch'], 'Research')} · {markdown_text(m['metric'])}: {cite(m)}"
             for m in selected[:8]
         )
     if sample:
@@ -545,3 +552,50 @@ def report(store, chosen, variants, replica, selection):
             "UPDATE research_runs SET report=? WHERE id=?", (text, store.run)
         )
     return text
+
+
+class LeadPlan(Tool):
+    mode: Literal[
+        "empirical",
+        "descriptive",
+        "computational",
+        "benchmark",
+        "analytical",
+        "simulation",
+        "literature",
+        "mixed",
+    ]
+    plan: str = Field(min_length=1, max_length=1200)
+    dataset_query: str = Field(max_length=240)
+    paper_query: str = Field(max_length=240)
+    web_query: str = Field(max_length=240)
+
+
+class SourceChoice(Tool):
+    source_id: str
+    reason: str = Field(min_length=1, max_length=320)
+
+
+class SourceSelection(Tool):
+    selected: list[SourceChoice] = Field(max_length=2)
+    rejected: list[SourceChoice] = Field(max_length=12)
+
+
+class Reading(Tool):
+    passage_id: str
+    interpretation: str = Field(min_length=1, max_length=460)
+
+
+class Readings(Tool):
+    findings: list[Reading] = Field(max_length=5)
+    limitation: str = Field(min_length=1, max_length=550)
+
+
+class ReadingCheck(Tool):
+    accepted: list[str] = Field(max_length=5)
+    limitation: str = Field(min_length=1, max_length=550)
+
+
+class Quotation(Tool):
+    passage_id: str
+    reason: str = Field(min_length=1, max_length=400)

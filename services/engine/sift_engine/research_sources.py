@@ -382,19 +382,32 @@ def _artifact(source, payload):
         if not license_link:
             raise SourceError("Full-text reuse license could not be confirmed.")
         title = textof(meta.find("title-group/article-title"))
-        abstracts = [textof(e) for e in meta.findall("abstract")]
-        paragraphs = [textof(e) for e in article.findall("./body//p")]
-        if not paragraphs:
+        body = article.find("body")
+        if body is None or body.find(".//p") is None:
             raise SourceError("The full-text record contains no article body.")
-        text = "\n\n".join([title, *abstracts, *paragraphs])
+
+        def blocks(element):
+            # Preserve publisher section boundaries. Inline emphasis and citations
+            # stay within their original sentence.
+            if element.tag in {"title", "p"}:
+                yield textof(element)
+            elif element.tag not in {"fig", "table-wrap", "ref-list"}:
+                for child in element:
+                    yield from blocks(child)
+
+        sections = [title]
+        for abstract in meta.findall("abstract"):
+            sections.extend(blocks(abstract))
+        sections.extend(blocks(body))
+        text = "\n\n".join(section for section in sections if section)
         return (
             text.encode(),
             "txt",
             "text/plain",
             dict(
-                paragraphs=len(paragraphs),
+                paragraphs=len(body.findall(".//p")),
                 license_url=license_link[0],
-                evidence="Published full text; headings, figures and tables are omitted.",
+                evidence="Published section headings and paragraphs. Figures, tables and reference lists are omitted.",
             ),
         )
     if kind == "atom-abstract":

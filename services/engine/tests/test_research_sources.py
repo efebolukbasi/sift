@@ -204,7 +204,7 @@ def test_open_paper_verifies_identity_and_reuse_terms(tmp_path, monkeypatch):
     }
     xml = b"""<article><front><article-meta><article-id pub-id-type="pmc">123</article-id>
         <title-group><article-title>A field study</article-title></title-group>
-        <abstract><p>Authors investigated shade.</p></abstract>
+        <abstract><sec><title>Results</title><p>Authors investigated shade.</p></sec></abstract>
         <permissions><license><ext-link>https://creativecommons.org/licenses/by/4.0/</ext-link></license></permissions>
         </article-meta></front><body><sec><p>Field observations varied by site.</p></sec></body></article>"""
     monkeypatch.setattr(
@@ -218,6 +218,10 @@ def test_open_paper_verifies_identity_and_reuse_terms(tmp_path, monkeypatch):
     assert len(found) == 1
     record = asyncio.run(sources.acquire(tmp_path, found[0], approved=True))
     assert record["quality"]["paragraphs"] == 1
+    assert (
+        "Results\n\nAuthors investigated shade."
+        in (tmp_path / record["path"]).read_text()
+    )
     assert "Field observations" in sources.source_excerpt(tmp_path, record)
     with pytest.raises(SourceError, match="reuse license"):
         sources._artifact(

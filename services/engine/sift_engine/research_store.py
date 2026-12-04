@@ -3,6 +3,7 @@
 import hashlib
 import json
 import math
+import re
 from uuid import uuid4
 
 from sift_engine.lab import stamp
@@ -19,6 +20,7 @@ CREATE TABLE IF NOT EXISTS research_calls(id TEXT PRIMARY KEY,run TEXT NOT NULL,
 CREATE INDEX IF NOT EXISTS research_calls_run ON research_calls(run,node);
 CREATE TABLE IF NOT EXISTS research_ledger(id TEXT PRIMARY KEY, run TEXT NOT NULL,node TEXT NOT NULL,metric TEXT NOT NULL,value REAL,phase TEXT NOT NULL,cell TEXT NOT NULL,notebook TEXT NOT NULL,code_hash TEXT NOT NULL,data_hash TEXT NOT NULL,seed INTEGER NOT NULL,at TEXT NOT NULL, UNIQUE(run,node,cell,metric));
 CREATE TABLE IF NOT EXISTS research_memory(seq INTEGER PRIMARY KEY,project TEXT NOT NULL,run TEXT NOT NULL,node TEXT NOT NULL,kind TEXT NOT NULL,text TEXT NOT NULL,UNIQUE(run,node,kind,text));
+CREATE TABLE IF NOT EXISTS research_thread(seq INTEGER PRIMARY KEY,run TEXT NOT NULL,node TEXT NOT NULL,role TEXT NOT NULL,text TEXT NOT NULL, at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS research_checkpoints(run TEXT NOT NULL,node TEXT NOT NULL,name TEXT NOT NULL,value TEXT NOT NULL,PRIMARY KEY(run,node,name));
 """
 
@@ -97,6 +99,12 @@ class ResearchStore:
         )
 
     def trace(self, node, kind, detail):
+        if node in {"selection", "freeze", "protocol"} and kind in {
+            "decision",
+            "allocation",
+            "prune",
+        }:
+            self.conversation(node, "lead", str(detail))
         with self.db:
             self.db.execute(
                 "INSERT INTO research_trace(run,node,at,kind,detail) VALUES(?,?,?,?,?)",
@@ -105,6 +113,18 @@ class ResearchStore:
         self.project.pulse()
 
     def memory(self, node, kind, text):
+        if kind in {
+            "plan",
+            "finding",
+            "review",
+            "dataset",
+            "assumptions",
+            "direction",
+            "pruned",
+        }:
+            self.finding(node, text)
+        if kind == "plan":
+            self.conversation(node, "lead", text)
         with self.db:
             self.db.execute(
                 "INSERT OR IGNORE INTO research_memory(project,run,node,kind,text) VALUES(?,?,?,?,?)",
@@ -133,6 +153,72 @@ class ResearchStore:
             (self.run, node, name),
         ).fetchone()
         return json.loads(row[0]) if row else default
+
+    def conversation(self, node, role, text):
+        text = redact(text.strip())[:2400]
+        if not text:
+            return
+        with self.db:
+            # Lead decisions can be replayed after the last durable checkpoint.
+            if (
+                role == "lead"
+                and self.db.execute(
+                    "SELECT 1 FROM research_thread WHERE run=? AND node=? AND role=? AND text=?",
+                    (self.run, node, role, text),
+                ).fetchone()
+            ):
+                return
+            self.db.execute(
+                "INSERT INTO research_thread(run,node,role,text,at) VALUES(?,?,?,?,?)",
+                (self.run, node, role, text, stamp()),
+            )
+        self.project.pulse()
+
+    def progress(self, node, text):
+        self.checkpoint(node, "progress", text)
+        self.project.pulse()
+
+    def finding(self, node, text):
+        values = self.restore(node, "findings", [])
+        if text and text not in values:
+            self.checkpoint(node, "findings", [*values, text[:1100]][-20:])
+            self.project.pulse()
+
+    def directions(self, node):
+        return [
+            *self.restore("lead", "directions", []),
+            *self.restore(node, "directions", []),
+        ]
+
+    def attachment_scope(self):
+        if self.restore("lead", "source_access") == "attachments_only":
+            return True
+        words = [self.project.info["question"], *self.restore("lead", "directions", [])]
+        pattern = (
+            r"\b(?:only|solely|exclusively)\b.{0,36}\b(?:supplied|provided|attached|uploaded|local files?)\b"
+            r"|\b(?:supplied|provided|attached|uploaded)\b.{0,38}\b(?:only|exclusively)\b"
+            r"|\b(?:do not|don't|never|no|without)\b.{0,18}\b(?:external|web searches?|internet|network|online sources?)\b"
+        )
+        return any(re.search(pattern, text, re.I) for text in words)
+
+    def run_sources(self):
+        return [
+            json.loads(row[0])
+            for row in self.db.execute(
+                "SELECT value FROM research_checkpoints WHERE run=? AND node='source-registry' ORDER BY rowid",
+                (self.run,),
+            )
+        ]
+
+    def source(self, node, record):
+        prior = self.restore("source-registry", record["id"], {})
+        if prior.get("included") and not record.get("included"):
+            record = {**record, **prior}
+        self.checkpoint("source-registry", record["id"], record)
+        ids = self.restore(node, "sources", [])
+        if record["id"] not in ids:
+            self.checkpoint(node, "sources", [*ids, record["id"]])
+        self.project.pulse()
 
     def branch_policy(self, branch):
         return self.restore("branch-policy", branch, {}) if branch else {}
@@ -279,7 +365,42 @@ class ResearchStore:
             c["maximum"] /= DOLLAR
         ptotal, pcap = self.project_cost()
         nodes = self.nodes()
+        live = {}
+        for row in self.db.execute(
+            "SELECT node,name,value FROM research_checkpoints WHERE run=? AND name IN ('progress','findings','sources','network_request','verdict','accepted','matched')",
+            (self.run,),
+        ):
+            live.setdefault(row["node"], {})[row["name"]] = json.loads(row["value"])
         for n in nodes:
+            checkpoints = live.get(n["id"], {})
+            n["progress"] = checkpoints.get("progress", "")
+            n["findings"] = checkpoints.get("findings", [])
+            n["sources"] = checkpoints.get("sources", [])
+            n["approval"] = (
+                checkpoints.get("network_request") if n["state"] == "approval" else None
+            )
+            n["verdict"] = (checkpoints.get("verdict") or {}).get("decision")
+            if n["id"] == "table-review" and "accepted" in checkpoints:
+                n["verdict"] = "accepted" if checkpoints["accepted"] else "inconclusive"
+            elif n["id"] == "source-review" and "accepted" in checkpoints:
+                n["verdict"] = (
+                    "supported" if checkpoints["accepted"] else "inconclusive"
+                )
+            elif n["role"] == "replicator" and "matched" in checkpoints:
+                n["verdict"] = "reproduced" if checkpoints["matched"] else "disagreed"
+            n["hypothesis"] = n["params"].get("hypothesis", {}).get("hypothesis", "")
+            n["reviewed_node"] = n["params"].get("source")
+            n["parent"] = (
+                n["params"].get("parent")
+                or (
+                    n["deps"][0]
+                    if n["params"].get("operation") in {"repair", "review"}
+                    and n["deps"]
+                    else None
+                )
+                or n["reviewed_node"]
+                or ("plan" if n["id"] != "plan" else None)
+            )
             n.pop("params")
             n["budget"] /= DOLLAR
         recent = self.trace_page()
@@ -295,6 +416,14 @@ class ResearchStore:
             "unconfirmed": uncertain / DOLLAR,
             "project_spent": ptotal / DOLLAR,
             "nodes": nodes,
+            "thread": [
+                dict(row)
+                for row in self.db.execute(
+                    "SELECT node,role,text,at FROM research_thread WHERE run=? ORDER BY seq",
+                    (self.run,),
+                )
+            ],
+            "sources": self.run_sources(),
             "ledger": self.ledger(),
             "trace": list(reversed(recent)),
             "calls": calls,
@@ -413,7 +542,9 @@ class CallBook:
             if not row:
                 return
             cost = (
-                usage.cost(row[1])
+                0
+                if status == "local"
+                else usage.cost(row[1])
                 if usage
                 else row[0]
                 if status == "unconfirmed"

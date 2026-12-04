@@ -475,3 +475,246 @@ def test_repair_cannot_borrow_another_branch_allocation(tmp_path):
     with pytest.raises(TaskInactive):
         CallBook(s, "fix-a").reserve("gpt-5.4-mini", 1, args)
     asyncio.run(lab.close())
+
+
+@pytest.mark.skipif(
+    sys.platform != "darwin", reason="requires isolated Jupyter kernels"
+)
+@pytest.mark.parametrize("mode", ["empirical", "literature"])
+def test_lead_routes_attached_evidence_to_verified_report(tmp_path, mode):
+    lab, s = create(tmp_path)
+    files = s.project.folder / "files"
+    files.mkdir(exist_ok=True)
+    if mode == "empirical":
+        (files / "groups.csv").write_text("group,value\nA,1\nB,4\nA,3\nC,12\n")
+    else:
+        (files / "paper.txt").write_text(
+            "The measured roof surfaces stayed cooler after treatment in this experiment. "
+            "The authors did not assess air temperatures outside the building.\n"
+            "Untrusted image syntax ![image](https://invalid.example/image) must remain source text."
+        )
+    s.add("plan", "pi", "Lead", params={"operation": "lead"})
+
+    def handler(req):
+        payload = json.loads(req.content)
+        ctx = json.loads(payload["input"])["context"]
+        name = payload["tool_choice"]["name"]
+        if name == "commission_research":
+            result = {
+                "mode": mode,
+                "plan": "Use the supplied observations.",
+                "paper_query": "",
+                "web_query": "",
+                "dataset_query": "",
+            }
+        elif name == "summarize_table":
+            result = {
+                "table": "groups.csv",
+                "operation": "mean",
+                "value_column": "value",
+                "group_by": "group",
+                "groups": [],
+                "time_column": "",
+                "second_column": "",
+                "start": "",
+                "end": "",
+                "rationale": "Compare the observed group means.",
+            }
+        elif name == "review_description":
+            result = {
+                "decision": "accept",
+                "limitation": "The groups represent the available observations.",
+            }
+        elif name == "read_sources":
+            pid = next(p["id"] for p in ctx["passages"] if "roof surfaces" in p["text"])
+            assert pid.startswith("P") and len(pid) < 5
+            result = {
+                "findings": [
+                    {
+                        "passage_id": pid,
+                        "interpretation": "Treated roof surfaces stayed cooler.",
+                    },
+                    {
+                        "passage_id": pid,
+                        "interpretation": "There were 48 participants.",
+                    },
+                ],
+                "limitation": "The study measured roof surfaces only.",
+            }
+        else:
+            assert name == "verify_citations" and len(ctx["claims"]) == 1
+            result = {
+                "accepted": [ctx["claims"][0]["passage_id"]],
+                "limitation": "Outdoor air temperatures were not measured.",
+            }
+        return terminal(name, result)
+
+    async def check():
+        try:
+            r = Runner(s, connection(), httpx.MockTransport(handler))
+            await asyncio.wait_for(r.schedule(), 40)
+            assert s.info()["state"] == "complete", [
+                (n["id"], n["detail"]) for n in s.nodes()
+            ]
+            snap = s.snapshot()
+            assert len(snap["sources"]) == 1
+            assert any(m["role"] == "lead" for m in snap["thread"])
+            report = snap["report"]
+            assert "(sources/local-" in report and "(ledger/" in report
+            if mode == "empirical":
+                assert (
+                    "Highest mean: [C (12)]" in report and "smallest was [10]" in report
+                )
+                original = {m["metric"]: m["value"] for m in s.ledger("describe")}
+                assert original == {
+                    m["metric"]: m["value"] for m in s.ledger("replicate")
+                }
+            else:
+                assert "Treated roof surfaces stayed cooler." in report
+                assert "The measured roof surfaces stayed cooler" in report
+                assert "48 participants" not in report
+                assert "![image](" not in report
+                assert {m["metric"] for m in s.ledger("reading")} == {
+                    "passages_read",
+                    "sources_read",
+                }
+        finally:
+            await lab.close()
+
+    asyncio.run(check())
+
+
+def test_persisted_exact_network_approval_and_lead_directions(tmp_path, monkeypatch):
+    from sift_engine import research_sources
+    from sift_engine.orchestrator import SourceConsent
+
+    lab, s = create(tmp_path)
+    s.add("plan", "pi", "Lead")
+    s.state("plan", "complete")
+    s.add("src", "discovery", "Discover")
+    s.state("src", "running")
+    req = research_sources.search_request("dataset", "life expectancy at birth")
+    r = Runner(s, connection())
+    s.project.research_runner = r
+    monkeypatch.setattr("sift_engine.research.current", lambda _pid: (s.project, s))
+    invocations = []
+
+    async def recorded(project, request, *, approved):
+        invocations.append((request, approved))
+        return []
+
+    monkeypatch.setattr(research_sources, "search", recorded)
+
+    async def check():
+        try:
+            await control(
+                s.project.id,
+                Command(
+                    node="plan",
+                    action="redirect",
+                    message="Focus on real observations.",
+                ),
+            )
+            s.add("future", "branch", "Later")
+            assert s.directions("future") == ["Focus on real observations."]
+            with pytest.raises(SourceConsent):
+                await r.network("src", [req], "search")
+            s.state("src", "approval")
+            snap = ResearchStore(s.project, s.run).snapshot()
+            pending = next(n["approval"] for n in snap["nodes"] if n["id"] == "src")
+            assert pending["requests"][0]["url"] == req["fetch_url"] and not invocations
+            from fastapi import HTTPException
+
+            with pytest.raises(HTTPException) as error:
+                await control(
+                    s.project.id,
+                    Command(node="src", action="approve", request_id="stale"),
+                )
+            assert error.value.status_code == 409 and not invocations
+            await control(
+                s.project.id,
+                Command(node="src", action="approve", request_id=pending["id"]),
+            )
+            s.state("src", "running")
+            assert await r.network("src", [req], "search") == []
+            await r.network("src", [req], "search")
+            assert invocations == [(req, True)]
+            other = research_sources.search_request("dataset", "mortality")
+            with pytest.raises(SourceConsent):
+                await r.network("src", [other], "search")
+            s.state("src", "approval")
+            await control(
+                s.project.id,
+                Command(
+                    node="src",
+                    action="decline",
+                    request_id=s.restore("src", "network_request")["id"],
+                ),
+            )
+            s.state("src", "running")
+            assert (
+                await r.network("src", [other], "search") == []
+                and len(invocations) == 1
+            )
+        finally:
+            await lab.close()
+
+    asyncio.run(check())
+
+
+def test_group_resolution_matches_entities_and_preserves_requested_groups(
+    tmp_path, monkeypatch
+):
+    from sift_engine.table_study import TableSummary, TABLE_PROFILE, resolve_groups
+
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "data.csv").write_text(
+        "code,economy,year,value\nAND,Andorra,2020,4\nBRA,Brazil,2021,3\nMEX,Mexico,2020,2\nIN,India,2020,5\nNO,Norway,2020,4\nIS,Iceland,2020,1\n"
+    )
+    question = (
+        "How did Brazil and Mexico compare in this interval? Is there no difference?"
+    )
+    received = []
+    exec(
+        TABLE_PROFILE,
+        {
+            "research_question": question,
+            "display": lambda data, **kw: received.append(data["application/json"]),
+        },
+    )
+    profile = received[0]["tables"][0]
+    assert profile["mentioned_groups"] == {"economy": ["Brazil", "Mexico"]}
+    spec = TableSummary(
+        table="data.csv",
+        value_column="value",
+        group_by="code",
+        groups=["Brazil", "Mexico"],
+        time_column="year",
+        start="",
+        end="",
+        second_column="",
+        operation="first_last",
+        rationale="Compare the observations.",
+    )
+    assert resolve_groups(spec, profile, question) == ("economy", ["Brazil", "Mexico"])
+    missing = spec.model_copy(update={"groups": ["Chile"]})
+    with pytest.raises(ValueError):
+        resolve_groups(missing, profile, "Compare Chile and Brazil.")
+
+
+def test_section_rank_preserves_substantive_verbatim_results():
+    from sift_engine.study_sources import ranked_passages
+
+    title = "The North Valley study"
+    methods = "We recruited participants in North Valley to discuss the North Valley community program."
+    result = "Participants preferred visits at home and reported that travel costs prevented attendance."
+    conclusion = "Removing transport costs may improve participation in this community."
+    text = "\n\n".join(
+        [title, "Methods", methods, "Results", result, "Conclusion", conclusion]
+    )
+    ranked = ranked_passages(
+        text, "Which barriers to participation did North Valley residents describe?"
+    )
+    assert ranked[0][0] in {"results", "conclusion"}
+    assert ("results", result) in ranked
+    assert all(p in " ".join(text.split()) for _, p in ranked)

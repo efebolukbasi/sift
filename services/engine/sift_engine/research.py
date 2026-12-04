@@ -1,26 +1,33 @@
 """Authenticated research sessions and explicit user controls."""
 
 import asyncio
-from typing import Literal
+import json
+import hashlib
+import re
+from urllib.parse import quote
+from typing import Annotated, Literal
 from uuid import UUID
 
 import nbformat
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel, Field
 
 from sift_engine.orchestrator import Runner
 from sift_engine.projects import workspace
 from sift_engine.providers import Connection
 from sift_engine.research_store import ResearchStore
+from sift_engine import responses
 from sift_engine.responses import DOLLAR, official, redact
 from sift_engine.security import authorized
 
 router = APIRouter(dependencies=[Depends(authorized)])
-Model = Literal["gpt-5.4", "gpt-5.4-mini"]
+Model = Annotated[str, Field(min_length=1, max_length=200)]
 
 
 class Roles(BaseModel):
     pi: Model = "gpt-5.4"
+    discovery: Model = "gpt-5.4-mini"
+    literature: Model = "gpt-5.4-mini"
     branch: Model = "gpt-5.4-mini"
     critic: Model = "gpt-5.4"
     replicator: Model = "gpt-5.4-mini"
@@ -30,6 +37,7 @@ class Roles(BaseModel):
 class Settings(BaseModel):
     action: Literal["start", "resume"]
     sample: bool
+    source_access: Literal["ask", "attachments_only"] = "ask"
     run_cap: float = Field(default=5, gt=0, le=1000, allow_inf_nan=False)
     project_cap: float = Field(default=5, gt=0, le=10000, allow_inf_nan=False)
     roles: Roles = Field(default_factory=Roles)
@@ -43,7 +51,8 @@ class Request(BaseModel):
 class Command(BaseModel):
     node: str = ""
     scope: Literal["task", "branch"] = "task"
-    action: Literal["pause", "resume", "stop", "redirect", "approve"]
+    request_id: str = Field(default="", max_length=64)
+    action: Literal["pause", "resume", "stop", "redirect", "approve", "decline"]
     message: str = Field(default="", max_length=1200)
 
 
@@ -68,9 +77,16 @@ async def start(pid: UUID, request: Request):
     p = workspace().project(pid)
     cfg = request.settings
     conn = request.connection
-    if not official(conn) or not conn.key.get_secret_value():
+    is_local = responses.local(conn)
+    if not is_local and (not official(conn) or not conn.key.get_secret_value()):
         raise HTTPException(
-            400, "Select an OpenAI profile saved in the system keychain."
+            400, "Select a configured local model or a supported remote provider."
+        )
+    if not is_local and any(
+        name not in responses.PRICES for name in cfg.roles.model_dump().values()
+    ):
+        raise HTTPException(
+            400, "Choose a supported priced model for each remote role."
         )
     if p.research_runner:
         if cfg.action == "resume" and p.research_runner.s.info()["state"] == "paused":
@@ -81,11 +97,30 @@ async def start(pid: UUID, request: Request):
     p.idle()
     if cfg.action == "start":
         store = ResearchStore.create(p, cfg)
-        store.add("plan", "pi", "Design research plan", params={"operation": "plan"})
+        store.checkpoint("lead", "source_access", cfg.source_access)
+        store.checkpoint(
+            "lead",
+            "provider",
+            {"local": is_local, "model": conn.model if is_local else ""},
+        )
+        if is_local:
+            with store.db:
+                roles = {role: conn.model for role in cfg.roles.model_dump()}
+                store.db.execute(
+                    "UPDATE research_runs SET models=? WHERE id=?",
+                    (json.dumps(roles), store.run),
+                )
+        operation = (
+            "plan" if cfg.sample or p.info.get("starter") == "sensor" else "lead"
+        )
+        store.add("plan", "pi", "Lead", params={"operation": operation})
+        store.conversation("plan", "user", p.info["question"])
         store.trace(
             "plan",
             "opt_in",
-            f"Local operator authorized standard OpenAI inference up to ${min(cfg.run_cap, cfg.project_cap):.2f}.",
+            "Local operator selected on-device inference."
+            if is_local
+            else f"Local operator authorized standard OpenAI inference up to ${min(cfg.run_cap, cfg.project_cap):.2f}.",
         )
     else:
         store = latest(p)
@@ -96,6 +131,14 @@ async def start(pid: UUID, request: Request):
             "budget_limited",
         }:
             raise HTTPException(409, "No resumable research checkpoint.")
+        previous = store.restore("lead", "provider", {"local": False})
+        if previous["local"] != is_local or (
+            is_local and previous.get("model") != conn.model
+        ):
+            raise HTTPException(
+                409,
+                "Resume with the original provider and model, or start a new study.",
+            )
         with store.db:
             store.db.execute("BEGIN IMMEDIATE")
             run_cap, project_cap = (
@@ -171,6 +214,79 @@ async def control(pid: UUID, c: Command):
         selected = s.node(c.node)
     except ValueError:
         raise HTTPException(404, "Unknown research task.") from None
+    if c.node == "plan" and c.action == "redirect" and c.scope == "task":
+        text = redact(c.message.strip())
+        if not text:
+            raise HTTPException(400, "Enter a direction.")
+        directions = s.restore("lead", "directions", [])
+        if len(directions) >= 24:
+            raise HTTPException(400, "The Lead has reached this run’s direction limit.")
+        s.checkpoint("lead", "directions", [*directions, text])
+        if s.attachment_scope():
+            for task in s.nodes():
+                if (
+                    task["params"].get("operation") == "discover"
+                    and task["state"] == "approval"
+                    and s.restore(task["id"], "network_request")
+                ):
+                    s.checkpoint(task["id"], "network_request", None)
+                    s.state(
+                        task["id"],
+                        "pending",
+                        "Lead restricted discovery to the supplied sources.",
+                    )
+        s.conversation("plan", "user", text)
+        s.trace(
+            "plan",
+            "operator",
+            "Direction supplied to current and future agents: " + text,
+        )
+        runner.signal()
+        return {"state": s.info()["state"]}
+    network = s.restore(c.node, "network_request")
+    if (
+        c.action in {"approve", "decline"}
+        and selected["state"] == "approval"
+        and network
+    ):
+        if c.scope != "task":
+            raise HTTPException(
+                400, "Select the agent requesting this specific network action."
+            )
+        if c.request_id != network["id"]:
+            raise HTTPException(
+                409,
+                "The requested source approval changed. Review the current destination.",
+            )
+        decision = "approved" if c.action == "approve" else "declined"
+        target = (
+            "paused"
+            if s.branch_policy(selected["branch"]).get("state") == "paused"
+            else "pending"
+        )
+        # The decision, removal of the prompt, and rescheduling are one durable transition.
+        with s.db:
+            s.db.executemany(
+                "INSERT OR REPLACE INTO research_checkpoints VALUES(?,?,?,?)",
+                [
+                    (
+                        s.run,
+                        c.node,
+                        "network-" + network["id"],
+                        json.dumps({"state": decision}),
+                    ),
+                    (s.run, c.node, "network_request", "null"),
+                ],
+            )
+            s.db.execute(
+                "UPDATE research_nodes SET state=?,detail=? WHERE run=? AND id=?",
+                (target, "Source request " + decision + " by operator.", s.run, c.node),
+            )
+        s.trace(c.node, "source_consent", decision + " " + network["description"])
+        runner.signal()
+        return {"state": s.info()["state"]}
+    if c.action == "decline":
+        raise HTTPException(409, "There is no pending source request for this agent.")
     if c.scope == "branch" and not selected["branch"]:
         raise HTTPException(400, "Select a task belonging to a branch.")
     if c.scope == "branch" and c.action == "approve":
@@ -283,3 +399,38 @@ async def evidence(pid: UUID, entry: UUID):
         raise HTTPException(404, "Unknown ledger entry.")
     book = nbformat.read(s.relative(r["notebook"]), as_version=4)
     return {"entry": dict(r), "cell": next(c for c in book.cells if c.id == r["cell"])}
+
+
+@router.get("/projects/{pid}/research/source/{source_id}/file")
+async def download_source(pid: UUID, source_id: str):
+    _, store = current(pid)
+    if not re.fullmatch(r"[a-zA-Z0-9_-]{1,100}", source_id):
+        raise HTTPException(404, "Unknown source.")
+    receipt = store.restore("source-registry", source_id, {})
+    if (
+        not receipt.get("included")
+        or not receipt.get("path")
+        or not receipt.get("sha256")
+    ):
+        raise HTTPException(404, "This source has no saved study copy.")
+    try:
+        file = store.relative(receipt["path"])
+        with file.open("rb") as stream:
+            content = stream.read(16 * 1024 * 1024 + 1)
+    except (OSError, ValueError):
+        raise HTTPException(404, "The saved study copy is unavailable.") from None
+    if (
+        len(content) > 16 * 1024 * 1024
+        or hashlib.sha256(content).hexdigest() != receipt["sha256"]
+    ):
+        raise HTTPException(409, "The file does not match the recorded study copy.")
+    return Response(
+        content=content,
+        media_type="application/octet-stream",
+        headers={
+            "Content-Disposition": "attachment; filename*=UTF-8''"
+            + quote(file.name, safe=""),
+            "X-Content-Type-Options": "nosniff",
+            "Cache-Control": "no-store",
+        },
+    )
