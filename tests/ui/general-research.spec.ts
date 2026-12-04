@@ -452,12 +452,15 @@ for (const study of studies) {
       expect(mid).toBeTruthy();
       await page.locator('[data-agent="plan"]').click();
       const jump = page.getByRole("button", { name: "Jump to report" });
-      if (await jump.isVisible()) await jump.click();
-      await expect(
-        page
-          .getByRole("heading", { name: "Research report", exact: true })
-          .first(),
-      ).toBeVisible();
+      await jump.click();
+      const report = page
+        .getByRole("heading", { name: "Research report", exact: true })
+        .first();
+      await expect(report).toBeInViewport();
+      await expect(page.locator(".toast")).toBeHidden();
+      await report.evaluate((heading) =>
+        heading.scrollIntoView({ block: "start", behavior: "instant" }),
+      );
       await captureWorkspace(
         page,
         path.join(screenshots, study.slug + "-report.png"),
