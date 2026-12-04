@@ -25,6 +25,11 @@ run("uv", [
   "pyinstaller",
   "--noconfirm",
   "--onefile",
+  ...(process.platform === "darwin" &&
+  process.env.APPLE_SIGNING_IDENTITY &&
+  process.env.APPLE_SIGNING_IDENTITY !== "-"
+    ? ["--codesign-identity", process.env.APPLE_SIGNING_IDENTITY]
+    : []),
   "--name",
   "sift-engine",
   "--collect-submodules",

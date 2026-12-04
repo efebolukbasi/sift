@@ -28,3 +28,15 @@ npm test -- --grep @live-study
 This opt-in suite submits three questions through the desktop renderer. Each test starts a real engine in a separate temporary workspace, supplies the native session and a keyless local connection, and runs the notebooks in isolated kernels. The test operator approves the catalog reads needed for the named public-data and literature questions. The attachment study runs offline. CI skips live inference and external catalog access.
 
 The suite checks report citations against notebook outputs, compares the demographic results to the downloaded rows, and independently calculates the answer to the attached-CSV question. Reports and screenshots are written to `.sift/acceptance/`. Temporary workspaces retain the notebooks and source receipts for inspection.
+
+## Packaging a macOS release
+
+On an Apple silicon Mac, use `pnpm package --bundles app` to build the application and Python sidecar. Then package the built bundle using the signing identity selected for that release.
+
+```sh
+bash apps/desktop/scripts/package-release-macos.sh \
+  apps/desktop/src-tauri/target/release/bundle/macos/Sift.app \
+  dist/release "$APPLE_SIGNING_IDENTITY"
+```
+
+A Developer ID build uses the same `APPLE_SIGNING_IDENTITY` for the build and packaging steps, including Python's embedded native libraries. For an explicitly ad-hoc build, pass `-` as the identity. The packaging script checks both executables' architectures, signs the sidecar and app, verifies the extracted ZIP, and writes `SHA256SUMS`. State the signature type and notarization status in the release notes.
