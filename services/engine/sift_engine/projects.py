@@ -57,7 +57,7 @@ class Source(BaseModel):
 @router.post("/projects")
 async def create(draft: Draft):
     project = workspace().project(draft.id, draft)
-    if project.info["question"] == sensor_sample.QUESTION or draft.starter == "sensor":
+    if project.info.get("starter") == "sensor":
         sensor_sample.initialize(project)
     return project.snapshot()
 

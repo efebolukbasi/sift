@@ -72,3 +72,32 @@ def test_sensor_evaluation_uses_disjoint_timestamps_and_captured_error(
     assert captures[0]["mean_absolute_error"] > 0
     assert captures[0]["score"] == -captures[0]["unfiltered_mean_absolute_error"]
     assert captures[0]["samples"] == len(test)
+
+
+def test_explicit_starter_survives_a_custom_question_and_reopen(tmp_path, monkeypatch):
+    monkeypatch.setenv("SIFT_DATA_DIR", str(tmp_path))
+    headers = {"Authorization": "Bearer " + SESSION}
+    pid = str(uuid4())
+    with TestClient(app) as api:
+        draft = {
+            "id": pid,
+            "name": "Sensor robustness",
+            "starter": "sensor",
+            "question": "How does a median filter handle noise?",
+        }
+        assert (
+            api.post("/projects", headers=headers, json=draft).json()["starter"]
+            == "sensor"
+        )
+    with TestClient(app) as api:
+        assert (
+            api.get("/projects/" + pid, headers=headers).json()["starter"] == "sensor"
+        )
+        listing = api.get("/projects/" + pid + "/inputs", headers=headers).json()[
+            "files"
+        ]
+        assert {f["name"] for f in listing} == {
+            "sensor_tools.py",
+            "development/sensor.csv",
+            "evaluation/sensor.csv",
+        }

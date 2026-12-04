@@ -14,7 +14,6 @@ from sift_engine.kernel import KernelError
 from sift_engine.lab import output_text
 from sift_engine.projects import input_files, workspace
 from sift_engine.responses import clean, redact
-from sift_engine import sensor_sample
 from sift_engine.providers import Connection, ProviderError, complete
 from sift_engine.security import authorized
 
@@ -65,7 +64,7 @@ class Experiment:
                         "file_names": self.inventory,
                         "dataset_notes": (
                             "Read development/sensor.csv and evaluation/sensor.csv with csv.DictReader. Fit on development, score against the reference on evaluation. Columns: time, observed, reference."
-                            if self.p.info["question"] == sensor_sample.QUESTION
+                            if self.p.info.get("starter") == "sensor"
                             else ""
                         ),
                         "observations": list(self.observed.items())[-2:],
@@ -118,7 +117,7 @@ class Experiment:
             "Calling errors('development', window) or errors('evaluation', window) computes a dictionary of moving_average and rolling_median errors. "
             "Choose a short, positive integer window on development. Evaluate both filters with that frozen window and print both dictionaries with their split names. "
             "Use this helper directly. Write a short notebook cell. "
-            if p.info["question"] == sensor_sample.QUESTION
+            if p.info.get("starter") == "sensor"
             else ""
         )
         code = await self.ask(

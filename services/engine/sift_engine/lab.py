@@ -13,6 +13,7 @@ import nbformat
 from fastapi import HTTPException
 
 from sift_engine.kernel import Kernel
+from sift_engine.responses import redact
 
 
 def stamp():
@@ -23,16 +24,49 @@ class Lab:
     def __init__(self, root):
         self.root = Path(root)
         self.root.mkdir(parents=True, mode=0o700, exist_ok=True)
+        self.lease = None
+        if os.name == "posix":
+            import fcntl
+
+            self.lease = (self.root / ".engine.lock").open("a")
+            try:
+                fcntl.flock(self.lease, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                self.lease.close()
+                raise HTTPException(
+                    409, "This workspace is open in another Sift engine."
+                ) from None
         self.db = sqlite3.connect(self.root / "lab.sqlite")
         self.db.row_factory = sqlite3.Row
         self.db.executescript("""
-            CREATE TABLE IF NOT EXISTS projects(id TEXT PRIMARY KEY, name TEXT NOT NULL, question TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS projects(id TEXT PRIMARY KEY, name TEXT NOT NULL, question TEXT NOT NULL, starter TEXT);
             CREATE TABLE IF NOT EXISTS runs(id TEXT PRIMARY KEY, project TEXT, started TEXT, state TEXT);
             CREATE TABLE IF NOT EXISTS events(seq INTEGER PRIMARY KEY, project TEXT, run TEXT, at TEXT,
                     kind TEXT, title TEXT, detail TEXT, cell TEXT);
             CREATE INDEX IF NOT EXISTS project_events ON events(project, seq);
             UPDATE runs SET state='interrupted' WHERE state IN ('running','paused');
         """)
+        from sift_engine import sensor_sample
+
+        columns = {row[1] for row in self.db.execute("PRAGMA table_info(projects)")}
+        if "starter" not in columns:
+            with self.db:
+                self.db.execute("ALTER TABLE projects ADD COLUMN starter TEXT")
+                for row in self.db.execute(
+                    "SELECT id FROM projects WHERE question=?",
+                    (sensor_sample.QUESTION,),
+                ):
+                    files = self.root / "projects" / row[0] / "files"
+                    if all(
+                        (files / phase / "sensor.csv").is_file()
+                        for phase in ("development", "evaluation")
+                    ):
+                        self.db.execute(
+                            "UPDATE projects SET starter='sensor' WHERE id=?", (row[0],)
+                        )
+        from sift_engine.research_store import setup
+
+        setup(self.db)
         self.projects = {}
 
     def project(self, pid, draft=None):
@@ -42,8 +76,8 @@ class Lab:
         if draft:
             with self.db:
                 self.db.execute(
-                    "INSERT OR IGNORE INTO projects VALUES(?,?,?)",
-                    (pid, draft.name, draft.question),
+                    "INSERT OR IGNORE INTO projects(id,name,question,starter) VALUES(?,?,?,?)",
+                    (pid, draft.name, draft.question, getattr(draft, "starter", None)),
                 )
         info = self.db.execute("SELECT * FROM projects WHERE id=?", (pid,)).fetchone()
         if not info:
@@ -55,122 +89,21 @@ class Lab:
         for p in self.projects.values():
             await p.shutdown()
         self.db.close()
+        if self.lease:
+            self.lease.close()
 
 
-class Project:
-    def __init__(self, lab, info):
-        self.db, self.info = lab.db, info
-        self.id = info["id"]
-        self.folder = lab.root / "projects" / self.id
-        self.folder.mkdir(parents=True, mode=0o700, exist_ok=True)
-        self.path = self.folder / "experiment.ipynb"
-        self.nb = (
-            nbformat.read(self.path, as_version=4)
-            if self.path.exists()
-            else nbformat.v4.new_notebook(
-                metadata={
-                    "kernelspec": {
-                        "display_name": "Python 3",
-                        "language": "python",
-                        "name": "python3",
-                    }
-                }
-            )
-        )
-        self.save()
-        self.kernel = Kernel(self.folder / "files")
-        self.lock = asyncio.Lock()
-        self.task = None
-        self.active_cell = None
-        self.subscribers = set()
-        self.resume = asyncio.Event()
-        self.resume.set()
-        self.redirects = []
-        last = self.db.execute(
-            "SELECT id,state FROM runs WHERE project=? ORDER BY rowid DESC LIMIT 1",
-            (self.id,),
-        ).fetchone()
-        self.run_id, self.state = tuple(last) if last else (None, "idle")
-
+class Notebook:
     def save(self):
         tmp = self.path.with_suffix(".tmp")
         nbformat.write(self.nb, tmp)
         os.replace(tmp, self.path)
-
-    def pulse(self):
-        for event in self.subscribers:
-            event.set()
-
-    def log(self, kind, title, detail="", cell=None):
-        with self.db:
-            self.db.execute(
-                "INSERT INTO events(project,run,at,kind,title,detail,cell) VALUES(?,?,?,?,?,?,?)",
-                (self.id, self.run_id, stamp(), kind, title, detail[:2000], cell),
-            )
-        self.pulse()
-
-    def set_state(self, state):
-        self.state = state
-        with self.db:
-            self.db.execute("UPDATE runs SET state=? WHERE id=?", (state, self.run_id))
-        self.pulse()
-
-    def begin(self):
-        self.run_id = str(uuid4())
-        self.state = "running"
-        self.resume.set()
-        self.redirects.clear()
-        with self.db:
-            self.db.execute(
-                "INSERT INTO runs VALUES(?,?,?,?)",
-                (self.run_id, self.id, stamp(), self.state),
-            )
-        self.pulse()
-
-    def snapshot(self):
-        events = self.db.execute(
-            "SELECT seq,run,at,kind,title,detail,cell FROM events WHERE project=? ORDER BY seq DESC LIMIT 180",
-            (self.id,),
-        ).fetchall()
-        return {
-            **self.info,
-            "state": self.state,
-            "run": self.run_id,
-            "kernel": "ready" if self.kernel.alive else "offline",
-            "active_cell": self.active_cell,
-            "cells": self.nb.cells,
-            "events": [dict(e) for e in reversed(events)],
-        }
 
     def cell(self, cid):
         for cell in self.nb.cells:
             if cell.id == cid:
                 return cell
         raise ValueError("Cell does not exist.")
-
-    def add(self, source, note=False):
-        if len(self.nb.cells) >= 96:
-            raise ValueError("The notebook has reached its cell limit.")
-        cell = (nbformat.v4.new_markdown_cell if note else nbformat.v4.new_code_cell)(
-            source=source
-        )
-        self.nb.cells.append(cell)
-        self.save()
-        self.log(
-            "note" if note else "write",
-            "Note added" if note else "Cell written",
-            cell=cell.id,
-        )
-        return cell.id
-
-    def edit(self, cid, source):
-        cell = self.cell(cid)
-        if cell.cell_type != "code":
-            raise ValueError("Select a code cell.")
-        cell.source, cell.outputs, cell.execution_count = source, [], None
-        cell.metadata.pop("sift", None)
-        self.save()
-        self.log("write", "Cell edited", cell=cid)
 
     async def execute(self, cid):
         cell = self.cell(cid)
@@ -262,11 +195,136 @@ class Project:
             self.save()
             self.pulse()
 
+
+class Project(Notebook):
+    def __init__(self, lab, info):
+        self.db, self.info = lab.db, info
+        self.id = info["id"]
+        self.folder = lab.root / "projects" / self.id
+        self.folder.mkdir(parents=True, mode=0o700, exist_ok=True)
+        self.path = self.folder / "experiment.ipynb"
+        self.nb = (
+            nbformat.read(self.path, as_version=4)
+            if self.path.exists()
+            else nbformat.v4.new_notebook(
+                metadata={
+                    "kernelspec": {
+                        "display_name": "Python 3",
+                        "language": "python",
+                        "name": "python3",
+                    }
+                }
+            )
+        )
+        self.save()
+        self.kernel = Kernel(self.folder / "files")
+        self.lock = asyncio.Lock()
+        self.task = None
+        self.research_runner = None
+        self.active_cell = None
+        self.subscribers = set()
+        self.resume = asyncio.Event()
+        self.resume.set()
+        self.redirects = []
+        last = self.db.execute(
+            "SELECT id,state FROM runs WHERE project=? ORDER BY rowid DESC LIMIT 1",
+            (self.id,),
+        ).fetchone()
+        self.run_id, self.state = tuple(last) if last else (None, "idle")
+
+    def pulse(self):
+        for event in self.subscribers:
+            event.set()
+
+    def log(self, kind, title, detail="", cell=None):
+        with self.db:
+            self.db.execute(
+                "INSERT INTO events(project,run,at,kind,title,detail,cell) VALUES(?,?,?,?,?,?,?)",
+                (
+                    self.id,
+                    self.run_id,
+                    stamp(),
+                    kind,
+                    redact(title),
+                    redact(detail[:2000]),
+                    cell,
+                ),
+            )
+        self.pulse()
+
+    def set_state(self, state):
+        self.state = state
+        with self.db:
+            self.db.execute("UPDATE runs SET state=? WHERE id=?", (state, self.run_id))
+        self.pulse()
+
+    def begin(self):
+        self.run_id = str(uuid4())
+        self.state = "running"
+        self.resume.set()
+        self.redirects.clear()
+        with self.db:
+            self.db.execute(
+                "INSERT INTO runs VALUES(?,?,?,?)",
+                (self.run_id, self.id, stamp(), self.state),
+            )
+        self.pulse()
+
+    def snapshot(self):
+        events = self.db.execute(
+            "SELECT seq,run,at,kind,title,detail,cell FROM events WHERE project=? ORDER BY seq DESC LIMIT 180",
+            (self.id,),
+        ).fetchall()
+        from sift_engine.research import latest
+
+        research = latest(self)
+        return {
+            "research": research.snapshot() if research else None,
+            **self.info,
+            "state": self.state,
+            "run": self.run_id,
+            "kernel": "ready" if self.kernel.alive else "offline",
+            "active_cell": self.active_cell,
+            "cells": self.nb.cells,
+            "events": [dict(e) for e in reversed(events)],
+        }
+
+    def add(self, source, note=False):
+        if len(self.nb.cells) >= 96:
+            raise ValueError("The notebook has reached its cell limit.")
+        cell = (nbformat.v4.new_markdown_cell if note else nbformat.v4.new_code_cell)(
+            source=source
+        )
+        self.nb.cells.append(cell)
+        self.save()
+        self.log(
+            "note" if note else "write",
+            "Note added" if note else "Cell written",
+            cell=cell.id,
+        )
+        return cell.id
+
+    def edit(self, cid, source):
+        cell = self.cell(cid)
+        if cell.cell_type != "code":
+            raise ValueError("Select a code cell.")
+        cell.source, cell.outputs, cell.execution_count = source, [], None
+        cell.metadata.pop("sift", None)
+        self.save()
+        self.log("write", "Cell edited", cell=cid)
+
     def idle(self):
-        if self.lock.locked() or self.task and not self.task.done():
+        if (
+            self.research_runner is not None
+            or self.lock.locked()
+            or self.task
+            and not self.task.done()
+        ):
             raise HTTPException(409, "The branch is busy.")
 
     async def shutdown(self):
+        if self.research_runner is not None:
+            await self.research_runner.shutdown()
         if self.task and not self.task.done():
             self.task.cancel()
             await asyncio.gather(self.task, return_exceptions=True)
