@@ -1,0 +1,10 @@
+Polymarket Order Book Dataset (2026), copyright Dinesh Gopalakrishnan.
+Licensed under Creative Commons Attribution 4.0 International.
+https://creativecommons.org/licenses/by/4.0/
+https://github.com/DineshKumar8399/polymarket-orderbook-dataset
+
+Sift filtered and downsampled public quote records, rounded book prices,
+joined published settlement events and generated separate phase extracts.
+The original collector operated independently of the venue and provides the
+data for research and educational use. Historical returns have no guarantee
+of repeating. Prediction-market access depends on the user's jurisdiction.

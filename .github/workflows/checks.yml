@@ -28,6 +28,6 @@ jobs:
       - run: pnpm exec playwright install chromium
       - run: pnpm test
       - run: pnpm package --bundles app
-      - run: uv run --project services/engine --locked pytest services/engine/tests/test_bundle.py
+      - run: uv run --project services/engine --locked --group bundle pytest services/engine/tests/test_bundle.py
       - run: cargo fmt --manifest-path apps/desktop/src-tauri/Cargo.toml -- --check
       - run: cargo test --locked --manifest-path apps/desktop/src-tauri/Cargo.toml

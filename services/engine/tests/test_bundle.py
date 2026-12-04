@@ -64,3 +64,21 @@ def test_packaged_kernel(tmp_path):
         finally:
             if process.poll() is None:
                 process.kill()
+
+
+@pytest.mark.skipif(not BINARY.is_file(), reason="requires a local release build")
+def test_release_contains_versioned_market_inputs():
+    from hashlib import sha256
+
+    readers = pytest.importorskip("PyInstaller.archive.readers")
+    archive = readers.CArchiveReader(str(BINARY))
+    package = "sift_engine/market_sample/"
+    files = json.loads(archive.extract(package + "data_hashes.json"))
+    for phase in ("validation", "holdout"):
+        assert (
+            sha256(archive.extract(package + phase + ".json.gz")).hexdigest()
+            == files[phase]
+        )
+    source = Path(__file__).resolve().parents[1] / package
+    for name in ("backtest.py", "NOTICE.txt"):
+        assert archive.extract(package + name) == (source / name).read_bytes()

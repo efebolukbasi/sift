@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { mkdirSync, copyFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 function run(cmd, args) {
   const result = spawnSync(cmd, args, {
     encoding: "utf8",
@@ -35,6 +35,16 @@ run("uv", [
   "ipykernel",
   "--collect-data",
   "nbformat",
+  ...[
+    "backtest.py",
+    "data_hashes.json",
+    "validation.json.gz",
+    "holdout.json.gz",
+    "NOTICE.txt",
+  ].flatMap((name) => [
+    "--add-data",
+    `${resolve("../../services/engine/sift_engine/market_sample", name)}:sift_engine/market_sample`,
+  ]),
   "--copy-metadata",
   "ipython",
   "--paths",

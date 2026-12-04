@@ -1,0 +1,271 @@
+[
+  {
+    "file": "2026-07-28.parquet",
+    "revision": "3030329b2a7a58fdf93c9b2aa3c68a0848d63137",
+    "path": "quotes/dt=2026-07-28/data_0.parquet",
+    "sha256": "3b8501337bf0dbaf327f205701a307f03d33ba15307bbac6432c3b910b134edf"
+  },
+  {
+    "file": "2026-07-29.parquet",
+    "revision": "3030329b2a7a58fdf93c9b2aa3c68a0848d63137",
+    "path": "quotes/dt=2026-07-29/data_0.parquet",
+    "sha256": "20793a422db0ac5e8e61d48553b22d862ebf89fc6ac73f9518b8fb7076ea8ac0"
+  },
+  {
+    "file": "2026-07-30.parquet",
+    "revision": "3030329b2a7a58fdf93c9b2aa3c68a0848d63137",
+    "path": "quotes/dt=2026-07-30/data_0.parquet",
+    "sha256": "9e9f4a81891a94597e265d1bd1949c892bceb39d6312981016535a02d899fc86"
+  },
+  {
+    "file": "2026-07-31.parquet",
+    "revision": "3030329b2a7a58fdf93c9b2aa3c68a0848d63137",
+    "path": "quotes/dt=2026-07-31/data_0.parquet",
+    "sha256": "d020d123a92e45fd2937f4f5e0743a1b7b047bbbfa517a871322b2ae9740d2a8"
+  },
+  {
+    "file": "2026-08-01.parquet",
+    "revision": "3030329b2a7a58fdf93c9b2aa3c68a0848d63137",
+    "path": "quotes/dt=2026-08-01/data_0.parquet",
+    "sha256": "8a341cb21c21212d7a51a8a778a6f73d1437aa24e23052652109edab1d10b3c3"
+  },
+  {
+    "file": "2026-08-02.parquet",
+    "revision": "3030329b2a7a58fdf93c9b2aa3c68a0848d63137",
+    "path": "quotes/dt=2026-08-02/data_0.parquet",
+    "sha256": "f26d1900cea9cfc6c365a9aa92eb3a7af614a879181c837196796a05f13fd6ee"
+  },
+  {
+    "file": "2026-08-03.parquet",
+    "revision": "3030329b2a7a58fdf93c9b2aa3c68a0848d63137",
+    "path": "quotes/dt=2026-08-03/data_0.parquet",
+    "sha256": "d69e067a01500fbcd932161121e07d923964906f30281b2d5f3632150d71f03f"
+  },
+  {
+    "file": "2026-08-04.parquet",
+    "revision": "3030329b2a7a58fdf93c9b2aa3c68a0848d63137",
+    "path": "quotes/dt=2026-08-04/data_0.parquet",
+    "sha256": "b30b954c3278a13cacd03fb5ec6728180ca799a1ab69d5e2dbd7ceef57e01855"
+  },
+  {
+    "file": "2026-08-05.parquet",
+    "revision": "3030329b2a7a58fdf93c9b2aa3c68a0848d63137",
+    "path": "quotes/dt=2026-08-05/data_0.parquet",
+    "sha256": "df0763c45a4f49e8e790279c84e868d13b6bdaa50b27874b92e8c77eddbc4c2c"
+  },
+  {
+    "file": "2026-08-06.parquet",
+    "revision": "3030329b2a7a58fdf93c9b2aa3c68a0848d63137",
+    "path": "quotes/dt=2026-08-06/data_0.parquet",
+    "sha256": "a595899ec4aafe199acdc7aede8ff749a78808d58a153b75c283d0367cd1fc15"
+  },
+  {
+    "file": "2026-08-07.parquet",
+    "revision": "3030329b2a7a58fdf93c9b2aa3c68a0848d63137",
+    "path": "quotes/dt=2026-08-07/data_0.parquet",
+    "sha256": "6dc7998970c3b826a588dd48eb1551640f3f520b88dc8b095e57726195dd5e5a"
+  },
+  {
+    "file": "2026-08-08.parquet",
+    "revision": "3030329b2a7a58fdf93c9b2aa3c68a0848d63137",
+    "path": "quotes/dt=2026-08-08/data_0.parquet",
+    "sha256": "8deaea00d305029006ef1615a0d64b8a88bfd66b9d52520cef66ed87b44df228"
+  },
+  {
+    "file": "2026-08-09.parquet",
+    "revision": "3030329b2a7a58fdf93c9b2aa3c68a0848d63137",
+    "path": "quotes/dt=2026-08-09/data_0.parquet",
+    "sha256": "dbb7f6c0b209bcee7fe79d4d90f38f8e90f9a27aa9748c2da4a5aa95c005aec6"
+  },
+  {
+    "file": "2026-08-10.parquet",
+    "revision": "3030329b2a7a58fdf93c9b2aa3c68a0848d63137",
+    "path": "quotes/dt=2026-08-10/data_0.parquet",
+    "sha256": "8b1c5e5ad93cbea407b4b1f4a88044c252a4cdfb0981865bdd059d8a0996e33e"
+  },
+  {
+    "file": "2026-08-11.parquet",
+    "revision": "3030329b2a7a58fdf93c9b2aa3c68a0848d63137",
+    "path": "quotes/dt=2026-08-11/data_0.parquet",
+    "sha256": "7e65efac804a4131b3a74c09d2c0403e3ec51d388b4b53a226ad023b3be558e3"
+  },
+  {
+    "file": "2026-08-12.parquet",
+    "revision": "3030329b2a7a58fdf93c9b2aa3c68a0848d63137",
+    "path": "quotes/dt=2026-08-12/data_0.parquet",
+    "sha256": "a9cc26e0fcf33c18bc6fca944427c68a0408e611dfb46ea343eb1729fb3b2b90"
+  },
+  {
+    "file": "2026-08-13.parquet",
+    "revision": "3030329b2a7a58fdf93c9b2aa3c68a0848d63137",
+    "path": "quotes/dt=2026-08-13/data_0.parquet",
+    "sha256": "74cc9d17daef43cc3383428ef5b459de2f6935436e243dc55717b876f0af72c5"
+  },
+  {
+    "file": "2026-08-14.parquet",
+    "revision": "3030329b2a7a58fdf93c9b2aa3c68a0848d63137",
+    "path": "quotes/dt=2026-08-14/data_0.parquet",
+    "sha256": "99c721cdd5b2bcd66e7b8085609204ca05953414c06f075f1199152580d21572"
+  },
+  {
+    "file": "2026-08-15.parquet",
+    "revision": "3030329b2a7a58fdf93c9b2aa3c68a0848d63137",
+    "path": "quotes/dt=2026-08-15/data_0.parquet",
+    "sha256": "7538a8671b53803e63e3e091ec04445af658da5edf6d1f6760477edc2adeaf6b"
+  },
+  {
+    "file": "2026-08-16.parquet",
+    "revision": "3030329b2a7a58fdf93c9b2aa3c68a0848d63137",
+    "path": "quotes/dt=2026-08-16/data_0.parquet",
+    "sha256": "d1103332fe124be950b0a1d88375f46be77f32379836c208b8dd2f69df18ec87"
+  },
+  {
+    "file": "2026-08-17.parquet",
+    "revision": "3030329b2a7a58fdf93c9b2aa3c68a0848d63137",
+    "path": "quotes/dt=2026-08-17/data_0.parquet",
+    "sha256": "f8acb52becc43d59cd029018c841d21b1bb53eff81ef6ee7bd566df7d157fa29"
+  },
+  {
+    "file": "2026-08-18.parquet",
+    "revision": "3030329b2a7a58fdf93c9b2aa3c68a0848d63137",
+    "path": "quotes/dt=2026-08-18/data_0.parquet",
+    "sha256": "70348238a379231ae462bffd0b7ab781ab6712b2b3a9f9907b5fcbc809800b81"
+  },
+  {
+    "file": "2026-08-19.parquet",
+    "revision": "3030329b2a7a58fdf93c9b2aa3c68a0848d63137",
+    "path": "quotes/dt=2026-08-19/data_0.parquet",
+    "sha256": "e67a8eba5717ddbafb4fc906236d98169f79a7ae4f8908dd8e8cd6a700f3f583"
+  },
+  {
+    "file": "2026-08-20.parquet",
+    "revision": "3030329b2a7a58fdf93c9b2aa3c68a0848d63137",
+    "path": "quotes/dt=2026-08-20/data_0.parquet",
+    "sha256": "12c0c688d381537eac52ad826f8335a5f1d381bb3731711e87e08f2162e8ae0f"
+  },
+  {
+    "file": "2026-08-21.parquet",
+    "revision": "3030329b2a7a58fdf93c9b2aa3c68a0848d63137",
+    "path": "quotes/dt=2026-08-21/data_0.parquet",
+    "sha256": "246b5086476533a9a5d6ce4c083421568295b0e9bbbae71dbad153b13c0faabb"
+  },
+  {
+    "file": "2026-08-22.parquet",
+    "revision": "3030329b2a7a58fdf93c9b2aa3c68a0848d63137",
+    "path": "quotes/dt=2026-08-22/data_0.parquet",
+    "sha256": "02911aca69a67b4f2ca4a2f417508212748c53dc29fd133d3942245ddcf0320b"
+  },
+  {
+    "file": "2026-08-23.parquet",
+    "revision": "3030329b2a7a58fdf93c9b2aa3c68a0848d63137",
+    "path": "quotes/dt=2026-08-23/data_0.parquet",
+    "sha256": "757b67bc43be427b53107898392d76de8bb7dca3b516c057496b1c13f2660c78"
+  },
+  {
+    "file": "2026-08-24.parquet",
+    "revision": "3030329b2a7a58fdf93c9b2aa3c68a0848d63137",
+    "path": "quotes/dt=2026-08-24/data_0.parquet",
+    "sha256": "76a2e8da138e9bd1f0995b79678170d98d37d33d46f2e4472238d7c27365b21d"
+  },
+  {
+    "file": "2026-08-25.parquet",
+    "revision": "3030329b2a7a58fdf93c9b2aa3c68a0848d63137",
+    "path": "quotes/dt=2026-08-25/data_0.parquet",
+    "sha256": "cd07354b3c951d4c1976576af118729940ee2c9037b637a899652d6f7d0c4219"
+  },
+  {
+    "file": "2026-08-26.parquet",
+    "revision": "3030329b2a7a58fdf93c9b2aa3c68a0848d63137",
+    "path": "quotes/dt=2026-08-26/data_0.parquet",
+    "sha256": "e8cef81c649e62beacb04829aa354eacb9bbc07d6b96362b7b3ee603c716adf8"
+  },
+  {
+    "file": "2026-08-27.parquet",
+    "revision": "3030329b2a7a58fdf93c9b2aa3c68a0848d63137",
+    "path": "quotes/dt=2026-08-27/data_0.parquet",
+    "sha256": "311ed138efc58349b52154f4624978c990906df462816b72e2d6779cd5f85b53"
+  },
+  {
+    "file": "2026-08-28.parquet",
+    "revision": "3030329b2a7a58fdf93c9b2aa3c68a0848d63137",
+    "path": "quotes/dt=2026-08-28/data_0.parquet",
+    "sha256": "1541b9a88cb02ae12a882c7820303f786a10922f9fce56ea8707a360e305d8c2"
+  },
+  {
+    "file": "label-2026-08-15.parquet",
+    "revision": "1971e058c9a17a832d3e065cd6e7f48d4fc6c4ce",
+    "path": "labels.parquet",
+    "sha256": "9b3bffe607204a4b3be13164e4af39c3050620a1adcb4f4e35d33f7a9cbc798e",
+    "published": "2026-08-15T17:52:22.000Z"
+  },
+  {
+    "file": "label-2026-08-16.parquet",
+    "revision": "8fbcf554cb62d3f0671a8146010a2c8da4bcdd5b",
+    "path": "labels.parquet",
+    "sha256": "a5c80eccf95ce621fbb6babb34d51b087fb3e6895a3cdc4c61e23e5e2f40fec6",
+    "published": "2026-08-16T06:20:52.000Z"
+  },
+  {
+    "file": "label-2026-08-18.parquet",
+    "revision": "a585059ced5425335e872301ab33ea2e6acf92e4",
+    "path": "labels.parquet",
+    "sha256": "d495b0f1a17e073c6edbe5976bef3c5146947db5beedc4ffb184e19f0058ae40",
+    "published": "2026-08-18T06:21:03.000Z"
+  },
+  {
+    "file": "label-2026-08-22.parquet",
+    "revision": "df338b3981cb51ae1d717c7361e0ce4061183ab0",
+    "path": "labels.parquet",
+    "sha256": "06fb86f41e2f0c19d51a81b93706a6b137dd481e256e6759d69d0db134b62650",
+    "published": "2026-08-22T06:23:55.000Z"
+  },
+  {
+    "file": "label-2026-08-24.parquet",
+    "revision": "afe0e4507d2e34d3a16691390b42bc351f0148de",
+    "path": "labels.parquet",
+    "sha256": "fc88f66cac16a76ecf87da2e3d57fffeecf08737cf79b9939f464dca4cd5af02",
+    "published": "2026-08-24T06:25:50.000Z"
+  },
+  {
+    "file": "label-2026-08-25.parquet",
+    "revision": "c5014155f95b083cf97509bc467bd4794ba95f8a",
+    "path": "labels.parquet",
+    "sha256": "b27e5677526490b64a94b4224cc43ab3cbf426c1e04a7c8528a89a6ca107e27a",
+    "published": "2026-08-25T06:26:03.000Z"
+  },
+  {
+    "file": "label-2026-08-26.parquet",
+    "revision": "d435ad96801b9e57b51cd6b3e81f05c6648b74cb",
+    "path": "labels.parquet",
+    "sha256": "5d7c7c34cbf9460424351e7b5874617a1f6f03bf6e2f3e67070899aecdedf4ee",
+    "published": "2026-08-26T06:26:20.000Z"
+  },
+  {
+    "file": "label-2026-08-27.parquet",
+    "revision": "5919f3374e090ad54b2be55db9e633c366638b5c",
+    "path": "labels.parquet",
+    "sha256": "aa768e8e16b68bb8ce8df7ae5189c5a99cc0063c68f719c5faa75732b752fffa",
+    "published": "2026-08-27T06:27:08.000Z"
+  },
+  {
+    "file": "label-2026-08-28.parquet",
+    "revision": "9564ebe0e1de75fdcb8b864ae2a4e4d375b258c5",
+    "path": "labels.parquet",
+    "sha256": "514294690dd2a65b1cf489062d877860e125e8741c445a6345f18b77e9938c0a",
+    "published": "2026-08-28T06:29:18.000Z"
+  },
+  {
+    "file": "label-2026-08-31.parquet",
+    "revision": "db570762b3e816d606791492c066309f72051df0",
+    "path": "labels.parquet",
+    "sha256": "d01d31cea85731bfa0a30596f36f20b1fb115a398aee88a383e0cf9fbb9de6dd",
+    "published": "2026-08-31T06:29:38.000Z"
+  },
+  {
+    "file": "label-2026-09-13.parquet",
+    "revision": "5b98790205a62197a9b1c21c2c58db90bd914f8b",
+    "path": "labels.parquet",
+    "sha256": "cc3800f1d3d65c638496aa256e5fd227e0aa2e29fd062cb8d8c23252dbc7a458",
+    "published": "2026-09-13T06:40:23.000Z"
+  }
+]
