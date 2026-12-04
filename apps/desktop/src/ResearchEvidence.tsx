@@ -376,6 +376,19 @@ export function Report({
 }) {
   const byId = new Map(run?.ledger.map((e) => [e.id, e]));
   const report = run?.report;
+  const conclusion = report && run?.conclusion;
+  const receipts = conclusion
+    ? [...new Set(conclusion.evidence)].flatMap((id) => {
+        const entry = byId.get(id);
+        return entry ? [entry] : [];
+      })
+    : [];
+  const body = conclusion
+    ? report.replace(
+        /^## Evidence verdict[ \t]*\r?\n[\s\S]*?(?=^#{1,2} |(?![\s\S]))/m,
+        "",
+      )
+    : report;
   function cites(line: string) {
     return line
       .split(
@@ -433,6 +446,34 @@ export function Report({
       <header className="research-section-head">
         <h2>Research report</h2>
       </header>
+      {conclusion && (
+        <section aria-label="Evidence verdict" className="evidence-verdict">
+          <p className="verdict-label">Evidence verdict</p>
+          <h3>{conclusion.verdict}</h3>
+          <p>{conclusion.reason}</p>
+          {receipts.length > 0 && (
+            <div className="verdict-evidence">
+              <h4>Supporting evidence</h4>
+              <ul>
+                {receipts.map((entry) => (
+                  <li key={entry.id}>
+                    <button
+                      type="button"
+                      className="report-citation"
+                      onClick={() => select(entry)}
+                    >
+                      {displayName(entry.metric)} ·{" "}
+                      {run?.nodes.find((n) => n.id === entry.node)?.label ??
+                        entry.node}
+                      <ArrowUpRight aria-hidden="true" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </section>
+      )}
       {!report ? (
         <Panel className="research-blank">
           <FileText />
@@ -454,7 +495,7 @@ export function Report({
         </Panel>
       ) : (
         <article className="report-body">
-          {report
+          {body!
             .split(/\r?\n/)
             .filter((l) => l.trim())
             .map((line, i) => {

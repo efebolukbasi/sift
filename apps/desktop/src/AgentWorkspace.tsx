@@ -735,6 +735,13 @@ export function AgentWorkspace({
                   {agentState(node)}
                   <span>·</span>
                   {labelRole(node.role)}
+                  {node.interpretation && (
+                    <>
+                      <span aria-hidden="true">·</span>
+                      {displayName(node.interpretation)}{" "}
+                      {node.role === "replicator" ? "replication" : "analysis"}
+                    </>
+                  )}
                 </div>
                 {node.hypothesis && <h2>{node.hypothesis}</h2>}
                 {description &&

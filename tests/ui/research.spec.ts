@@ -6,6 +6,7 @@ import {
   marketProject,
   defaultModels,
   type Research,
+  type ModelSelection,
   type PaperAccount,
 } from "../../apps/desktop/src/researchTypes";
 const origin = "http://127.0.0.1:19382";
@@ -101,7 +102,11 @@ const fixture: Research = {
   ],
   roles: defaultModels,
 };
-async function workspace(page: Page, initial: Research | null) {
+async function workspace(
+  page: Page,
+  initial: Research | null,
+  preference?: ModelSelection,
+) {
   nativeCalls.length = 0;
   const snapshot = {
     ...marketProject,
@@ -112,6 +117,7 @@ async function workspace(page: Page, initial: Research | null) {
     cells: [],
     events: [],
     research: initial,
+    model_selection: preference,
   };
   let socket: ((s: typeof snapshot) => void) | undefined;
   await page.exposeFunction(
@@ -223,12 +229,15 @@ test("paid research uses explicit limits and per-role models", async ({
     page.getByRole("combobox", { name: "Critic", exact: true }),
   ).toHaveCount(0);
   await screenshot(page, "setup");
-  await page.getByText("Configure models", { exact: true }).click();
+  await expect(
+    page.getByRole("combobox", { name: "Project model", exact: true }),
+  ).toHaveValue("gpt-5.4-mini");
+  await page.getByText("Role overrides", { exact: true }).click();
   await expect(
     page.getByRole("combobox", { name: "Critic", exact: true }),
-  ).toHaveValue("gpt-5.4");
+  ).toHaveValue("");
   await page
-    .getByRole("combobox", { name: "Branch agent", exact: true })
+    .getByRole("combobox", { name: "Workers", exact: true })
     .selectOption("gpt-5.4");
   await page.getByLabel("Run limit (USD)").fill("6");
   await expect(page.getByLabel("Run limit (USD)")).toHaveAttribute(
@@ -250,9 +259,119 @@ test("paid research uses explicit limits and per-role models", async ({
         sample: true,
         run_cap: 4,
         project_cap: 5,
-        roles: { branch: "gpt-5.4" },
+        model_selection: {
+          model: "gpt-5.4-mini",
+          overrides: { workers: "gpt-5.4" },
+        },
+        roles: {
+          pi: "gpt-5.4-mini",
+          critic: "gpt-5.4-mini",
+          branch: "gpt-5.4",
+          discovery: "gpt-5.4",
+          literature: "gpt-5.4",
+          replicator: "gpt-5.4",
+          synthesizer: "gpt-5.4",
+        },
       },
     ]);
+});
+test("project selections reopen from the snapshot and legacy resumes keep every saved role", async ({
+  page,
+}) => {
+  const saved = { model: "gpt-5.4", overrides: { lead: "gpt-5.4-mini" } };
+  const update = await workspace(page, null, saved);
+  await page
+    .getByRole("button", { name: "Configure run", exact: true })
+    .click();
+  await expect(
+    page.getByRole("combobox", { name: "Project model", exact: true }),
+  ).toHaveValue("gpt-5.4");
+  await expect(page.getByText("1 active", { exact: true })).toBeVisible();
+  await page.getByText("Role overrides", { exact: true }).click();
+  await expect(
+    page.getByRole("combobox", { name: "Lead", exact: true }),
+  ).toHaveValue("gpt-5.4-mini");
+  await page
+    .getByRole("combobox", { name: "Lead", exact: true })
+    .selectOption("");
+  await page.getByRole("button", { name: "Start paid run" }).click();
+  await expect
+    .poll(() => nativeCalls)
+    .toMatchObject([
+      {
+        model_selection: { model: "gpt-5.4", overrides: {} },
+        roles: { pi: "gpt-5.4", branch: "gpt-5.4", critic: "gpt-5.4" },
+      },
+    ]);
+  const roles = {
+    ...defaultModels,
+    discovery: "gpt-5.4",
+    literature: "gpt-5.4-mini",
+  };
+  update({ ...fixture, state: "interrupted", roles });
+  await page.getByRole("button", { name: "Resume run", exact: true }).click();
+  await expect(
+    page.getByRole("combobox", { name: "Project model", exact: true }),
+  ).toHaveCount(0);
+  await page.getByText("Models used in this run", { exact: true }).click();
+  await expect(
+    page.locator(".saved-model").filter({ hasText: "Data researcher" }),
+  ).toHaveText("Data researchergpt-5.4");
+  await page.getByRole("button", { name: "Resume paid run" }).click();
+  await expect
+    .poll(() => nativeCalls.at(-1))
+    .toMatchObject({ action: "resume", roles });
+  expect(nativeCalls.at(-1)).not.toHaveProperty("model_selection");
+});
+
+test("an inconclusive verdict links the supporting measurement and preserves the report body", async ({
+  page,
+}) => {
+  const reason =
+    "No approach passed the pre-event validation check. The replication is diagnostic.";
+  const fixtureReport = {
+    ...fixture,
+    state: "complete",
+    nodes: fixture.nodes.map((node) =>
+      node.role === "branch" || node.role === "replicator"
+        ? { ...node, interpretation: "diagnostic" as const }
+        : node,
+    ),
+    report:
+      "# Research findings\n## Evidence verdict\nInconclusive\n" +
+      reason +
+      "\n## Findings\nNo primary estimator was selected.",
+    conclusion: {
+      verdict: "Inconclusive" as const,
+      reason,
+      evidence: [evidenceId],
+    },
+  };
+  await workspace(page, fixtureReport);
+  const region = page.getByRole("region", { name: "Evidence verdict" });
+  await expect(
+    region.getByRole("heading", { name: "Inconclusive" }),
+  ).toBeVisible();
+  await expect(page.getByText(reason, { exact: true })).toHaveCount(1);
+  await expect(
+    page.getByText("No primary estimator was selected.", { exact: true }),
+  ).toBeVisible();
+  const receipt = region.getByRole("button", {
+    name: /Trade count.*Mean reversion/,
+  });
+  await receipt.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("dialog", { name: "Trade count" })).toContainText(
+    evidenceId,
+  );
+  await page.keyboard.press("Escape");
+  await expect(receipt).toBeFocused();
+  await region.scrollIntoViewIfNeeded();
+  await screenshot(page, "evidence-verdict");
+  await page.getByRole("treeitem", { name: /Mean reversion/ }).click();
+  await expect(page.locator(".node-status")).toContainText(
+    "Diagnostic analysis",
+  );
 });
 test("live graph controls, costs, full trace and report provenance", async ({
   page,

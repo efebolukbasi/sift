@@ -3,12 +3,15 @@ import { ChevronRight, ShieldCheck } from "lucide-react";
 import { Button, Dialog, Input } from "./ui";
 import { KeychainHint } from "./Providers";
 import {
-  defaultModels,
+  effectiveModels,
+  modelGroups,
   modelNames,
   roleNames,
   type Research,
   type RunSetup,
   type Role,
+  type ModelGroup,
+  type ModelSelection,
 } from "./researchTypes";
 import {
   type Profile,
@@ -18,6 +21,7 @@ import {
 } from "./native";
 export function ResearchSetup({
   project,
+  preference,
   sample,
   run,
   resuming,
@@ -26,6 +30,7 @@ export function ResearchSetup({
   close,
 }: {
   project: string;
+  preference?: ModelSelection | null;
   sample: boolean;
   run: Research | null;
   resuming: boolean;
@@ -36,13 +41,26 @@ export function ResearchSetup({
   const [profile, setProfile] = useState(profiles[0]?.id ?? ""),
     [runCap, setRunCap] = useState(String(run?.run_cap ?? 5)),
     [projectCap, setProjectCap] = useState(String(run?.project_cap ?? 5)),
-    [models, setModels] = useState(
-      resuming && run?.roles ? run.roles : { ...defaultModels },
-    ),
+    [draftModel, setDraftModel] = useState<ModelSelection | null>(null),
     [error, setError] = useState(""),
     [pending, setPending] = useState(false);
   const chosen = profiles.find((p) => p.id === profile),
     local = !!chosen && localResearchProfile(chosen);
+  const initial = modelNames.find((m) => m === chosen?.model) ?? "gpt-5.4-mini";
+  const selection = (resuming
+    ? run?.model_selection
+    : (draftModel ?? preference ?? run?.model_selection)) ?? {
+    model: initial,
+    overrides: {},
+  };
+  const legacy = resuming && !run?.model_selection;
+  const overrideCount = Object.keys(selection.overrides).length;
+  function setOverride(group: ModelGroup, value: string) {
+    const overrides = { ...selection.overrides };
+    if (value) overrides[group] = value;
+    else delete overrides[group];
+    setDraftModel({ ...selection, overrides });
+  }
   const caps = local
       ? [run?.run_cap ?? 5, run?.project_cap ?? 5]
       : [Number(runCap), Number(projectCap)],
@@ -57,11 +75,14 @@ export function ResearchSetup({
       action: resuming ? "resume" : "start",
       sample,
       roles:
-        local && chosen
-          ? (Object.fromEntries(
-              Object.keys(models).map((k) => [k, chosen.model]),
-            ) as Record<Role, string>)
-          : models,
+        resuming && run
+          ? run.roles
+          : effectiveModels(
+              local && chosen
+                ? { model: chosen.model, overrides: {} }
+                : selection,
+            ),
+      ...(!resuming && !local && { model_selection: selection }),
       run_cap: caps[0],
       project_cap: caps[1],
     };
@@ -100,6 +121,23 @@ export function ResearchSetup({
         </label>
         {!local && (
           <>
+            {!legacy && (
+              <label>
+                Project model
+                <select
+                  className="input"
+                  value={selection.model}
+                  disabled={resuming || pending}
+                  onChange={(e) =>
+                    setDraftModel({ ...selection, model: e.target.value })
+                  }
+                >
+                  {modelNames.map((m) => (
+                    <option key={m}>{m}</option>
+                  ))}
+                </select>
+              </label>
+            )}
             <div className="budget-fields">
               <label>
                 Run limit (USD)
@@ -139,27 +177,51 @@ export function ResearchSetup({
             <details className="model-disclosure">
               <summary>
                 <ChevronRight />
-                Configure models
+                <span>
+                  {legacy ? "Models used in this run" : "Role overrides"}
+                </span>
+                {!legacy && overrideCount > 0 && (
+                  <span className="override-count">{overrideCount} active</span>
+                )}
               </summary>
               <fieldset className="role-models">
-                <legend className="sr-only">Models by role</legend>
-                {(Object.keys(roleNames) as Role[]).map((role) => (
-                  <label key={role}>
-                    {roleNames[role]}
-                    <select
-                      className="input"
-                      value={models[role]}
-                      disabled={resuming || pending}
-                      onChange={(e) =>
-                        setModels((m) => ({ ...m, [role]: e.target.value }))
-                      }
-                    >
-                      {modelNames.map((m) => (
-                        <option key={m}>{m}</option>
-                      ))}
-                    </select>
-                  </label>
-                ))}
+                <legend className="sr-only">
+                  {legacy
+                    ? "Saved role assignments"
+                    : "Model overrides by role"}
+                </legend>
+                {legacy && run
+                  ? (Object.keys(roleNames) as Role[]).map((role) => (
+                      <div className="saved-model" key={role}>
+                        <span>{roleNames[role]}</span>
+                        <strong>{run.roles[role] ?? run.roles.branch}</strong>
+                      </div>
+                    ))
+                  : (Object.keys(modelGroups) as ModelGroup[]).map((group) => (
+                      <label key={group}>
+                        {modelGroups[group]}
+                        <select
+                          className="input"
+                          aria-describedby={
+                            group === "workers" ? "worker-roles" : undefined
+                          }
+                          value={selection.overrides[group] ?? ""}
+                          disabled={resuming || pending}
+                          onChange={(e) => setOverride(group, e.target.value)}
+                        >
+                          <option value="">Use project model</option>
+                          {modelNames.map((m) => (
+                            <option key={m}>{m}</option>
+                          ))}
+                        </select>
+                      </label>
+                    ))}
+                {!legacy && (
+                  <p id="worker-roles">
+                    Workers include researchers, branch agents, the replicator
+                    and the synthesizer.
+                  </p>
+                )}
               </fieldset>
             </details>
           </>

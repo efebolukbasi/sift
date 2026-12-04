@@ -523,7 +523,8 @@ export function ResearchPage({
   settings: () => void;
   notify: (s: string) => void;
 }) {
-  const run = lab.snapshot?.research ?? null,
+  const snapshot = lab.snapshot?.id === draft.id ? lab.snapshot : null,
+    run = snapshot?.research ?? null,
     sample = draft.id === marketProject.id,
     base = "/projects/" + draft.id + "/research";
   const selected = useSelectedAgent();
@@ -927,7 +928,9 @@ export function ResearchPage({
       )}
       {setup && (
         <ResearchSetup
+          key={draft.id + ":" + setup}
           project={draft.id}
+          preference={snapshot?.model_selection}
           sample={sample}
           run={run}
           resuming={setup === "resume"}

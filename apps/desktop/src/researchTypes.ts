@@ -12,6 +12,8 @@ export const marketProject: Draft = {
 };
 export const roleNames = {
   pi: "Lead",
+  discovery: "Data researcher",
+  literature: "Literature researcher",
   branch: "Branch agent",
   critic: "Critic",
   replicator: "Replicator",
@@ -21,11 +23,38 @@ export type Role = keyof typeof roleNames;
 export const modelNames = ["gpt-5.4", "gpt-5.4-mini"] as const;
 export const defaultModels: Record<Role, string> = {
   pi: modelNames[0],
+  discovery: modelNames[1],
+  literature: modelNames[1],
   branch: modelNames[1],
   critic: modelNames[0],
   replicator: modelNames[1],
   synthesizer: modelNames[1],
 };
+export const modelGroups = {
+  lead: "Lead",
+  workers: "Workers",
+  critic: "Critic",
+};
+export type ModelGroup = keyof typeof modelGroups;
+export type ModelSelection = {
+  model: string;
+  overrides: Partial<Record<ModelGroup, string>>;
+};
+export function effectiveModels({
+  model,
+  overrides,
+}: ModelSelection): Record<Role, string> {
+  const worker = overrides.workers || model;
+  return {
+    pi: overrides.lead || model,
+    critic: overrides.critic || model,
+    branch: worker,
+    discovery: worker,
+    literature: worker,
+    replicator: worker,
+    synthesizer: worker,
+  };
+}
 export type ResearchNode = {
   id: string;
   role: string;
@@ -37,6 +66,7 @@ export type ResearchNode = {
   notebook: string | null;
   budget: number;
   verdict?: string;
+  interpretation?: "diagnostic" | "primary";
   hypothesis?: string;
   reviewed_node?: string;
   parent?: string;
@@ -156,6 +186,12 @@ export type Research = {
   report: string;
   calls: CallRecord[];
   roles: Record<Role, string>;
+  model_selection?: ModelSelection | null;
+  conclusion?: {
+    verdict: "Supported" | "Weak" | "Inconclusive" | "Contradicted";
+    reason: string;
+    evidence: string[];
+  } | null;
 };
 export type ResearchControl =
   | "pause"
@@ -165,6 +201,7 @@ export type ResearchControl =
   | "approve"
   | "decline";
 export type RunSetup = {
+  model_selection?: ModelSelection;
   action: "start" | "resume";
   project_cap: number;
   run_cap: number;

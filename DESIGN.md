@@ -27,8 +27,11 @@ The question composer opens a project with optional files, folders and source UR
 - [Review and replication](https://www.figma.com/design/eYLNKPDydVXwbpQfEcwbx3/Sift-Desktop-UI?node-id=30-1379)
 - [Graph view](https://www.figma.com/design/eYLNKPDydVXwbpQfEcwbx3/Sift-Desktop-UI?node-id=30-1688)
 - [Agent tree states and cost precision](https://www.figma.com/design/eYLNKPDydVXwbpQfEcwbx3/Sift-Desktop-UI?node-id=37-90)
+- [Project model, role overrides and evidence verdict](https://www.figma.com/design/eYLNKPDydVXwbpQfEcwbx3/Sift-Desktop-UI?node-id=40-244)
 
 Each task row shows confirmed model spend with up to nine decimal places. Reserved and unconfirmed amounts appear on a separate line. A failed, rejected or blocked task shows its recorded diagnostic ahead of earlier findings. Select the task to read the full diagnostic.
+
+Paid run setup shows the project's chosen model and the number of active role overrides. Resuming a run keeps its original assignments. The report opens with its evidence verdict, reason and links to the supporting ledger entries.
 
 ## Reference screens
 

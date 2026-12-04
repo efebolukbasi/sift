@@ -422,6 +422,47 @@
   margin: 6px 0;
   color: var(--color-secondary);
 }
+.saved-model {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-16);
+  padding-block: var(--space-4);
+  font-size: var(--type-13);
+}
+.override-count {
+  margin-inline-start: auto;
+  color: var(--color-secondary);
+}
+.role-models p,
+.verdict-label,
+.verdict-evidence h4 {
+  color: var(--color-secondary);
+  font-size: var(--type-13);
+}
+.evidence-verdict {
+  border-bottom: 1px solid var(--color-border);
+  padding-bottom: var(--space-20);
+  margin-block: var(--space-16) var(--space-24);
+}
+.evidence-verdict h3 {
+  font-size: var(--type-20);
+  margin-block: var(--space-4) var(--space-8);
+}
+.evidence-verdict p:not(.verdict-label) {
+  max-width: 72ch;
+  line-height: 1.55;
+}
+.verdict-evidence {
+  margin-top: var(--space-16);
+}
+.verdict-evidence h4 {
+  font-weight: 500;
+}
+.verdict-evidence ul {
+  list-style: none;
+  margin: var(--space-4) 0 0;
+  padding: 0;
+}
 .spend-consent {
   display: flex;
   gap: 10px;

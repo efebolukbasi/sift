@@ -9,7 +9,7 @@ import {
 } from "./native";
 import type { Draft } from "./data";
 
-import type { Research } from "./researchTypes";
+import type { ModelSelection, Research } from "./researchTypes";
 export type CellOutput = {
   output_type: string;
   text?: string;
@@ -42,6 +42,7 @@ export type Snapshot = Draft & {
   cells: LiveCell[];
   events: Entry[];
   research?: Research | null;
+  model_selection?: ModelSelection | null;
 };
 export function useExperiment(draft: Draft | undefined, engine: string) {
   const reveal = useRef<((index: number, focus: () => boolean) => void) | null>(
