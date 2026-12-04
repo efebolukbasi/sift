@@ -135,7 +135,7 @@ function Costs({ run, close }: { run: Research; close: () => void }) {
                 <th>Input</th>
                 <th>Cached</th>
                 <th>Output</th>
-                <th>Cost</th>
+                <th>Confirmed cost</th>
               </tr>
             </thead>
             <tbody>
@@ -147,14 +147,25 @@ function Costs({ run, close }: { run: Research; close: () => void }) {
                       {c.model} · {displayName(c.status)}
                     </small>
                   </td>
-                  <td>{c.input_tokens}</td>
-                  <td>{c.cached_tokens}</td>
+                  <td>{c.input_tokens ?? "—"}</td>
+                  <td>{c.cached_tokens ?? "—"}</td>
                   <td>
                     {c.status === "reserved" && c.streamed_chars
                       ? c.streamed_chars.toLocaleString() + " chars…"
-                      : c.output_tokens}
+                      : (c.output_tokens ?? "—")}
                   </td>
-                  <td>{exactMoney(c.cost)}</td>
+                  <td>
+                    {c.status === "reserved" || c.status === "unconfirmed" ? (
+                      <>
+                        —
+                        <small>
+                          {exactMoney(c.maximum)} {c.status}
+                        </small>
+                      </>
+                    ) : (
+                      exactMoney(c.cost)
+                    )}
+                  </td>
                 </tr>
               ))}
             </tbody>

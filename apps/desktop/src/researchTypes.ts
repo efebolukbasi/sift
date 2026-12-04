@@ -109,11 +109,12 @@ export function activitySummary(e: TraceEntry) {
 export type CallRecord = {
   node: string;
   model: string;
-  input_tokens: number;
-  cached_tokens: number;
-  output_tokens: number;
+  input_tokens: number | null;
+  cached_tokens: number | null;
+  output_tokens: number | null;
   streamed_chars?: number;
   cost: number;
+  maximum: number;
   status: string;
 };
 export type ResearchSource = {
@@ -211,15 +212,27 @@ export const money = (value: number) =>
     style: "currency",
     currency: "USD",
     minimumFractionDigits: 2,
-    maximumFractionDigits: value > 0 && value < 0.1 ? 5 : 2,
+    maximumFractionDigits:
+      value > 0 && value < 0.00001 ? 9 : value > 0 && value < 0.1 ? 5 : 2,
   }).format(value);
-export const exactMoney = (value: number) =>
-  new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 8,
-  }).format(value);
+const providerCurrency = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 9,
+});
+export const exactMoney = (value: number) => providerCurrency.format(value);
+export const taskProblem = (node: ResearchNode) =>
+  [
+    "blocked",
+    "budget_limited",
+    "budget_blocked",
+    "rejected",
+    "failed",
+    "error",
+  ].includes(node.state)
+    ? node.detail || node.progress || node.findings?.at(-1)
+    : undefined;
 export const displayTime = (value: string) =>
   new Date(value).toLocaleTimeString([], {
     hour: "2-digit",

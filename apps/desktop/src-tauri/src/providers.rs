@@ -169,9 +169,10 @@ pub async fn provider_action(
     let p = profile(&app, id)?;
     let mut key = String::new();
     if p.has_key {
-        let raw = entry(id)?
-            .get_password()
-            .map_err(|_| "Could not unlock the saved credential.")?;
+        let raw = entry(id)?.get_password().map_err(|error| match error {
+            keyring::Error::NoEntry => "The saved key is missing from the system keychain. Add a provider with a current key in Settings.",
+            _ => "The system keychain denied access to this connection. Unlock the keychain and test the connection again.",
+        })?;
         let secret: Credential =
             serde_json::from_str(&raw).map_err(|_| "Invalid keychain entry.")?;
         if secret.endpoint != p.endpoint || secret.kind != p.kind {

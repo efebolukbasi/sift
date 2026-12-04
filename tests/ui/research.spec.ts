@@ -95,7 +95,8 @@ const fixture: Research = {
       cached_tokens: 50,
       output_tokens: 150,
       cost: 0.042,
-      status: "settled",
+      maximum: 0.05,
+      status: "billed",
     },
   ],
   roles: defaultModels,
@@ -674,6 +675,92 @@ test("live agent hierarchy connects steering, source approval and immutable find
   ).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.getByLabel("Show context")).toBeFocused();
+});
+
+test("tree keeps confirmed task spend separate from holds and explains failures as they arrive", async ({
+  page,
+}) => {
+  const update = await workspace(page, fixture);
+  const tree = page.getByRole("tree", { name: "Research agents" }),
+    branch = tree.locator('[data-agent="2"]'),
+    source = tree.locator('[data-agent="1"]'),
+    lead = tree.locator('[data-agent="0"]');
+  await expect(branch).toContainText("$0.042");
+  const kernel = "Kernel exited while executing the notebook cell.",
+    deadUrl = "HTTP 404 while reading the attached source.",
+    cap =
+      "Run cap of $0.05 would be exceeded. $0.04 committed, $0.02 needed for this call.";
+  const calls = [
+    { ...fixture.calls[0], cost: 0.000000075, maximum: 0.02 },
+    { ...fixture.calls[0], cost: 0.0004, maximum: 0.02 },
+    { ...fixture.calls[0], status: "unconfirmed", cost: 0.03, maximum: 0.03 },
+    {
+      ...fixture.calls[0],
+      node: "1",
+      status: "reserved",
+      cost: 0,
+      maximum: 0.012,
+    },
+  ];
+  update({
+    ...fixture,
+    state: "budget_limited",
+    calls,
+    spent: 0.000400075,
+    reserved: 0.012,
+    unconfirmed: 0.03,
+    nodes: fixture.nodes.map((node, i) =>
+      i > 2
+        ? node
+        : {
+            ...node,
+            state: ["blocked", "rejected", "error"][i],
+            detail: [cap, deadUrl, kernel][i],
+            progress: "Preparing evidence.",
+            findings: ["Earlier observation."],
+          },
+    ),
+    thread: [
+      {
+        role: "user",
+        text: "Count the observations.",
+        at: "2026-01-20T10:00:00Z",
+      },
+    ],
+  });
+  await expect(branch).toHaveAccessibleName(
+    /\$0\.000400075 confirmed, \$0\.03 unconfirmed/,
+  );
+  await expect(branch).toHaveAccessibleDescription(kernel);
+  await expect(source).toContainText("$0.012 reserved");
+  await expect(source).toHaveAccessibleDescription(deadUrl);
+  await expect(lead).toHaveAccessibleDescription(cap);
+  await expect(page.locator(".task-diagnostic")).toHaveText(cap);
+  await expect(page.getByRole("textbox", { name: "Message Lead" })).toHaveCount(
+    0,
+  );
+  await branch.click();
+  await expect(page.locator(".task-diagnostic")).toHaveText(kernel);
+  await expect(branch.locator(".agent-cost")).toHaveText("$0.000400075");
+  await screenshot(page, "tree-failures");
+  await page
+    .getByRole("button", { name: "View run cost and model calls" })
+    .click();
+  const dialog = page.getByRole("dialog", { name: "Run costs" });
+  await expect(
+    dialog.getByRole("cell", { name: "$0.000000075", exact: true }),
+  ).toBeVisible();
+  await expect(
+    dialog.getByRole("cell", { name: /\$0\.03 unconfirmed/ }),
+  ).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.setViewportSize({ width: 1120, height: 700 });
+  await branch.scrollIntoViewIfNeeded();
+  await expect(branch).toBeInViewport();
+  expect(await tree.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
+    true,
+  );
+  await screenshot(page, "tree-failures-narrow");
 });
 
 test("binary files and public URLs stay local until a research request is approved", async ({

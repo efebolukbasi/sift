@@ -13,7 +13,8 @@ import { StatusDot } from "./ui";
 import {
   displayName,
   labelRole,
-  money,
+  exactMoney,
+  taskProblem,
   tone,
   type Research,
   type ResearchNode,
@@ -72,7 +73,10 @@ export function AgentTree({
   const { children, parents, costs } = useMemo(() => {
     const children = new Map<string, ResearchNode[]>(),
       parents = new Map<string, string>(),
-      costs = new Map<string, number>();
+      costs = new Map<
+        string,
+        { spent: number; reserved: number; unconfirmed: number }
+      >();
     const nodes = run?.nodes ?? [],
       indexed = new Map(nodes.map((n) => [n.id, n]));
     for (const n of nodes) {
@@ -99,7 +103,15 @@ export function AgentTree({
       children.set(safe, [...(children.get(safe) ?? []), n]);
     }
     for (const c of run?.calls ?? []) {
-      costs.set(c.node, (costs.get(c.node) ?? 0) + c.cost);
+      const totals = costs.get(c.node) ?? {
+        spent: 0,
+        reserved: 0,
+        unconfirmed: 0,
+      };
+      if (c.status === "billed") totals.spent += c.cost;
+      if (c.status === "reserved") totals.reserved += c.maximum;
+      if (c.status === "unconfirmed") totals.unconfirmed += c.cost;
+      costs.set(c.node, totals);
     }
     return { children, parents, costs };
   }, [run?.nodes, run?.calls, root?.id]);
@@ -169,12 +181,23 @@ export function AgentTree({
         ["complete", "completed"].includes(n.state) &&
         run?.state === "running",
       visibleState = following ? "Following agents" : agentState(n),
-      latest = n.findings?.at(-1) || n.progress || n.detail,
+      problem = taskProblem(n),
+      latest = problem || n.findings?.at(-1) || n.progress || n.detail,
       summary = /^(?:work saved|done|complete|completed)[.!]?$/i.test(
         latest?.trim() ?? "",
       )
         ? ""
         : latest;
+    const totals = costs.get(n.id),
+      spent = exactMoney(totals?.spent ?? 0),
+      held = [
+        totals?.reserved ? exactMoney(totals.reserved) + " reserved" : "",
+        totals?.unconfirmed
+          ? exactMoney(totals.unconfirmed) + " unconfirmed"
+          : "",
+      ]
+        .filter(Boolean)
+        .join(" · ");
     return (
       <motion.li
         key={n.id}
@@ -219,7 +242,8 @@ export function AgentTree({
               labelRole(n.role),
               nodeName(n, root?.id),
               visibleState,
-              money(costs.get(n.id) ?? 0),
+              spent + " confirmed",
+              ...(held ? [held] : []),
             ]
               .filter((v, i, a) => a.indexOf(v) === i)
               .join(", ")}
@@ -240,20 +264,23 @@ export function AgentTree({
               {visibleState}
               <span
                 className="agent-cost"
-                title={"Model spend for " + nodeName(n, root?.id)}
+                title={"Confirmed model spend for " + nodeName(n, root?.id)}
               >
-                {money(costs.get(n.id) ?? 0)}
+                {spent}
               </span>
             </span>
             {summary && (
               <span
-                className="agent-finding"
+                className={
+                  problem ? "agent-finding agent-problem" : "agent-finding"
+                }
                 id={"agent-finding-" + n.id}
                 title={summary}
               >
                 {summary}
               </span>
             )}
+            {held && <span className="agent-holds">{held}</span>}
           </button>
         </div>
         {open && kids.length > 0 && (

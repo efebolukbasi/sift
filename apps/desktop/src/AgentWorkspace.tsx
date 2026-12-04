@@ -37,6 +37,7 @@ import {
   displayName,
   displayTime,
   labelRole,
+  taskProblem,
   terminal,
   tone,
   type Evidence,
@@ -373,6 +374,8 @@ export function AgentWorkspace({
 }) {
   const lead = leadNode(run),
     isLead = !node || node.id === lead?.id,
+    problem = node && taskProblem(node),
+    description = problem || node?.progress || node?.detail,
     name = isLead ? "Lead" : node.label,
     project = "/projects/" + draft.id;
   const [ctx, setCtx] = useState("ledger"),
@@ -457,9 +460,12 @@ export function AgentWorkspace({
       (e) => isLead || e.node === node?.id,
     ),
     related = (run?.ledger ?? []).filter((e) => node?.deps.includes(e.node));
-  const runDone = !!run && terminal(run.state),
+  const runInactive =
+      !!run &&
+      (terminal(run.state) ||
+        ["interrupted", "budget_limited"].includes(run.state)),
     canSteer =
-      !!run && !runDone && (isLead || (!!node && !terminal(node.state))),
+      !!run && !runInactive && (isLead || (!!node && !terminal(node.state))),
     draftKey = (run?.id ?? "draft") + ":" + (node?.id ?? "lead"),
     direction = directions[draftKey] ?? "",
     setDirection = (v: string) =>
@@ -696,7 +702,8 @@ export function AgentWorkspace({
                     ))}
                 </ol>
               )}
-              {run && !thread.length && (
+              {problem && <p className="task-diagnostic">{problem}</p>}
+              {run && !thread.length && !problem && (
                 <p className="pane-empty">
                   {lead?.progress ||
                     lead?.detail ||
@@ -730,12 +737,15 @@ export function AgentWorkspace({
                   {labelRole(node.role)}
                 </div>
                 {node.hypothesis && <h2>{node.hypothesis}</h2>}
-                {!(review && node.findings?.includes(node.progress || "")) &&
-                  (node.progress || node.detail) &&
-                  !/^(work saved|complete|done)[.!]?$/i.test(
-                    node.progress || node.detail,
-                  ) && <p>{node.progress || node.detail}</p>}
-                {!runDone && !terminal(node.state) && (
+                {description &&
+                  (problem ||
+                    !(review && node.findings?.includes(description))) &&
+                  !/^(work saved|complete|done)[.!]?$/i.test(description) && (
+                    <p className={problem ? "task-diagnostic" : undefined}>
+                      {description}
+                    </p>
+                  )}
+                {!runInactive && !terminal(node.state) && (
                   <div className="actions agent-actions">
                     {node.branch && (
                       <label className="sr-only-scope">
