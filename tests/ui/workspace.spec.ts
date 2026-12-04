@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
 const screens = [
-  ["empty", "/", "Start a research project"],
+  ["empty", "/", "What do you want to research?"],
   ["notebook", "/notebook/moving_average", "Moving average"],
   ["overview", "/overview", "Branch overview"],
   ["compare", "/compare", "Compare branches"],
@@ -43,17 +43,13 @@ test("project drafts survive reload and command search opens the requested branc
 }) => {
   await page.goto("/");
   await page
-    .getByRole("button", { name: "New project", exact: true })
-    .last()
-    .click();
-  await page.getByLabel("Project name").fill("Local draft");
-  await page
-    .getByLabel("Research question")
+    .getByLabel("What do you want to research?")
     .fill("Does smoothing reduce error?");
-  await page.getByRole("button", { name: "Create project" }).click();
+  await page.getByRole("button", { name: "Start research" }).click();
+  await expect(page).toHaveURL(/research\//);
   await page.reload();
   await expect(
-    page.getByRole("heading", { name: "Local draft" }),
+    page.getByRole("heading", { name: "Does smoothing reduce error?" }),
   ).toBeVisible();
   await page.keyboard.press("Control+k");
   await page.getByRole("combobox").fill("Rolling median");

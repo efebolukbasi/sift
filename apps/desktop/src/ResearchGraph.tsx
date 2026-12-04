@@ -25,6 +25,8 @@ const icons: Record<string, typeof GitBranch> = {
   synthesizer: FileText,
   prep: Database,
   data: Database,
+  discovery: Database,
+  literature: ScanSearch,
 };
 export const RoleIcon = ({ role }: { role: string }) => {
   const Icon = icons[role] ?? FlaskConical;

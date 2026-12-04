@@ -24,10 +24,11 @@ import {
   StatusDot,
   Tabs,
 } from "./ui";
-import { api, message, native, openAIProfile } from "./native";
+import { api, message, native, researchProfile } from "./native";
 import type { Experiment } from "./useExperiment";
 import type { Draft } from "./data";
 import {
+  activitySummary,
   displayName,
   displayTime,
   labelRole,
@@ -41,6 +42,7 @@ import {
   type ResearchControl,
   type ResearchNode,
   type TraceEntry,
+  type ResearchSource,
 } from "./researchTypes";
 import { Graph, ResearchIntro, RoleIcon } from "./ResearchGraph";
 import { ResearchSetup } from "./ResearchSetup";
@@ -51,6 +53,8 @@ import {
   Report,
 } from "./ResearchEvidence";
 import { ProjectInputs } from "./ProjectInputs";
+import { AgentWorkspace, SourceDetail } from "./AgentWorkspace";
+import { useSelectedAgent, selectAgent, leadNode } from "./AgentTree";
 import { PaperTrading } from "./PaperTrading";
 import "./research.css";
 
@@ -471,7 +475,7 @@ function Inspector({
               <span className="event-pin" />
               <div>
                 <strong>{displayName(e.kind)}</strong>
-                <p>{detailText(e.detail)}</p>
+                <p>{activitySummary(e)}</p>
               </div>
               <time>{displayTime(e.at)}</time>
             </li>
@@ -505,8 +509,9 @@ export function ResearchPage({
   const run = lab.snapshot?.research ?? null,
     sample = draft.id === marketProject.id,
     base = "/projects/" + draft.id + "/research";
-  const [view, setView] = useState("graph"),
-    [selected, setSelected] = useState(""),
+  const selected = useSelectedAgent();
+  const [view, setView] = useState("agent"),
+    [receipt, setReceipt] = useState<ResearchSource | null>(null),
     [drafts, setDrafts] = useState<Record<string, string>>({}),
     [stopRequest, setStopRequest] = useState<{
       node: string;
@@ -522,11 +527,8 @@ export function ResearchPage({
     ),
     [active, setActive] = useState(false),
     [error, setError] = useState("");
-  const profiles = lab.items.filter(openAIProfile);
-  const node =
-    run?.nodes.find((n) => n.id === selected) ??
-    run?.nodes.find((n) => n.state === "running") ??
-    run?.nodes[0];
+  const profiles = lab.items.filter(researchProfile);
+  const node = run?.nodes.find((n) => n.id === selected) ?? leadNode(run);
   const citationTrigger = useRef<HTMLElement | null>(null);
   function inspectEvidence(e: Evidence) {
     citationTrigger.current =
@@ -557,7 +559,16 @@ export function ResearchPage({
     setActive(true);
     setError("");
     try {
-      await api(base + "/control", { node, action, message: direction, scope });
+      const approval = ["approve", "decline"].includes(action)
+        ? run?.nodes.find((n) => n.id === node)?.approval?.id
+        : undefined;
+      await api(base + "/control", {
+        node,
+        action,
+        message: direction,
+        scope,
+        ...(approval ? { request_id: approval } : {}),
+      });
       return true;
     } catch (e) {
       setError(message(e));
@@ -584,18 +595,27 @@ export function ResearchPage({
     return sendControl(action, id, direction, scope);
   }
   function choose(id: string) {
-    setSelected(id);
+    const narrow = matchMedia("(max-width: 960px)").matches;
+    selectAgent(id);
     if (
       insp.current &&
-      getComputedStyle(insp.current.parentElement!).gridTemplateColumns.split(
-        " ",
-      ).length === 1
+      (narrow ||
+        getComputedStyle(insp.current.parentElement!).gridTemplateColumns.split(
+          " ",
+        ).length === 1)
     )
-      requestAnimationFrame(() => {
-        insp.current?.scrollIntoView({ block: "start" });
-        insp.current?.querySelector("h3")?.focus({ preventScroll: true });
-      });
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          insp.current?.scrollIntoView({ block: "start" });
+          insp.current?.querySelector("h3")?.focus({ preventScroll: true });
+        }),
+      );
   }
+  useEffect(() => {
+    const switchToAgent = () => setView("agent");
+    window.addEventListener("sift:agent-picked", switchToAgent);
+    return () => window.removeEventListener("sift:agent-picked", switchToAgent);
+  }, []);
   const resumeNeeded =
     !!run &&
     ["interrupted", "paused", "failed", "budget_limited"].includes(run.state);
@@ -607,6 +627,39 @@ export function ResearchPage({
     }
     setSetup(v);
   };
+  const runActions = activeRun ? (
+    <>
+      <Button
+        disabled={locked}
+        onClick={() => control(run.state === "paused" ? "resume" : "pause")}
+      >
+        {run.state === "paused" ? <Play /> : <Pause />}
+        {run.state === "paused" ? "Resume run" : "Pause run"}
+      </Button>
+      <Button disabled={locked} onClick={() => control("stop")}>
+        <Square />
+        Stop run
+      </Button>
+    </>
+  ) : (
+    <Button
+      variant="primary"
+      data-command={
+        resumeNeeded ? "Resume research run" : "Configure research run"
+      }
+      disabled={!native || !lab.connected}
+      onClick={() => openSetup(resumeNeeded ? "resume" : "start")}
+    >
+      {profiles.length ? <Play /> : <Plug />}
+      {!profiles.length
+        ? "Connect a provider"
+        : resumeNeeded
+          ? "Resume run"
+          : run
+            ? "New run"
+            : "Configure run"}
+    </Button>
+  );
   const graph = (
     <section className="research-section">
       <div className="research-section-head">
@@ -636,41 +689,7 @@ export function ResearchPage({
               Notebook
             </Button>
           )}
-          {activeRun ? (
-            <>
-              <Button
-                disabled={locked}
-                onClick={() =>
-                  control(run.state === "paused" ? "resume" : "pause")
-                }
-              >
-                {run.state === "paused" ? <Play /> : <Pause />}
-                {run.state === "paused" ? "Resume run" : "Pause run"}
-              </Button>
-              <Button disabled={locked} onClick={() => control("stop")}>
-                <Square />
-                Stop run
-              </Button>
-            </>
-          ) : (
-            <Button
-              variant="primary"
-              data-command={
-                resumeNeeded ? "Resume research run" : "Configure research run"
-              }
-              disabled={!native || !lab.connected}
-              onClick={() => openSetup(resumeNeeded ? "resume" : "start")}
-            >
-              {profiles.length ? <Play /> : <Plug />}
-              {!profiles.length
-                ? "Connect OpenAI"
-                : resumeNeeded
-                  ? "Resume run"
-                  : run
-                    ? "New run"
-                    : "Configure run"}
-            </Button>
-          )}
+          {runActions}
         </div>
       </div>
       {!sample && (!run || terminal(run.state)) && (
@@ -734,11 +753,9 @@ export function ResearchPage({
     </section>
   );
   return (
-    <section className="page research-page">
-      <div className="research-heading">
-        <Heading title={draft.name} description={draft.question} />
-        {run && <RunBudget run={run} open={() => setCosts(true)} />}
-      </div>
+    <section
+      className={view === "agent" ? "research-shell" : "page research-page"}
+    >
       {(lab.error || error) && (
         <p className="form-error" role="alert">
           {error || lab.error}
@@ -751,50 +768,101 @@ export function ResearchPage({
             : "Connecting to the local engine…"}
         </p>
       )}
-      <Tabs
-        label="Research views"
-        value={view}
-        onChange={setView}
-        items={[
-          { id: "graph", name: "Graph", content: graph },
-          {
-            id: "results",
-            name: "Results",
-            content: (
-              <Ledger
-                run={run}
-                select={inspectEvidence}
-                graph={() => setView("graph")}
-              />
-            ),
-          },
-          {
-            id: "report",
-            name: "Report",
-            content: (
-              <Report
-                run={run}
-                select={inspectEvidence}
-                graph={() => setView("graph")}
-              />
-            ),
-          },
-          ...(sample
-            ? [
-                {
-                  id: "paper",
-                  name: "Paper trading",
-                  content: (
-                    <PaperTrading
-                      project={draft.id}
-                      connected={lab.connected}
-                    />
-                  ),
-                },
-              ]
-            : []),
-        ]}
-      />
+      {view === "agent" ? (
+        <AgentWorkspace
+          draft={draft}
+          base={base}
+          run={run}
+          node={node}
+          connected={lab.connected}
+          locked={locked}
+          control={control}
+          configure={runActions}
+          budget={
+            run ? <RunBudget run={run} open={() => setCosts(true)} /> : null
+          }
+          notebook={notebook}
+          graph={() => setView("graph")}
+          full={setTrace}
+          evidence={inspectEvidence}
+          cell={(entry) => {
+            citationTrigger.current =
+              document.activeElement instanceof HTMLElement
+                ? document.activeElement
+                : null;
+            setSource({ node: entry.node, entry: entry.id });
+          }}
+          source={setReceipt}
+          paper={sample ? () => setView("paper") : undefined}
+        />
+      ) : (
+        <>
+          <div className="research-heading">
+            <Heading title={draft.name} description={draft.question} />
+            {run && <RunBudget run={run} open={() => setCosts(true)} />}
+          </div>
+          <Button className="return-work" onClick={() => setView("agent")}>
+            Return to{" "}
+            {node?.id === leadNode(run)?.id ? "Lead" : node?.label || "Lead"}
+          </Button>
+          <Tabs
+            label="Research views"
+            value={view}
+            onChange={setView}
+            items={[
+              { id: "graph", name: "Graph", content: graph },
+              {
+                id: "results",
+                name: "Results",
+                content: (
+                  <Ledger
+                    run={run}
+                    select={inspectEvidence}
+                    graph={() => setView("graph")}
+                  />
+                ),
+              },
+              {
+                id: "report",
+                name: "Report",
+                content: (
+                  <Report
+                    source={setReceipt}
+                    openTask={(id) => {
+                      selectAgent(id);
+                      setView("agent");
+                    }}
+                    run={run}
+                    select={inspectEvidence}
+                    graph={() => setView("graph")}
+                  />
+                ),
+              },
+              ...(sample
+                ? [
+                    {
+                      id: "paper",
+                      name: "Paper trading",
+                      content: (
+                        <PaperTrading
+                          project={draft.id}
+                          connected={lab.connected}
+                        />
+                      ),
+                    },
+                  ]
+                : []),
+            ]}
+          />
+        </>
+      )}
+      {receipt && (
+        <SourceDetail
+          base={base}
+          source={receipt}
+          close={() => setReceipt(null)}
+        />
+      )}
       {stopRequest && (
         <Dialog
           open

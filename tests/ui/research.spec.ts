@@ -1,4 +1,5 @@
 import { tmpdir } from "node:os";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 import {
@@ -145,7 +146,32 @@ async function workspace(page: Page, initial: Research | null) {
     },
     { origin },
   );
-  await page.route(origin + "/projects", (r) => r.fulfill({ json: snapshot }));
+  await page.route(origin + "/projects", (r) =>
+    r.fulfill({
+      json: r.request().method() === "GET" ? { projects: [] } : snapshot,
+    }),
+  );
+  await page.route(origin + "/projects/*/inputs", (r) =>
+    r.fulfill({ json: { files: [] } }),
+  );
+  await page.route(origin + "/projects/*/sources", (r) =>
+    r.fulfill({ json: { sources: [] } }),
+  );
+  await page.route(origin + path + "/research/notebook/2", (r) =>
+    r.fulfill({
+      json: {
+        cells: [
+          {
+            id: "cell-alpha",
+            cell_type: "code",
+            source: "print(trades)",
+            outputs: [{ output_type: "stream", text: "3\n" }],
+          },
+        ],
+      },
+    }),
+  );
+
   await page.routeWebSocket("ws://127.0.0.1:19382/**", (ws) => {
     socket = (s) => ws.send(JSON.stringify(s));
     ws.onMessage(() => socket?.(snapshot));
@@ -166,7 +192,7 @@ async function workspace(page: Page, initial: Research | null) {
   });
   await page.goto("/research/" + marketProject.id);
   await expect(
-    page.getByRole("heading", { name: marketProject.name }),
+    page.getByRole("heading", { name: marketProject.question }),
   ).toBeVisible();
   return (run: Research) => socket?.({ ...snapshot, research: run });
 }
@@ -231,6 +257,13 @@ test("live graph controls, costs, full trace and report provenance", async ({
   page,
 }) => {
   const update = await workspace(page, fixture);
+  await expect(
+    page.getByRole("tree", { name: "Research agents" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Graph view" }).click();
+  await page
+    .getByRole("button", { name: /Branch agent Mean reversion/ })
+    .click();
   await expect(page.locator(".graph-edges path")).toHaveCount(7);
   await expect(
     page.getByRole("button", { name: "Pause run", exact: true }),
@@ -378,7 +411,7 @@ test("paper account and public quote require separate user actions", async ({
     return r.fulfill({ json: paper });
   });
   await workspace(page, null);
-  await page.getByRole("tab", { name: "Paper trading" }).click();
+  await page.getByRole("button", { name: "Paper trading" }).click();
   await expect(page.getByText("Simulation is off")).toBeVisible();
   await screenshot(page, "paper-off");
   expect(requests).toEqual([]);
@@ -422,21 +455,16 @@ test("question-first home, optional starter, local inputs and generic run consen
     }),
   ).toHaveCount(0);
   await screenshot(page, "home");
-  await page
-    .getByRole("button", { name: "New project", exact: true })
-    .last()
-    .click();
-  await page
-    .getByRole("button", { name: /Recover a noisy sensor signal/ })
-    .click();
-  await expect(page.getByLabel("Research question")).toHaveValue(
+  await page.locator("summary").filter({ hasText: "Examples" }).click();
+  await page.getByRole("button", { name: "Sensor study" }).click();
+  await expect(page.getByLabel("What do you want to research?")).toHaveValue(
     "Which smoothing method best recovers the clean sensor signal on held-out timestamps?",
   );
   await screenshot(page, "starter");
   await page
-    .getByLabel("Research question")
+    .getByLabel("What do you want to research?")
     .fill("How stable is the sensor filter?");
-  await page.getByRole("button", { name: "Create project" }).click();
+  await page.getByRole("button", { name: "Start research" }).click();
   await expect(
     page.getByRole("button", { name: "Configure run" }),
   ).toBeEnabled();
@@ -473,20 +501,9 @@ test("a question alone creates a general project with a readable title", async (
   page,
 }) => {
   await page.goto("/");
-  await page
-    .getByRole("button", { name: "New project", exact: true })
-    .last()
-    .click();
   const q = "How does noise affect phase estimation?";
-  await page.getByLabel("Research question").fill(q);
-  const starter = page.getByRole("button", {
-    name: /Recover a noisy sensor signal/,
-  });
-  await starter.click();
-  await expect(page.getByLabel("Research question")).toHaveValue(q);
-  await starter.click();
-  await expect(page.getByLabel("Research question")).toHaveValue(q);
-  await page.getByRole("button", { name: "Create project" }).click();
+  await page.getByLabel("What do you want to research?").fill(q);
+  await page.getByRole("button", { name: "Start research" }).click();
   await expect(page.getByRole("heading", { name: q })).toBeVisible();
   const draft = await page.evaluate(
     () => JSON.parse(localStorage.getItem("sift.projects.v1")!)[0],
@@ -506,15 +523,223 @@ test("an archived task loads its node-specific activity", async ({ page }) => {
   await page.route(origin + path + "/research/trace?node=2", (r) =>
     r.fulfill({ json: { trace: [entry] } }),
   );
-  await page.getByRole("button", { name: /Critic Review fills/ }).click();
-  await page
-    .getByRole("button", { name: /Branch agent Mean reversion/ })
-    .click();
-  await expect(page.locator(".node-events")).toContainText(entry.detail);
-  await page
-    .getByRole("button", { name: "View trace for Mean reversion" })
-    .click();
+  await page.getByRole("treeitem", { name: /Mean reversion/ }).click();
+  await expect(
+    page.getByRole("heading", { name: "Mean reversion" }),
+  ).toBeVisible();
+  await page.getByRole("tab", { name: "Activity" }).click();
+  await expect(page.locator(".context-entries")).toContainText(entry.detail);
+  await page.getByRole("button", { name: "Full trace" }).click();
   const dialog = page.getByRole("dialog", { name: "Activity trace" });
   await dialog.getByText("Observation", { exact: true }).click();
   await expect(dialog).toContainText(entry.detail);
+});
+
+test("live agent hierarchy connects steering, source approval and immutable findings", async ({
+  page,
+}) => {
+  const source = {
+    id: "src-public",
+    title: "Public source record",
+    kind: "dataset",
+    url: "https://example.org/data",
+    path: "files/data.csv",
+    filename: "data.csv",
+    sha256: "1".repeat(64),
+  };
+  const run: Research = {
+    ...fixture,
+    nodes: fixture.nodes.map((n, i) =>
+      i === 1
+        ? {
+            ...n,
+            role: "discovery",
+            state: "approval",
+            sources: [source.id],
+            approval: {
+              id: "read-public",
+              kind: "source_network",
+              description: "Read a public dataset",
+              requests: [{ url: "https://example.org/data" }],
+            },
+          }
+        : n,
+    ),
+    sources: [source],
+    thread: [
+      {
+        at: "2026-01-20T10:00:00Z",
+        role: "lead",
+        text: "Inspect the public observations.",
+      },
+    ],
+    report:
+      "# Research findings\n> Data&#58; measured.\n[Public source](sources/src-public.md)\n[Analysis notebook](tasks/2/notebook.ipynb)\n[3](ledger/" +
+      evidenceId +
+      ".md)",
+  };
+  await workspace(page, run);
+  const tree = page.getByRole("tree", { name: "Research agents" }),
+    lead = tree.locator('[data-agent="0"]');
+  await expect(tree.locator('[tabindex="0"][role=treeitem]')).toHaveCount(1);
+  await expect(lead).toHaveAttribute("aria-selected", "true");
+  await page.getByLabel("Hide context").focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByLabel("Show context")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByLabel("Hide context")).toBeFocused();
+  await page
+    .getByRole("textbox", { name: "Message Lead", exact: true })
+    .fill("Check the source period");
+  await page
+    .getByRole("textbox", { name: "Message Lead", exact: true })
+    .press("Enter");
+  await expect
+    .poll(() => nativeCalls)
+    .toContainEqual(
+      expect.objectContaining({
+        action: "redirect",
+        node: "0",
+        message: "Check the source period",
+      }),
+    );
+  await lead.focus();
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await expect(
+    page.getByRole("heading", { name: "Public source request" }),
+  ).toBeVisible();
+  await expect(page.getByRole("tab", { name: "Sources" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  await expect(
+    page.getByText("https://example.org/data", { exact: true }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Decline", exact: true }).click();
+  await expect
+    .poll(() => nativeCalls)
+    .toContainEqual(
+      expect.objectContaining({
+        node: "1",
+        action: "decline",
+        request_id: "read-public",
+      }),
+    );
+  await lead.click();
+  await page.getByRole("button", { name: "Jump to report" }).click();
+  await expect(page.locator(".thread-report blockquote")).toHaveText(
+    "Data: measured.",
+  );
+  await expect(
+    page.getByRole("heading", { name: "Research findings" }),
+  ).toHaveCount(0);
+  await page
+    .getByRole("button", { name: "Inspect source Public source record" })
+    .click();
+  await expect(page.getByRole("dialog")).toContainText("files/data.csv");
+  await page.route(origin + path + "/research/source/src-public/file", (r) =>
+    r.fulfill({ body: "x,y\n1,2", contentType: "application/octet-stream" }),
+  );
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download study copy" }).click();
+  expect((await download).suggestedFilename()).toBe("data.csv");
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Analysis notebook" }).click();
+  await expect(page.locator('[aria-label="Agent notebook"]')).toContainText(
+    "Kernel output",
+  );
+  await expect(page).toHaveURL(/#agent=2$/);
+  await page.getByRole("button", { name: "Redirect", exact: true }).click();
+  await page
+    .getByRole("combobox", { name: "Control scope" })
+    .selectOption("branch");
+  await page
+    .getByLabel("Direction", { exact: true })
+    .fill("Review the validation split");
+  await page.getByLabel("Direction", { exact: true }).press("Enter");
+  await expect
+    .poll(() => nativeCalls)
+    .toContainEqual(
+      expect.objectContaining({
+        node: "2",
+        action: "redirect",
+        scope: "branch",
+      }),
+    );
+  await page.setViewportSize({ width: 800, height: 600 });
+  await page.getByLabel("Show context").click();
+  await expect(
+    page.getByRole("dialog", { name: "Agent context" }),
+  ).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByLabel("Show context")).toBeFocused();
+});
+
+test("binary files and public URLs stay local until a research request is approved", async ({
+  page,
+}) => {
+  await workspace(page, null);
+  const inputs: string[] = [],
+    urls: string[] = [];
+  await page.route(origin + "/projects/*/inputs**", (r) => {
+    if (r.request().method() === "POST")
+      inputs.push(new URL(r.request().url()).searchParams.get("name")!);
+    return r.fulfill({
+      json: { files: inputs.map((name) => ({ name, bytes: 3 })) },
+    });
+  });
+  await page.route(origin + "/projects/*/sources", (r) => {
+    if (r.request().method() === "POST")
+      urls.push(r.request().postDataJSON().url);
+    return r.fulfill({ json: { sources: [] } });
+  });
+  await page.goto("/");
+  await page
+    .getByLabel("What do you want to research?")
+    .fill("Inspect the attached document");
+  await page.getByLabel("Add attachments").click();
+  const choose = page.waitForEvent("filechooser");
+  await page.getByRole("button", { name: "Files", exact: true }).click();
+  await (
+    await choose
+  ).setFiles({
+    name: "study.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from("pdf"),
+  });
+  const upload = await mkdtemp(join(tmpdir(), "sift-folder-"));
+  try {
+    const dir = join(upload, "observations");
+    await mkdir(join(dir, "region"), { recursive: true });
+    await writeFile(
+      join(dir, "region", "table.tsv"),
+      "season\tvalue\nsummer\t4",
+    );
+    await page.getByLabel("Add attachments").click();
+    const folder = page.waitForEvent("filechooser");
+    await page.getByRole("button", { name: "Folder", exact: true }).click();
+    await (await folder).setFiles(dir);
+    await expect(
+      page.getByRole("list", { name: "Attached sources" }),
+    ).toContainText("observations/region/table.tsv");
+    await page.getByLabel("Add attachments").click();
+    await page.getByRole("button", { name: "URL", exact: true }).click();
+    await page.getByLabel("Public URL").fill("https://example.org/data");
+    await page.getByRole("button", { name: "Attach URL", exact: true }).click();
+    await expect(
+      page.getByRole("list", { name: "Attached sources" }),
+    ).toContainText("study.pdf");
+    expect(inputs).toEqual([]);
+    expect(urls).toEqual([]);
+    await page.getByRole("button", { name: "Start research" }).click();
+    await expect(
+      page.getByRole("heading", { name: "Inspect the attached document" }),
+    ).toBeVisible();
+    expect(inputs).toEqual(["study.pdf", "observations/region/table.tsv"]);
+    expect(urls).toEqual(["https://example.org/data"]);
+    expect(nativeCalls).toEqual([]);
+  } finally {
+    await rm(upload, { recursive: true, force: true });
+  }
 });

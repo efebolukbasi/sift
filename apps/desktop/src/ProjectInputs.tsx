@@ -7,9 +7,11 @@ type InputList = { files: { name: string; bytes: number }[] };
 export function ProjectInputs({
   project,
   connected,
+  onAdded,
 }: {
   project: string;
   connected: boolean;
+  onAdded?: () => void;
 }) {
   const [files, setFiles] = useState<InputList["files"]>([]),
     [busy, setBusy] = useState(false),
@@ -39,13 +41,8 @@ export function ProjectInputs({
     const added: string[] = [];
     try {
       for (const f of Array.from(files)) {
-        if (
-          !/\.(csv|tsv|json|jsonl|txt)$/i.test(f.name) ||
-          f.size > 16 * 1024 * 1024
-        )
-          throw new Error(
-            "Choose a CSV, TSV, JSON, JSONL, or TXT file up to 16 MiB.",
-          );
+        if (f.size > 16 * 1024 * 1024)
+          throw new Error("Choose a file up to 16 MiB.");
         await uploadProjectInput(project, f);
         added.push(f.name);
         setFiles((prev) => [
@@ -57,6 +54,7 @@ export function ProjectInputs({
       setError(message(e));
     } finally {
       setBusy(false);
+      if (added.length) onAdded?.();
       if (added.length)
         setNotice(
           added.length === 1
@@ -75,7 +73,6 @@ export function ProjectInputs({
         hidden
         type="file"
         multiple
-        accept=".csv,.tsv,.json,.jsonl,.txt"
         ref={picker}
         onChange={(e) => void add(e.target.files)}
       />

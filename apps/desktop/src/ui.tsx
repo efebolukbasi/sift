@@ -4,7 +4,7 @@ import type {
   HTMLAttributes,
   ReactNode,
 } from "react";
-import { useRef, type ReactElement } from "react";
+import { useId, useRef, type ReactElement } from "react";
 import * as D from "@radix-ui/react-dialog";
 import * as T from "@radix-ui/react-tooltip";
 import * as R from "@radix-ui/react-tabs";
@@ -195,6 +195,7 @@ export function Dialog({
 }
 export function Tabs({
   label = "Notebook views",
+  indicator = "slide",
   value,
   onChange,
   items,
@@ -202,22 +203,27 @@ export function Tabs({
   value: string;
   onChange: (v: string) => void;
   items: { id: string; name: string; content: ReactNode }[];
+  indicator?: "static" | "slide";
   label?: string;
 }) {
   const reduced = useReducedMotion();
+  const underlineId = useId();
   return (
     <R.Root value={value} onValueChange={onChange}>
       <R.List className="tabs" aria-label={label}>
         {items.map((i) => (
           <R.Trigger key={i.id} className="tab" value={i.id}>
             {i.name}
-            {value === i.id && (
-              <motion.span
-                layoutId={reduced ? undefined : "tab-underline"}
-                className="tab-underline"
-                transition={spring}
-              />
-            )}
+            {value === i.id &&
+              (reduced || indicator === "static" ? (
+                <span className="tab-underline" />
+              ) : (
+                <motion.span
+                  layoutId={underlineId}
+                  className="tab-underline"
+                  transition={spring}
+                />
+              ))}
           </R.Trigger>
         ))}
       </R.List>

@@ -1,7 +1,10 @@
+import { AgentTree } from "./AgentTree";
+import { ResearchHome, type Attachments } from "./ResearchHome";
+import "./workbench.css";
 import { ResearchPage } from "./Research";
-import { marketProject, sensorStarter } from "./researchTypes";
+import { marketProject } from "./researchTypes";
 import { LiveActivity, LiveNotebook } from "./Live";
-import { api, message, native, profiles, openAIProfile } from "./native";
+import { api, message, native, uploadProjectInput } from "./native";
 import { useExperiment } from "./useExperiment";
 import {
   useCallback,
@@ -9,7 +12,6 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
-  type FormEvent,
   type ReactNode,
 } from "react";
 import {
@@ -41,7 +43,7 @@ import {
   Search,
   Settings2,
   Terminal,
-  Lightbulb,
+  ChevronsUpDown,
   X,
 } from "lucide-react";
 import { invoke, isTauri } from "@tauri-apps/api/core";
@@ -64,13 +66,10 @@ import {
   type Replay,
 } from "./Workspace";
 import {
-  Badge,
   Button,
   Dialog,
   Drawer,
-  Heading,
   IconButton,
-  Input,
   Mark,
   StatusDot,
   TooltipProvider,
@@ -83,7 +82,7 @@ function subscribeRoute(callback: () => void) {
 }
 const pathname = () => window.location.pathname.replace(/\/$/, "") || "/";
 function go(path: string) {
-  if (pathname() !== path) {
+  if (pathname() !== path || window.location.hash) {
     history.pushState(null, "", path);
     window.dispatchEvent(new PopStateEvent("popstate"));
   }
@@ -203,86 +202,6 @@ function Palette({
     </Dialog>
   );
 }
-function NewProject({
-  open,
-  setOpen,
-  onCreate,
-}: {
-  open: boolean;
-  setOpen: (b: boolean) => void;
-  onCreate: (name: string, q: string, starter?: Draft["starter"]) => boolean;
-}) {
-  const [name, setName] = useState(""),
-    [q, setQ] = useState(""),
-    [useSensor, setUseSensor] = useState(false);
-  const submit = (e: FormEvent) => {
-    e.preventDefault();
-    const words = q.trim().replace(/\s+/g, " ");
-    const title =
-      name.trim() ||
-      (words.length <= 58
-        ? words
-        : (words.slice(0, 57).replace(/\s+\S*$/, "") || words.slice(0, 57)) +
-          "…");
-    if (
-      q.trim() &&
-      onCreate(title, q.trim(), useSensor ? "sensor" : undefined)
-    ) {
-      setName("");
-      setQ("");
-      setUseSensor(false);
-      setOpen(false);
-    }
-  };
-  return (
-    <Dialog open={open} onOpenChange={setOpen} title="New project">
-      <form onSubmit={submit} className="project-form">
-        <label>
-          Research question
-          <textarea
-            maxLength={2000}
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="What would you like to investigate?"
-            required
-          />
-        </label>
-        <label>
-          Project name (optional)
-          <Input
-            maxLength={80}
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="Use the research question"
-          />
-        </label>
-        <button
-          className="starter-project"
-          type="button"
-          aria-pressed={useSensor}
-          onClick={() => {
-            if (useSensor) {
-              if (name === sensorStarter.name) setName("");
-              if (q === sensorStarter.question) setQ("");
-            } else {
-              if (!name.trim()) setName(sensorStarter.name);
-              if (!q.trim()) setQ(sensorStarter.question);
-            }
-            setUseSensor(!useSensor);
-          }}
-        >
-          <Lightbulb />
-          <span>{useSensor ? "Sensor data included" : "Try a starter"}</span>
-          {sensorStarter.name}
-        </button>
-        <p>Your notebook and activity stay on this device.</p>
-        <Button type="submit" variant="primary" disabled={!q.trim()}>
-          Create project
-        </Button>
-      </form>
-    </Dialog>
-  );
-}
 function PanelPresence({
   floating,
   children,
@@ -303,7 +222,7 @@ function Shell() {
     tight = useNarrow(1120),
     mobile = useNarrow(800);
   const [drafts, setDrafts] = useState(readDrafts),
-    [create, setCreate] = useState(false),
+    [switcher, setSwitcher] = useState(false),
     [palette, setPalette] = useState(false),
     [source, setSource] = useState<Branch | null>(null),
     [notice, setNotice] = useState(""),
@@ -376,36 +295,53 @@ function Shell() {
         : { mode: "playing", count: p.mode === "paused" ? p.count : 1 },
     );
   };
-  async function openProject(d: Draft) {
-    let graph = false;
+  function newResearch(starter = false) {
+    go(starter ? "/new/sensor" : "/");
+    setSwitcher(false);
+    if (mobile) setSidebar(false);
+    requestAnimationFrame(() =>
+      document.getElementById("home-question")?.focus(),
+    );
+  }
+  function openProject(d: Draft) {
+    go("/research/" + d.id);
+    setSwitcher(false);
+  }
+  async function save(d: Draft, attachments: Attachments) {
     if (native) {
-      try {
-        graph = (await profiles()).some(openAIProfile);
-      } catch {
-        graph = false;
-      }
+      await api("/projects", d);
+      for (const f of attachments.files) await uploadProjectInput(d.id, f);
+      for (const url of attachments.urls)
+        await api("/projects/" + d.id + "/sources", { url });
     }
-    go((graph ? "/research/" : "/projects/") + d.id);
+    const next = [d, ...readDrafts().filter((old) => old.id !== d.id)];
+    localStorage.setItem("sift.projects.v1", JSON.stringify(next));
+    setDrafts(next);
+    openProject(d);
   }
-  function save(name: string, q: string, starter?: Draft["starter"]) {
-    const d: Draft = {
-      id: crypto.randomUUID(),
-      name,
-      question: q,
-      ...(starter ? { starter } : {}),
+  useEffect(() => {
+    if (!native || engine !== "ready") return;
+    let active = true;
+    void api<{ projects: Draft[] }>("/projects")
+      .then((result) => {
+        if (active && Array.isArray(result.projects)) {
+          const merged = new Map(readDrafts().map((p) => [p.id, p]));
+          for (const p of result.projects)
+            if (p.id !== marketProject.id) merged.set(p.id, p);
+          const ordered = [...merged.values()];
+          setDrafts(ordered);
+          try {
+            localStorage.setItem("sift.projects.v1", JSON.stringify(ordered));
+          } catch {
+            /* Existing projects remain reachable in this session. */
+          }
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
     };
-    try {
-      const next = [...readDrafts(), d];
-      localStorage.setItem("sift.projects.v1", JSON.stringify(next));
-      setDrafts(next);
-      void openProject(d);
-      notify("Project created");
-      return true;
-    } catch {
-      notify("Local storage is unavailable. Your draft is still open.");
-      return false;
-    }
-  }
+  }, [engine]);
   useEffect(() => {
     const sync = (e: StorageEvent) => {
       if (e.key === "sift.projects.v1") setDrafts(readDrafts());
@@ -419,7 +355,8 @@ function Shell() {
       icon: GitCompareArrows,
       run: () => go("/research/" + marketProject.id),
     },
-    { name: "New project", icon: FolderPlus, run: () => setCreate(true) },
+    { name: "New research", icon: FolderPlus, run: () => newResearch() },
+    { name: "Switch project", icon: Folder, run: () => setSwitcher(true) },
     { name: "Branch overview", icon: LayoutGrid, run: () => go("/overview") },
     {
       name: "Compare branches",
@@ -615,6 +552,8 @@ function Shell() {
     setPalette(false);
     if (route === "/commands") openBranch(branch);
   };
+  const currentProject = researchDraft ?? draft;
+  const isHome = route === "/" || route === "/new/sensor";
   const panelSpring = reduced ? { duration: 0 } : spring;
   return (
     <div className="app">
@@ -625,6 +564,8 @@ function Shell() {
           <strong>Sift</strong>
           <IconButton
             id="toggle-sidebar"
+            aria-expanded={sidebar}
+            aria-controls="sidebar"
             label={sidebar ? "Collapse sidebar" : "Open sidebar"}
             onClick={() => setSidebar(!sidebar)}
           >
@@ -691,9 +632,12 @@ function Shell() {
               <motion.aside
                 id="sidebar"
                 aria-label="Workspace navigation"
-                className={"sidebar" + (mobile ? " floating" : "")}
+                className={"sidebar tree-sidebar" + (mobile ? " floating" : "")}
                 initial={{ width: reduced ? leftWidth : 0, opacity: 0 }}
-                animate={{ width: leftWidth, opacity: 1 }}
+                animate={{
+                  width: researchDraft ? leftWidth + 60 : leftWidth,
+                  opacity: 1,
+                }}
                 exit={{ width: reduced ? leftWidth : 0, opacity: 0 }}
                 transition={panelSpring}
               >
@@ -708,36 +652,29 @@ function Shell() {
                   </button>
                 )}
                 <div className="sidebar-body">
-                  <div className="side-caption">Workspace</div>
-                  <nav aria-label="Workspace">
-                    {nav("Home", Home, "/", route === "/")}
-                  </nav>
-                  <div className="project-nav">
-                    <div className="side-caption spread">
-                      <span>Projects</span>
-                      <IconButton
-                        label="New project"
-                        onClick={() => setCreate(true)}
-                      >
-                        <Plus />
-                      </IconButton>
-                    </div>
-                    {drafts.map((d) => (
-                      <button
-                        key={d.id}
-                        className={
-                          "nav " +
-                          ((draft?.id ?? researchDraft?.id) === d.id
-                            ? "selected"
-                            : "")
-                        }
-                        onClick={() => void openProject(d)}
-                      >
-                        <Folder />
-                        {d.name}
-                      </button>
-                    ))}
-                  </div>
+                  <button
+                    className="project-switcher"
+                    onClick={() => setSwitcher(true)}
+                  >
+                    <Folder />
+                    <span>{currentProject?.name ?? "Projects"}</span>
+                    <ChevronsUpDown />
+                  </button>
+                  <Button
+                    className="new-research-button"
+                    onClick={() => newResearch()}
+                  >
+                    <Plus />
+                    New research
+                  </Button>
+                  {researchDraft && (
+                    <AgentTree
+                      run={lab.snapshot?.research ?? null}
+                      onSelect={() => {
+                        if (mobile) setSidebar(false);
+                      }}
+                    />
+                  )}
                   <details
                     className="example-nav"
                     key={
@@ -750,6 +687,13 @@ function Shell() {
                     <summary>
                       <ChevronRight /> Examples
                     </summary>
+                    <button
+                      className="nav sample-project"
+                      onClick={() => newResearch(true)}
+                    >
+                      <BookOpen />
+                      <span>Sensor study</span>
+                    </button>
                     <button
                       className={
                         "nav sample-project " +
@@ -811,6 +755,7 @@ function Shell() {
                   </details>
                 </div>
                 <div className="sidebar-foot">
+                  {!isHome && nav("Research home", Home, "/", false)}
                   {nav(
                     "Settings",
                     Settings2,
@@ -835,10 +780,12 @@ function Shell() {
                 {!mobile && (
                   <ResizeHandle
                     side="sidebar"
-                    width={leftWidth}
-                    min={196}
-                    max={296}
-                    change={setLeftWidth}
+                    width={leftWidth + (researchDraft ? 60 : 0)}
+                    min={196 + (researchDraft ? 60 : 0)}
+                    max={296 + (researchDraft ? 60 : 0)}
+                    change={(width) =>
+                      setLeftWidth(width - (researchDraft ? 60 : 0))
+                    }
                   />
                 )}
               </motion.aside>
@@ -882,19 +829,13 @@ function Shell() {
               notify={notify}
             />
           ) : (
-            <div className="welcome">
-              <div>
-                <Mark />
-                <Heading
-                  title="Start a research project"
-                  description="Ask a research question. Follow the experiments in notebooks and inspect the evidence behind each result."
-                />
-                <Button variant="primary" onClick={() => setCreate(true)}>
-                  <Plus />
-                  New project
-                </Button>
-              </div>
-            </div>
+            <ResearchHome
+              key={route}
+              recent={drafts.filter((d) => d.id !== marketProject.id)}
+              start={save}
+              open={openProject}
+              starter={route === "/new/sensor"}
+            />
           )}
         </main>
         <PanelPresence floating={tight}>
@@ -962,7 +903,28 @@ function Shell() {
         </PanelPresence>
       </div>
       <Palette open={palette} close={closePalette} actions={actions} />
-      <NewProject open={create} setOpen={setCreate} onCreate={save} />
+      {switcher && (
+        <Dialog open title="Switch project" onOpenChange={setSwitcher}>
+          <div className="project-menu">
+            <Button variant="ghost" onClick={() => newResearch()}>
+              <Plus />
+              New research
+            </Button>
+            {drafts
+              .filter((d) => d.id !== marketProject.id)
+              .map((p) => (
+                <Button
+                  key={p.id}
+                  variant="ghost"
+                  onClick={() => openProject(p)}
+                >
+                  <Folder />
+                  {p.name}
+                </Button>
+              ))}
+          </div>
+        </Dialog>
+      )}
       {source && <Provenance branch={source} onClose={() => setSource(null)} />}
       <div className="toast-region" role="status" aria-live="polite">
         <AnimatePresence>

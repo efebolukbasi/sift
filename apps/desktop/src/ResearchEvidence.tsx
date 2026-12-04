@@ -7,7 +7,9 @@ import {
   terminal,
   type Evidence,
   type Research,
+  type ResearchSource,
 } from "./researchTypes";
+import { WindowedRows } from "./WindowedRows";
 const Code = lazy(() => import("./Code"));
 type Notebook = {
   cells: {
@@ -35,18 +37,22 @@ export function NodeNotebook({
   entry,
   close,
   afterClose,
+  inline = false,
+  refresh = 0,
 }: {
   base: string;
   node: string;
   entry?: string;
   afterClose?: () => void;
+  inline?: boolean;
+  refresh?: number;
   close: () => void;
 }) {
   const [notebook, setNotebook] = useState<Notebook | null>(null),
     [error, setError] = useState("");
   useEffect(() => {
     let alive = true;
-    setNotebook(null);
+    if (!inline) setNotebook(null);
     setError("");
     const request = entry
       ? api<{ cell: Notebook["cells"][number] }>(
@@ -63,16 +69,66 @@ export function NodeNotebook({
     return () => {
       alive = false;
     };
-  }, [base, node, entry]);
+  }, [base, node, entry, refresh, inline]);
   const shown = notebook?.cells ?? [];
-  return (
-    <Dialog
-      open
-      onOpenChange={(v) => !v && close()}
-      title={entry ? "Producing cell" : "Agent notebook"}
-      afterClose={afterClose}
-      className="research-dialog notebook-dialog"
-    >
+  function renderCell(c: Notebook["cells"][number], i: number) {
+    const note = sourceText(c.source);
+    const tool = /^\*\*([^*]+)\*\*\s*\n\s*(?:\{|\[)/.exec(note);
+    return (
+      <article className="source-cell" key={c.id ?? i}>
+        <header>
+          <BookOpen />
+          <strong>{c.cell_type === "code" ? "Code cell" : "Note"}</strong>
+          <code>{c.id}</code>
+        </header>
+        {c.cell_type === "code" ? (
+          <Suspense fallback={<pre>{sourceText(c.source)}</pre>}>
+            <Code label={"Source for " + c.id} source={sourceText(c.source)} />
+          </Suspense>
+        ) : tool && inline ? (
+          <details className="recorded-tool">
+            <summary>{tool[1]}</summary>
+            <pre>{note.slice(tool[0].indexOf("**", 2) + 2).trim()}</pre>
+          </details>
+        ) : (
+          <p>{note}</p>
+        )}
+        {!!c.outputs?.length && (
+          <details className="inline-output" open>
+            <summary>Kernel output</summary>
+            {c.outputs.map((out, j) => {
+              const mime = ["image/png", "image/jpeg"].find(
+                (type) => typeof out.data?.[type] === "string",
+              );
+              if (mime)
+                return (
+                  <img
+                    key={j}
+                    className="kernel-chart"
+                    alt={"Captured chart from cell " + (c.id ?? i + 1)}
+                    src={"data:" + mime + ";base64," + out.data![mime]}
+                  />
+                );
+              return (
+                <pre className="kernel-output" key={j}>
+                  {out.output_type === "error"
+                    ? [out.ename, out.evalue].filter(Boolean).join(" — ")
+                    : sourceText(
+                        out.text ??
+                          out.data?.["text/plain"] ??
+                          out.data?.["application/json"] ??
+                          "",
+                      )}
+                </pre>
+              );
+            })}
+          </details>
+        )}
+      </article>
+    );
+  }
+  const body = (
+    <>
       {error && (
         <p role="alert" className="form-error">
           {error}
@@ -86,37 +142,35 @@ export function NodeNotebook({
             : "This notebook has no cells yet."}
         </p>
       )}
-      {shown.map((c, i) => (
-        <article className="source-cell" key={c.id ?? i}>
-          <header>
-            <BookOpen />
-            <strong>{c.cell_type === "code" ? "Code cell" : "Note"}</strong>
-            <code>{c.id}</code>
-          </header>
-          {c.cell_type === "code" ? (
-            <Suspense fallback={<pre>{sourceText(c.source)}</pre>}>
-              <Code
-                label={"Source for " + c.id}
-                source={sourceText(c.source)}
-              />
-            </Suspense>
-          ) : (
-            <p>{sourceText(c.source)}</p>
-          )}
-          {c.outputs?.map((out, j) => (
-            <pre className="kernel-output" key={j}>
-              {out.output_type === "error"
-                ? [out.ename, out.evalue].filter(Boolean).join(" — ")
-                : sourceText(
-                    out.text ??
-                      out.data?.["text/plain"] ??
-                      out.data?.["application/json"] ??
-                      "",
-                  )}
-            </pre>
-          ))}
-        </article>
-      ))}
+      {shown.length > 40 ? (
+        <WindowedRows
+          items={shown}
+          itemKey={(c, i) => c.id ?? String(i)}
+          className="notebook-source-rows"
+          label="Notebook cells"
+          estimate={280}
+          render={renderCell}
+        />
+      ) : (
+        shown.map(renderCell)
+      )}
+    </>
+  );
+  if (inline)
+    return (
+      <section className="inline-notebook" aria-label="Agent notebook">
+        {body}
+      </section>
+    );
+  return (
+    <Dialog
+      open
+      onOpenChange={(v) => !v && close()}
+      title={entry ? "Producing cell" : "Agent notebook"}
+      afterClose={afterClose}
+      className="research-dialog notebook-dialog"
+    >
+      {body}
     </Dialog>
   );
 }
@@ -283,35 +337,96 @@ export function Ledger({
   );
 }
 
+function reportText(value: string) {
+  const named: Record<string, string> = {
+    amp: "&",
+    lt: "<",
+    gt: ">",
+    quot: '"',
+    apos: "'",
+    nbsp: " ",
+  };
+  return value
+    .replace(
+      /&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos|nbsp);/gi,
+      (whole, code: string) => {
+        if (!code.startsWith("#")) return named[code.toLowerCase()] ?? whole;
+        const hex = code[1].toLowerCase() === "x";
+        const n = Number.parseInt(code.slice(hex ? 2 : 1), hex ? 16 : 10);
+        return n > 0 && n <= 0x10ffff && !(n >= 0xd800 && n <= 0xdfff)
+          ? String.fromCodePoint(n)
+          : whole;
+      },
+    )
+    .replace(/\\([\\`*_{}[\]()#+.!>—|~-])/g, "$1");
+}
+
 export function Report({
   run,
   select,
   graph,
+  source,
+  openTask,
 }: {
+  openTask?: (id: string) => void;
   graph: () => void;
+  source?: (s: ResearchSource) => void;
   run: Research | null;
   select: (e: Evidence) => void;
 }) {
   const byId = new Map(run?.ledger.map((e) => [e.id, e]));
   const report = run?.report;
   function cites(line: string) {
-    return line.split(/(\[[^\]]+\]\(ledger\/[^)]+\.md\))/g).map((part, i) => {
-      const match = /^\[([^\]]+)\]\(ledger\/([\w-]+)\.md\)$/.exec(part);
-      const e = match && byId.get(match[2]);
-      return e && match ? (
-        <button
-          key={i}
-          className="report-citation"
-          aria-label={"Inspect " + displayName(e.metric) + " " + match[1]}
-          onClick={() => select(e)}
-        >
-          {match[1]}
-          <ArrowUpRight />
-        </button>
-      ) : (
-        part
-      );
-    });
+    return line
+      .split(
+        /(\[[^\]]+\]\((?:(?:ledger|sources)\/[^)]+\.md|tasks\/[\w.-]+\/notebook\.ipynb)\))/g,
+      )
+      .map((part, i) => {
+        const taskRef =
+          /^\[([^\]]+)\]\(tasks\/([\w.-]+)\/notebook\.ipynb\)$/.exec(part);
+        if (taskRef && openTask && run?.nodes.some((n) => n.id === taskRef[2]))
+          return (
+            <button
+              key={i}
+              className="report-citation source-citation"
+              onClick={() => openTask(taskRef[2])}
+            >
+              {reportText(taskRef[1])}
+              <ArrowUpRight />
+            </button>
+          );
+        const ref = /^\[([^\]]+)\]\(sources\/([\w.-]+)\.md\)$/.exec(part);
+        const found = ref && run?.sources?.find((s) => s.id === ref[2]);
+        if (ref && found && source)
+          return (
+            <button
+              key={i}
+              className="report-citation source-citation"
+              aria-label={"Inspect source " + found.title}
+              onClick={() => source(found)}
+            >
+              {reportText(ref[1])}
+              <ArrowUpRight />
+            </button>
+          );
+        const match = /^\[([^\]]+)\]\(ledger\/([\w-]+)\.md\)$/.exec(part);
+        const e = match && byId.get(match[2]);
+        return e && match ? (
+          <button
+            key={i}
+            className="report-citation"
+            aria-label={
+              "Inspect " + displayName(e.metric) + " " + reportText(match[1])
+            }
+            onClick={() => select(e)}
+          >
+            {reportText(match[1])}
+            <ArrowUpRight />
+          </button>
+        ) : (
+          reportText(part)
+        );
+      });
   }
   return (
     <div className="research-section">
@@ -344,6 +459,12 @@ export function Report({
             .filter((l) => l.trim())
             .map((line, i) => {
               const heading = /^(#{1,6})\s+(.+)$/.exec(line);
+              if (
+                heading &&
+                heading[1] === "#" &&
+                /^(?:research )?(?:report|findings)$/i.test(heading[2].trim())
+              )
+                return null;
               if (heading) {
                 const Heading =
                   heading[1].length === 1
@@ -353,7 +474,19 @@ export function Report({
                       : "h5";
                 return <Heading key={i}>{cites(heading[2])}</Heading>;
               }
-              return <p key={i}>{cites(line.replace(/^[-*]\s+/, "• "))}</p>;
+              if (/^\s*>/.test(line))
+                return (
+                  <blockquote key={i}>
+                    {cites(line.replace(/^\s*>\s?/, ""))}
+                  </blockquote>
+                );
+              if (/^[-*]\s+/.test(line))
+                return (
+                  <p className="report-list-line" key={i}>
+                    {cites(line.replace(/^[-*]\s+/, ""))}
+                  </p>
+                );
+              return <p key={i}>{cites(line)}</p>;
             })}
         </article>
       )}

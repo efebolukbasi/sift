@@ -11,7 +11,7 @@ export const marketProject: Draft = {
     "Which systematic strategies would have produced positive risk-adjusted returns on resolved prediction markets, after realistic fees, spreads, and slippage?",
 };
 export const roleNames = {
-  pi: "Principal investigator",
+  pi: "Lead",
   branch: "Branch agent",
   critic: "Critic",
   replicator: "Replicator",
@@ -36,6 +36,19 @@ export type ResearchNode = {
   detail: string;
   notebook: string | null;
   budget: number;
+  verdict?: string;
+  hypothesis?: string;
+  reviewed_node?: string;
+  parent?: string;
+  progress?: string;
+  findings?: string[];
+  sources?: string[];
+  approval?: {
+    id?: string;
+    kind: string;
+    description: string;
+    requests: { url: string; query?: string }[];
+  };
 };
 export type Evidence = {
   id: string;
@@ -58,6 +71,41 @@ export type TraceEntry = {
   kind: string;
   detail: unknown;
 };
+export function activitySummary(e: TraceEntry) {
+  const text =
+    typeof e.detail === "string" ? e.detail : JSON.stringify(e.detail ?? "");
+  if (!/^\s*[\[{]/.test(text)) return text;
+  let data: Record<string, unknown> = {};
+  try {
+    data = JSON.parse(text);
+  } catch {
+    /* A snapshot can shorten the raw detail. */
+  }
+  const field = (key: string) => {
+    const raw = data?.[key];
+    if (typeof raw === "string") return raw.slice(0, 80);
+    const match = new RegExp('"' + key + '"\\s*:\\s*"([^"]{1,80})"').exec(text);
+    return match?.[1] ?? "";
+  };
+  const model = field("model"),
+    tool = field("tool") || field("name");
+  if (e.kind === "request")
+    return model
+      ? "Requested a response from " + model + "."
+      : "Requested a model response.";
+  if (e.kind === "provider_response")
+    return tool
+      ? "Received a call to " + tool + "."
+      : "Received a response from the model.";
+  if (e.kind === "tool" || e.kind === "tool_call")
+    return tool ? "Called " + tool + "." : "An agent called a research tool.";
+  return (
+    field("summary") ||
+    field("message") ||
+    field("reason") ||
+    "Recorded " + displayName(e.kind).toLowerCase() + "."
+  );
+}
 export type CallRecord = {
   node: string;
   model: string;
@@ -68,7 +116,30 @@ export type CallRecord = {
   cost: number;
   status: string;
 };
+export type ResearchSource = {
+  id: string;
+  kind: string;
+  title: string;
+  url?: string;
+  fetch_url?: string;
+  publisher?: string;
+  license?: string;
+  description?: string;
+  path?: string;
+  filename?: string;
+  sha256?: string;
+  retrieved_at?: string;
+  bytes?: number;
+  mime?: string;
+  citation?: string;
+  quality?: unknown;
+  status?: string;
+  reason?: string;
+  origin?: string;
+};
 export type Research = {
+  thread?: { role: "lead" | "user"; text: string; at: string }[];
+  sources?: ResearchSource[];
   id: string;
   state: string;
   run_cap: number;
@@ -90,7 +161,8 @@ export type ResearchControl =
   | "resume"
   | "stop"
   | "redirect"
-  | "approve";
+  | "approve"
+  | "decline";
 export type RunSetup = {
   action: "start" | "resume";
   project_cap: number;
@@ -129,7 +201,11 @@ export type PaperAccount = {
 export const displayName = (v: string) =>
   v.replaceAll("_", " ").replace(/^./, (c) => c.toUpperCase());
 export const labelRole = (role: string) =>
-  roleNames[role as Role] ?? displayName(role);
+  ({ discovery: "Data researcher", literature: "Literature researcher" })[
+    role
+  ] ??
+  roleNames[role as Role] ??
+  displayName(role);
 export const money = (value: number) =>
   new Intl.NumberFormat("en-US", {
     style: "currency",

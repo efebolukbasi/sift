@@ -16,6 +16,17 @@ Geist sets the interface and Geist Mono sets code and tabular metrics. Near-blac
 
 The three example branches share the same seeded input. Their charts and measurements are read from Jupyter display outputs. A replay uses the saved notebook and its cell execution metadata. New projects open on the research question and its local inputs. The notebook inspector follows the selected task. Role-model overrides expand inside run setup.
 
+## Research workbench
+
+The question composer opens a project with optional files, folders and source URLs. At the desktop reference size, the research tree starts at 284 px, with a 316 px context panel and 32 px content insets. Each row links a role, status, finding and spend to its work. Selecting a researcher opens Sources, selecting a reviewer opens Activity, and selecting Lead or an approach opens Ledger.
+
+- [Question composer](https://www.figma.com/design/eYLNKPDydVXwbpQfEcwbx3/Sift-Desktop-UI?node-id=30-157)
+- [Lead thread and context](https://www.figma.com/design/eYLNKPDydVXwbpQfEcwbx3/Sift-Desktop-UI?node-id=30-432)
+- [Approach notebook](https://www.figma.com/design/eYLNKPDydVXwbpQfEcwbx3/Sift-Desktop-UI?node-id=30-750)
+- [Source discovery](https://www.figma.com/design/eYLNKPDydVXwbpQfEcwbx3/Sift-Desktop-UI?node-id=30-1067)
+- [Review and replication](https://www.figma.com/design/eYLNKPDydVXwbpQfEcwbx3/Sift-Desktop-UI?node-id=30-1379)
+- [Graph view](https://www.figma.com/design/eYLNKPDydVXwbpQfEcwbx3/Sift-Desktop-UI?node-id=30-1688)
+
 ## Reference screens
 
 - [Empty state](https://www.figma.com/design/eYLNKPDydVXwbpQfEcwbx3/Sift-Desktop-UI?node-id=4-2)
