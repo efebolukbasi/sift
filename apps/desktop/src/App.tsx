@@ -1,3 +1,6 @@
+import { LiveActivity, LiveNotebook } from "./Live";
+import { api, message } from "./native";
+import { useExperiment } from "./useExperiment";
 import {
   useCallback,
   useEffect,
@@ -17,7 +20,6 @@ import { Command } from "cmdk";
 import {
   Activity as ActivityIcon,
   ArrowDownToLine,
-  ArrowUpRight,
   BookOpen,
   Check,
   ChevronRight,
@@ -31,9 +33,11 @@ import {
   PanelLeft,
   PanelRight,
   Plus,
+  Pause,
+  Play,
+  Square,
   Search,
   Settings2,
-  SquareTerminal,
   Terminal,
   X,
 } from "lucide-react";
@@ -65,7 +69,6 @@ import {
   IconButton,
   Input,
   Mark,
-  Panel,
   StatusDot,
   TooltipProvider,
   spring,
@@ -131,6 +134,7 @@ function Palette({
   actions: Action[];
 }) {
   const [search, setSearch] = useState("");
+  const chosen = useRef<(() => void) | null>(null);
   useEffect(() => {
     if (!open) setSearch("");
   }, [open]);
@@ -138,6 +142,11 @@ function Palette({
     <Dialog
       open={open}
       onOpenChange={(v) => !v && close()}
+      afterClose={() => {
+        const run = chosen.current;
+        chosen.current = null;
+        if (run) requestAnimationFrame(run);
+      }}
       title="Search commands"
       className="palette"
     >
@@ -163,8 +172,8 @@ function Palette({
                       key={a.name}
                       value={a.name}
                       onSelect={() => {
+                        chosen.current = a.run;
                         close();
-                        requestAnimationFrame(a.run);
                       }}
                     >
                       <a.icon />
@@ -233,7 +242,7 @@ function NewProject({
             required
           />
         </label>
-        <p>Your question is saved as a draft on this device.</p>
+        <p>Your notebook and activity stay on this device.</p>
         <Button
           type="submit"
           variant="primary"
@@ -280,6 +289,7 @@ function Shell() {
   const book = route.startsWith("/notebook/") || route === "/commands",
     branch = branches.find((b) => b.id === route.split("/")[2]) ?? branches[0];
   const draft = drafts.find((d) => route === "/projects/" + d.id);
+  const lab = useExperiment(draft, engine);
   const sample = book || route === "/overview" || route === "/compare";
   const openBranch = (b: Branch) => go("/notebook/" + b.id);
   const notify = useCallback((m: string) => {
@@ -341,7 +351,7 @@ function Shell() {
       localStorage.setItem("sift.projects.v1", JSON.stringify(next));
       setDrafts(next);
       go("/projects/" + d.id);
-      notify("Project draft saved");
+      notify("Project created");
       return true;
     } catch {
       notify("Local storage is unavailable. Your draft is still open.");
@@ -394,6 +404,71 @@ function Shell() {
       group: "Developer",
     },
   ];
+  const agentActive =
+    !!draft &&
+    !!lab.snapshot &&
+    ["running", "paused"].includes(lab.snapshot.state);
+  const pauseAction = lab.snapshot?.state === "paused" ? "resume" : "pause";
+  const compactControl = (act: string) => {
+    if (draft && lab.connected)
+      void api("/projects/" + draft.id + "/control/" + act, {}).catch((e) =>
+        notify(message(e)),
+      );
+  };
+  function focusSteering() {
+    setRight(true);
+    let frames = 0;
+    function focus() {
+      const el = document.getElementById("steer");
+      if (el) {
+        el.focus();
+      } else if (++frames < 30) requestAnimationFrame(focus);
+    }
+    requestAnimationFrame(focus);
+  }
+  if (agentActive && lab.connected)
+    actions.push(
+      {
+        name: pauseAction === "pause" ? "Pause agent" : "Resume agent",
+        icon: Pause,
+        group: "Experiment",
+        run: () => compactControl(pauseAction),
+      },
+      {
+        name: "Stop agent",
+        icon: Square,
+        group: "Experiment",
+        run: () => compactControl("stop"),
+      },
+      {
+        name: "Steer agent",
+        icon: Terminal,
+        group: "Experiment",
+        run: focusSteering,
+      },
+    );
+  if (draft) {
+    actions.push({
+      name: "Toggle activity",
+      group: "Experiment",
+      icon: PanelRight,
+      run: () => setRight((v) => !v),
+    });
+  }
+  if (palette)
+    for (const el of document.querySelectorAll<HTMLElement>(
+      "[data-command]:not(:disabled)",
+    )) {
+      actions.push({
+        name: el.dataset.command!,
+        group: draft ? "Experiment" : "Providers",
+        icon: Terminal,
+        run: () => {
+          el.focus();
+          if (el.tagName !== "INPUT") el.click();
+        },
+      });
+    }
   if (book)
     actions.push(
       {
@@ -502,12 +577,30 @@ function Shell() {
                   : "Home"))}
         </div>
         <div className="bar-end">
+          {agentActive && !right && (
+            <div className="actions compact-agent-controls">
+              <Button
+                disabled={!lab.connected}
+                onClick={() => compactControl(pauseAction)}
+              >
+                {pauseAction === "pause" ? <Pause /> : <Play />}
+                {pauseAction === "pause" ? "Pause" : "Resume"}
+              </Button>
+              <Button
+                disabled={!lab.connected}
+                onClick={() => compactControl("stop")}
+              >
+                <Square />
+                Stop
+              </Button>
+            </div>
+          )}
           <button className="command-trigger" onClick={() => setPalette(true)}>
             <Search />
             <span>Commands</span>
             <kbd>{/Mac/.test(navigator.platform) ? "⌘" : "Ctrl"} K</kbd>
           </button>
-          {book && (
+          {(book || draft) && (
             <IconButton
               id="toggle-activity"
               label={right ? "Hide activity" : "Show activity"}
@@ -670,20 +763,12 @@ function Shell() {
           ) : route === "/dev/ui" ? (
             <Gallery />
           ) : draft ? (
-            <section className="page">
-              <Heading title={draft.name} description={draft.question} />
-              <Panel className="draft-state">
-                <SquareTerminal />
-                <h2>Project draft</h2>
-                <p>
-                  Your question is saved. Provider connections and experiment
-                  runs arrive in the next milestones.
-                </p>
-                <Button onClick={() => openBranch(branches[0])}>
-                  Explore the example <ArrowUpRight />
-                </Button>
-              </Panel>
-            </section>
+            <LiveNotebook
+              draft={draft}
+              lab={lab}
+              settings={() => go("/settings")}
+              notify={notify}
+            />
           ) : (
             <div className="welcome">
               <div>
@@ -701,7 +786,7 @@ function Shell() {
           )}
         </main>
         <PanelPresence floating={tight}>
-          {book && right && (
+          {(book || draft) && right && (
             <Drawer
               active={tight}
               title="Branch activity"
@@ -726,7 +811,30 @@ function Shell() {
                     change={setRightWidth}
                   />
                 )}
-                <Activity branch={branch} replay={replay} control={control} />
+                {draft ? (
+                  <LiveActivity
+                    draft={draft}
+                    lab={lab}
+                    jump={(id) => {
+                      lab.setSelected(id);
+                      if (tight) setRight(false);
+                      lab.reveal.current?.(
+                        lab.snapshot?.cells.findIndex((c) => c.id === id) ?? 0,
+                        () => {
+                          const el = document.getElementById("live-cell-" + id);
+                          el?.scrollIntoView({
+                            block: "center",
+                            behavior: reduced ? "instant" : "smooth",
+                          });
+                          el?.focus({ preventScroll: true });
+                          return !!el;
+                        },
+                      );
+                    }}
+                  />
+                ) : (
+                  <Activity branch={branch} replay={replay} control={control} />
+                )}
                 {tight && (
                   <button
                     className="drawer-close icon-button"

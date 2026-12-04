@@ -4,6 +4,7 @@ import asyncio
 import contextlib
 import os
 import secrets
+import signal
 import sys
 import tempfile
 from pathlib import Path
@@ -73,6 +74,7 @@ class Kernel:
         try:
             self.process = await asyncio.create_subprocess_exec(
                 *command,
+                start_new_session=True,
                 cwd=self.work,
                 env=env,
                 stdin=asyncio.subprocess.PIPE,
@@ -82,7 +84,21 @@ class Kernel:
             self.client = AsyncKernelClient(connection_file=f)
             self.client.load_connection_file()
             self.client.start_channels()
-            ready = asyncio.create_task(self.client.wait_for_ready(timeout=25))
+
+            async def wait_ready():
+                # The standalone bootloader may still be extracting Python when
+                # the first heartbeat expires. Only the owning process knows
+                # whether the worker actually exited.
+                async with asyncio.timeout(30):
+                    while self.alive:
+                        try:
+                            await self.client.wait_for_ready(timeout=5)
+                            return
+                        except RuntimeError:
+                            await asyncio.sleep(0.12)
+                    raise KernelError("The isolated kernel exited during startup.")
+
+            ready = asyncio.create_task(wait_ready())
             exited = asyncio.create_task(self.process.wait())
             try:
                 done, _ = await asyncio.wait(
@@ -103,8 +119,10 @@ class Kernel:
     async def stop(self):
         if self.process:
             if self.alive:
+                if self.process.stdin:
+                    self.process.stdin.close()
                 with contextlib.suppress(ProcessLookupError):
-                    self.process.kill()
+                    os.killpg(self.process.pid, signal.SIGKILL)
             await self.process.wait()
             self.process = None
         if self.client:
@@ -132,7 +150,12 @@ class Kernel:
                         continue
                     kind, content = msg["msg_type"], msg["content"]
                     if kind == "status" and content["execution_state"] == "idle":
-                        return
+                        while True:
+                            reply = await self.client.get_shell_msg(timeout=5)
+                            if reply["parent_header"].get("msg_id") == msg_id:
+                                if reply["content"].get("status") != "ok":
+                                    on_message("execution_failed", {})
+                                return
                     if kind in {
                         "execute_input",
                         "stream",

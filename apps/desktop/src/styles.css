@@ -1308,6 +1308,7 @@ td {
 
 .notebook-cells {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-16);
 }
 .windowed {
@@ -1397,4 +1398,220 @@ td {
 }
 .confirm-actions {
   margin-top: var(--space-20);
+}
+.live-meta,
+.agent-branch,
+.live-meta span,
+.kernel-tools,
+.kernel-tools > span,
+.live-toolbar,
+.live-toolbar h2,
+.live-cell-head,
+.live-cell-head > span,
+.live-output button,
+.cell-link,
+.event-line,
+.run-bar,
+.activity-wait,
+.steering-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.live-meta {
+  margin: 18px 0 36px;
+  gap: 16px;
+  color: var(--color-secondary);
+  font-size: var(--type-12);
+}
+.live-meta i {
+  height: 12px;
+  width: 1px;
+  background: var(--color-strong);
+}
+.live-meta svg,
+.agent-branch svg,
+.kernel-tools svg,
+.live-toolbar h2 svg,
+.live-cell-head svg,
+.activity-wait svg {
+  width: 16px;
+  height: 16px;
+}
+.live-toolbar,
+.run-bar,
+.live-cell-head,
+.event-line {
+  justify-content: space-between;
+}
+.live-toolbar {
+  padding: 0 0 12px;
+  border-bottom: 1px solid var(--color-strong);
+}
+.run-bar {
+  margin: 16px 0 24px;
+  flex-wrap: wrap;
+  color: var(--color-secondary);
+  font-size: var(--type-13);
+}
+.model-select {
+  width: auto;
+  max-width: 55%;
+}
+.live-cell,
+.live-empty {
+  margin-bottom: 16px;
+}
+.live-cell-head {
+  padding: 4px 12px 4px 16px;
+  font-size: var(--type-13);
+  color: var(--color-secondary);
+}
+.live-cell.linked .cell,
+.live-cell:focus-visible .cell {
+  border-color: var(--color-secondary);
+}
+.live-cell.is-running .cell {
+  border-top-color: var(--color-accent);
+}
+.live-output {
+  padding: 12px 16px;
+  background: var(--color-panel);
+  border-top: 1px solid var(--color-border);
+}
+.live-output button,
+.cell-link {
+  font-size: var(--type-12);
+  color: var(--color-secondary);
+  border-radius: 4px;
+  min-height: 24px;
+}
+.live-output button:hover,
+.cell-link:hover {
+  color: var(--color-text);
+  background: var(--color-hover);
+}
+.live-output button svg,
+.cell-link svg {
+  width: 12px;
+  height: 12px;
+}
+.kernel-output,
+.note-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.kernel-output,
+.source-input,
+.live-output code {
+  font: var(--type-13)/1.6 var(--mono);
+}
+.kernel-output {
+  margin: 8px 0 4px;
+  color: var(--color-text);
+}
+.kernel-image {
+  max-width: 100%;
+  max-height: 400px;
+  object-fit: contain;
+}
+.live-empty {
+  padding: 32px;
+  color: var(--color-secondary);
+}
+.live-empty > svg {
+  margin-bottom: 16px;
+  width: 20px;
+  height: 20px;
+}
+.live-empty h3,
+.activity-wait strong {
+  color: var(--color-text);
+  font-weight: 500;
+}
+.live-empty p,
+.live-output p,
+.activity-wait p,
+.kernel-tools {
+  font-size: var(--type-12);
+}
+.kernel-tools {
+  margin-top: 20px;
+  color: var(--color-secondary);
+  flex-wrap: wrap;
+}
+.kernel-tools > span {
+  margin-right: auto;
+}
+.agent-branch {
+  color: var(--color-secondary);
+}
+.event-body {
+  min-width: 0;
+  flex: 1;
+  padding: 0 2px 16px 0;
+}
+.event-line {
+  gap: 4px;
+  align-items: baseline;
+}
+.event-line time {
+  color: var(--color-secondary);
+  font: var(--type-11) var(--mono);
+  white-space: nowrap;
+}
+.live-event p,
+.note-text {
+  overflow-wrap: anywhere;
+}
+.live-event .cell-link {
+  margin-top: 5px;
+}
+.live-event.linked .event-icon {
+  border-color: var(--color-secondary);
+  color: var(--color-text);
+}
+.activity-wait {
+  align-items: flex-start;
+  flex: 1;
+  flex-direction: column;
+  padding: 28px 0;
+  font-size: var(--type-13);
+  color: var(--color-secondary);
+}
+.steering-field {
+  gap: 4px;
+}
+.steering-field input {
+  flex: 1;
+  min-width: 0;
+}
+.steering-field .icon-button {
+  border: 1px solid var(--color-strong);
+}
+.source-input {
+  min-height: 160px;
+}
+.note-text {
+  padding: 16px;
+}
+.bar .crumb {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.bar-end,
+.compact-agent-controls,
+.command-trigger kbd {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.compact-agent-controls {
+  flex-wrap: nowrap;
+}
+@media (max-width: 960px) {
+  .bar-end:has(.compact-agent-controls) .command-trigger span,
+  .bar-end:has(.compact-agent-controls) .command-trigger kbd {
+    display: none;
+  }
 }

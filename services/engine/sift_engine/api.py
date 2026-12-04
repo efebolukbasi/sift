@@ -1,7 +1,7 @@
 from contextlib import asynccontextmanager
 
 from fastapi.responses import JSONResponse
-from sift_engine import projects
+from sift_engine import agent, projects
 from sift_engine.kernel import KernelError
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -40,6 +40,7 @@ async def test_connection(connection: Connection):
     return {"ok": True}
 
 
+app.include_router(agent.router)
 app.include_router(projects.router)
 app.add_api_websocket_route("/projects/{pid}/live", projects.live)
 

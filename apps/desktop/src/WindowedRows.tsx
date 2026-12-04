@@ -1,7 +1,8 @@
-import { useRef, type ReactNode } from "react";
+import { useRef, useImperativeHandle, type Ref, type ReactNode } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 
 type Props<T> = {
+  reveal?: Ref<(index: number, focus: () => boolean) => void>;
   items: T[];
   itemKey: (value: T, index: number) => string;
   estimate: number;
@@ -11,6 +12,7 @@ type Props<T> = {
 };
 /** Keep the normal page flow for short notebooks; measure variable-height rows for long runs. */
 export function WindowedRows<T>({
+  reveal,
   items,
   itemKey,
   estimate,
@@ -28,6 +30,18 @@ export function WindowedRows<T>({
     enabled: windowed,
     overscan: 5,
   });
+  useImperativeHandle(
+    reveal,
+    () => (index, focus) => {
+      if (windowed) list.scrollToIndex(index, { align: "center" });
+      let frames = 0;
+      const mounted = () => {
+        if (!focus() && ++frames < 30) requestAnimationFrame(mounted);
+      };
+      requestAnimationFrame(mounted);
+    },
+    [windowed, list],
+  );
   if (!windowed)
     return (
       <div className={className} role="list" aria-label={label}>

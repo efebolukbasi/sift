@@ -37,6 +37,8 @@ export function Settings() {
     [removing, setRemoving] = useState<Profile | null>(null),
     [busy, setBusy] = useState(""),
     [error, setError] = useState(""),
+    [testError, setTestError] = useState({ id: "", message: "" }),
+    [announcement, announce] = useState(""),
     [tested, setTested] = useState<string[]>([]);
   const [config, setConfig] = useState<Config>({
       name: "",
@@ -75,13 +77,16 @@ export function Settings() {
   }
   async function test(p: Profile) {
     setBusy(p.id);
+    setTestError({ id: "", message: "" });
+    announce("");
     setError("");
     setTested((t) => t.filter((id) => id !== p.id));
     try {
       await useProvider(p.id, null);
       setTested((t) => [...t, p.id]);
+      announce(p.name + " connected");
     } catch (e) {
-      setError(message(e));
+      setTestError({ id: p.id, message: message(e) });
     } finally {
       setBusy("");
     }
@@ -105,10 +110,14 @@ export function Settings() {
         title="Settings"
         description="Manage the model connections available to this workspace."
       />
+      <span className="sr-only" role="status">
+        {announcement}
+      </span>
       <div className="settings-content">
         <div className="row spread provider-heading">
           <h2>Provider connections</h2>
           <Button
+            data-command="Add provider"
             variant="primary"
             onClick={() => {
               setError("");
@@ -147,16 +156,26 @@ export function Settings() {
               <small>{p.endpoint}</small>
             </div>
             <div className="provider-actions">
+              {testError.id === p.id && (
+                <p className="form-error" role="alert">
+                  {testError.message}
+                </p>
+              )}
               {tested.includes(p.id) && (
                 <Badge>
                   <StatusDot />
                   Connected
                 </Badge>
               )}
-              <Button disabled={!!busy} onClick={() => test(p)}>
+              <Button
+                data-command={"Test " + p.name}
+                disabled={!!busy}
+                onClick={() => test(p)}
+              >
                 {busy === p.id ? "Testing…" : "Test connection"}
               </Button>
               <IconButton
+                data-command={"Remove " + p.name}
                 label={"Remove " + p.name}
                 onClick={() => setRemoving(p)}
               >

@@ -17,7 +17,7 @@ def confine(work: Path, runtime: Path) -> None:
     # network clients, credential services or writes to notebook files.
     libs = {Path(sys.base_prefix), Path(sys.prefix), Path(__file__).resolve().parent}
     if getattr(sys, "frozen", False):
-        libs = {Path(sys._MEIPASS)}
+        libs = {Path(sys._MEIPASS), Path(sys.executable)}
     read_paths = [
         "/System/Library",
         "/usr/lib",

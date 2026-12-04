@@ -29,6 +29,8 @@ run("uv", [
   "sift-engine",
   "--collect-submodules",
   "uvicorn",
+  "--exclude-module",
+  "debugpy",
   "--collect-all",
   "ipykernel",
   "--collect-data",

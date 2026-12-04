@@ -147,6 +147,7 @@ export function Dialog({
   title,
   description,
   children,
+  afterClose,
   className = "",
 }: {
   open: boolean;
@@ -155,6 +156,7 @@ export function Dialog({
   description?: string;
   children: ReactNode;
   className?: string;
+  afterClose?: () => void;
 }) {
   const focus = useDialogFocus(".command-trigger");
   return (
@@ -163,6 +165,10 @@ export function Dialog({
         <D.Overlay className="scrim" />
         <D.Content
           {...focus}
+          onCloseAutoFocus={(e) => {
+            focus.onCloseAutoFocus(e);
+            afterClose?.();
+          }}
           {...(description ? {} : { "aria-describedby": undefined })}
           className={"dialog " + className}
         >

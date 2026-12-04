@@ -186,9 +186,13 @@ class Project:
         self.save()
         self.log("run", "Running cell", cell=cid)
         pending_clear = False
+        execution_failed = False
 
         def capture(kind, data):
-            nonlocal pending_clear
+            nonlocal pending_clear, execution_failed
+            if kind == "execution_failed":
+                execution_failed = True
+                return
             if kind == "execute_input":
                 cell.execution_count = data["execution_count"]
             elif kind == "clear_output":
@@ -239,7 +243,9 @@ class Project:
 
         try:
             await self.kernel.execute(cell.source, capture)
-            failed = any(o.output_type == "error" for o in cell.outputs)
+            failed = execution_failed or any(
+                o.output_type == "error" for o in cell.outputs
+            )
             cell.metadata.sift["status"] = "error" if failed else "complete"
             self.log(
                 "error" if failed else "output",
