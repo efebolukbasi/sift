@@ -204,6 +204,10 @@ test("paid research uses explicit limits and per-role models", async ({
     .getByRole("combobox", { name: "Branch agent", exact: true })
     .selectOption("gpt-5.4");
   await page.getByLabel("Run limit (USD)").fill("6");
+  await expect(page.getByLabel("Run limit (USD)")).toHaveAttribute(
+    "aria-describedby",
+    "budget-error",
+  );
   await expect(
     page.getByRole("button", { name: "Start paid run" }),
   ).toBeDisabled();
@@ -457,6 +461,9 @@ test("question-first home, optional starter, local inputs and generic run consen
     "observations.csv",
   );
   expect(loaded).toEqual(["observations.csv"]);
+  await expect(
+    page.getByRole("status").filter({ hasText: "Added observations.csv." }),
+  ).toBeAttached();
   await screenshot(page, "generic-workspace");
   await page.getByRole("button", { name: "Notebook", exact: true }).click();
   await expect(page).toHaveURL(/\/projects\//);

@@ -88,6 +88,8 @@ export function ResearchSetup({
             Run limit (USD)
             <Input
               type="number"
+              aria-invalid={!valid}
+              aria-describedby={valid ? undefined : "budget-error"}
               min="0.01"
               step="0.01"
               required
@@ -100,6 +102,8 @@ export function ResearchSetup({
             Project limit (USD)
             <Input
               type="number"
+              aria-invalid={!valid}
+              aria-describedby={valid ? undefined : "budget-error"}
               min="0.01"
               step="0.01"
               required
@@ -110,7 +114,7 @@ export function ResearchSetup({
           </label>
         </div>
         {!valid && (
-          <p className="form-error">
+          <p className="form-error" role="alert" id="budget-error">
             Enter positive limits. The run limit must fit within the project
             limit.
           </p>

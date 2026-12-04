@@ -1,6 +1,6 @@
 # Sift desktop
 
-The [desktop design file](https://www.figma.com/design/eYLNKPDydVXwbpQfEcwbx3/Sift-Desktop-UI) contains the component library and six reference frames. The reference viewport is 1440 × 900.
+The [desktop design file](https://www.figma.com/design/eYLNKPDydVXwbpQfEcwbx3/Sift-Desktop-UI) contains the component library, notebook views, research workspace and run controls. The reference viewport is 1440 × 900.
 
 | Region                | Measurement |
 | --------------------- | ----------- |
@@ -14,7 +14,7 @@ The [desktop design file](https://www.figma.com/design/eYLNKPDydVXwbpQfEcwbx3/Si
 
 Geist sets the interface and Geist Mono sets code and tabular metrics. Near-black surfaces distinguish the notebook from navigation and activity. Pale line patterns distinguish chart series. Status dots always have a text equivalent.
 
-The three example branches share the same seeded input. Their charts and measurements are read from Jupyter display outputs. A replay uses the saved notebook and its cell execution metadata. A new project opens as a local shell draft.
+The three example branches share the same seeded input. Their charts and measurements are read from Jupyter display outputs. A replay uses the saved notebook and its cell execution metadata. New projects open on the research question and its local inputs. The notebook inspector follows the selected task. Role-model overrides expand inside run setup.
 
 ## Reference screens
 
@@ -24,3 +24,14 @@ The three example branches share the same seeded input. Their charts and measure
 - [Compare branches](https://www.figma.com/design/eYLNKPDydVXwbpQfEcwbx3/Sift-Desktop-UI?node-id=4-367)
 - [Settings and providers](https://www.figma.com/design/eYLNKPDydVXwbpQfEcwbx3/Sift-Desktop-UI?node-id=4-478)
 - [Command palette](https://www.figma.com/design/eYLNKPDydVXwbpQfEcwbx3/Sift-Desktop-UI?node-id=4-583)
+- [New project and starter](https://www.figma.com/design/eYLNKPDydVXwbpQfEcwbx3/Sift-Desktop-UI?node-id=24-187)
+- [Research workspace](https://www.figma.com/design/eYLNKPDydVXwbpQfEcwbx3/Sift-Desktop-UI?node-id=25-4)
+- [Run setup](https://www.figma.com/design/eYLNKPDydVXwbpQfEcwbx3/Sift-Desktop-UI?node-id=19-234)
+- [Role model overrides](https://www.figma.com/design/eYLNKPDydVXwbpQfEcwbx3/Sift-Desktop-UI?node-id=24-3)
+- [Research graph](https://www.figma.com/design/eYLNKPDydVXwbpQfEcwbx3/Sift-Desktop-UI?node-id=19-2)
+- [Results ledger](https://www.figma.com/design/eYLNKPDydVXwbpQfEcwbx3/Sift-Desktop-UI?node-id=20-5)
+- [Cited report](https://www.figma.com/design/eYLNKPDydVXwbpQfEcwbx3/Sift-Desktop-UI?node-id=20-190)
+- [Paper simulation](https://www.figma.com/design/eYLNKPDydVXwbpQfEcwbx3/Sift-Desktop-UI?node-id=19-442)
+- [Paper account](https://www.figma.com/design/eYLNKPDydVXwbpQfEcwbx3/Sift-Desktop-UI?node-id=20-372)
+
+The [live sensor notebook](docs/screenshots/sensor-experiment.png) shows the local model’s completed run and its captured errors for both filters.

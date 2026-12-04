@@ -13,6 +13,7 @@ export function ProjectInputs({
 }) {
   const [files, setFiles] = useState<InputList["files"]>([]),
     [busy, setBusy] = useState(false),
+    [notice, setNotice] = useState(""),
     [error, setError] = useState("");
   const picker = useRef<HTMLInputElement>(null),
     base = "/projects/" + project + "/inputs";
@@ -33,7 +34,9 @@ export function ProjectInputs({
   async function add(files: FileList | null) {
     if (!files?.length) return;
     setBusy(true);
+    setNotice("");
     setError("");
+    const added: string[] = [];
     try {
       for (const f of Array.from(files)) {
         if (
@@ -44,6 +47,7 @@ export function ProjectInputs({
             "Choose a CSV, TSV, JSON, JSONL, or TXT file up to 16 MiB.",
           );
         await uploadProjectInput(project, f);
+        added.push(f.name);
         setFiles((prev) => [
           ...prev.filter((v) => v.name !== f.name),
           { name: f.name, bytes: f.size },
@@ -53,11 +57,20 @@ export function ProjectInputs({
       setError(message(e));
     } finally {
       setBusy(false);
+      if (added.length)
+        setNotice(
+          added.length === 1
+            ? "Added " + added[0] + "."
+            : "Added " + added.length + " files.",
+        );
       if (picker.current) picker.current.value = "";
     }
   }
   return (
     <div className="project-inputs">
+      <span className="sr-only" role="status">
+        {notice}
+      </span>
       <input
         hidden
         type="file"
