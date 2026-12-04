@@ -130,6 +130,12 @@ fn main() {
             if let tauri::RunEvent::Exit = event {
                 if let Some(mut child) = app.state::<Engine>().child.lock().unwrap().take() {
                     drop(child.stdin.take());
+                    for _ in 0..40 {
+                        if matches!(child.try_wait(), Ok(Some(_))) {
+                            return;
+                        }
+                        std::thread::sleep(std::time::Duration::from_millis(50));
+                    }
                     let _ = child.kill();
                     let _ = child.wait();
                 }

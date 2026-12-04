@@ -34,4 +34,9 @@ async def serve() -> None:
 
 
 if __name__ == "__main__":
-    asyncio.run(serve())
+    if sys.argv[1:2] == ["--kernel"]:
+        from sift_engine.worker import main
+
+        main(sys.argv[2])
+    else:
+        asyncio.run(serve())
