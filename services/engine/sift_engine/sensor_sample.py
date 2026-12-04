@@ -45,12 +45,36 @@ def materialize(work, phase, seed):
     return hashlib.sha256(payload).hexdigest()
 
 
+# Copied alongside the CSVs for the user-directed notebook. Scheduled branch
+# agents implement their own estimate function and use the independent scorer.
+FILTER_HELPER = """from csv import DictReader
+from statistics import mean, median
+
+
+def errors(split, window):
+    # Compare causal filters on one split.
+    if split not in ("development", "evaluation") or not isinstance(window, int) or window < 1:
+        raise ValueError("Choose a data split and positive window.")
+    with open(split + "/sensor.csv", newline="") as source:
+        rows = list(DictReader(source))
+    observed = [float(row["observed"]) for row in rows]
+    reference = [float(row["reference"]) for row in rows]
+    windows = [observed[max(0, i-window+1):i+1] for i in range(len(rows))]
+    return {name: mean(abs(reducer(w)-target) for w, target in zip(windows, reference))
+            for name, reducer in (("moving_average", mean), ("rolling_median", median))}
+"""
+
+
 def initialize(project):
     folder = project.folder / "files"
     # In a user-directed notebook both splits are inspectable. Scheduled research
     # tasks get only their own phase from materialize() in a fresh workspace.
-    materialize(folder / "development", "validation", 17)
-    materialize(folder / "evaluation", "holdout", 17)
+    for directory, phase in (("development", "validation"), ("evaluation", "holdout")):
+        if not (folder / directory / "sensor.csv").exists():
+            materialize(folder / directory, phase, 17)
+    helper = folder / "sensor_tools.py"
+    if not helper.exists():
+        helper.write_text(FILTER_HELPER)
 
 
 def evaluation(source):

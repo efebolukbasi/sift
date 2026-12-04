@@ -113,9 +113,11 @@ class Experiment:
         await p.kernel.start()
         p.log("kernel", "Kernel ready")
         starter_instruction = (
-            "For this starter, compare short trailing moving averages of the observed series. Use csv.DictReader and statistics.mean only. "
-            "Loop over 'development/sensor.csv' and 'evaluation/sensor.csv'. Convert the observed and reference fields to floats. "
-            "For each window, estimate from recent observed values, compute mean absolute error against reference, and print the split, window and error. "
+            "An inspectable local helper already implements both causal filters and their errors. "
+            "Load it with: from runpy import run_path; errors = run_path('sensor_tools.py')['errors']. "
+            "Calling errors('development', window) or errors('evaluation', window) computes a dictionary of moving_average and rolling_median errors. "
+            "Choose a short, positive integer window on development. Evaluate both filters with that frozen window and print both dictionaries with their split names. "
+            "Use this helper directly. Write a short notebook cell. "
             if p.info["question"] == sensor_sample.QUESTION
             else ""
         )
@@ -127,7 +129,29 @@ class Experiment:
         await self.checkpoint()
         self.last = p.add(code)
         await self.execute(self.last)
+        repairs = 0
         while True:
+            last = p.cell(self.last)
+            if last.metadata.get("sift", {}).get("status") == "error":
+                if repairs >= 2:
+                    raise Limit(
+                        "The cell still raises an error after two revisions. Inspect its captured output."
+                    )
+                repairs += 1
+                error = output_text(last)
+                p.log("decision", "Revising the failed cell", cell=self.last)
+                code = await self.ask(
+                    starter_instruction
+                    + "Fix this Python cell using its actual error. Return only complete replacement Python code. "
+                    + last.source[:2600]
+                    + "\nKernel error: "
+                    + error[:900],
+                    750,
+                )
+                self.last = p.add(code)
+                await self.execute(self.last)
+                continue
+            repairs = 0
             reply = await self.ask(
                 """Inspect the captured output. Check that it includes every requested quantity in the requested format. If a quantity or format is missing, write a follow-up cell. Choose exactly one next action as a JSON object.
 If the computation answers the question, reply {"tool":"finish"}.

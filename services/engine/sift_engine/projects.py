@@ -58,11 +58,7 @@ class Source(BaseModel):
 async def create(draft: Draft):
     project = workspace().project(draft.id, draft)
     if project.info["question"] == sensor_sample.QUESTION or draft.starter == "sensor":
-        if (
-            not (project.folder / "files/development/sensor.csv").exists()
-            or not (project.folder / "files/evaluation/sensor.csv").exists()
-        ):
-            sensor_sample.initialize(project)
+        sensor_sample.initialize(project)
     return project.snapshot()
 
 
