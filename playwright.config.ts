@@ -2,7 +2,9 @@ import { defineConfig } from "@playwright/test";
 const live =
   !process.env.CI &&
   (process.env.SIFT_LIVE_STUDIES === "1" ||
-    process.argv.some((arg) => arg.includes("@live-study")));
+    process.argv.some(
+      (arg) => arg.includes("@live-study") || arg.includes("@panel-study"),
+    ));
 if (live) process.env.SIFT_LIVE_STUDIES = "1";
 const port = live ? 1420 : 1431;
 const url = "http://127.0.0.1:" + port;

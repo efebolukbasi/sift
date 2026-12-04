@@ -1,0 +1,14 @@
+node	name	role	state	local_model_calls	input_tokens	output_tokens	api_cost_usd
+plan	Lead	pi	complete	1	619	313	0.000000000
+search-dataset	Find datasets	discovery	complete	0	0	0	0.000000000
+search-paper	Find publications	literature	complete	0	0	0	0.000000000
+protocol	Review available evidence	pi	complete	1	634	129	0.000000000
+branch-pooled	Pooled control change	branch	complete	1	518	68	0.000000000
+branch-adjacent	Adjacent-control DiD	branch	complete	1	524	76	0.000000000
+branch-matched	Pretrend-matched adjacent DiD	branch	complete	1	524	69	0.000000000
+panel-review	Compare placebo errors and freeze selection	critic	complete	1	1386	105	0.000000000
+final-pooled	Observed contrast · Pooled control change	branch	complete	0	0	0	0.000000000
+final-adjacent	Observed contrast · Adjacent-control DiD	branch	complete	0	0	0	0.000000000
+final-matched	Observed contrast · Pretrend-matched adjacent DiD	branch	complete	0	0	0	0.000000000
+replicate	Replicate Pooled control change	replicator	complete	1	582	76	0.000000000
+report	Report the comparative study	synthesizer	complete	1	1256	153	0.000000000

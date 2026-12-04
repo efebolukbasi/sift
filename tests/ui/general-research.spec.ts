@@ -7,7 +7,17 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { createInterface } from "node:readline";
 
+const panelFolder = path.resolve("docs/studies/minimum-wage");
 const studies = [
+  {
+    slug: "wage-panel",
+    title: "Minimum wage and teen employment",
+    question: readFileSync(
+      path.join(panelFolder, "question.txt"),
+      "utf8",
+    ).trim(),
+    role: "branch",
+  },
   {
     slug: "demography",
     title: "Life expectancy in Brazil and Mexico",
@@ -85,6 +95,27 @@ function verifyFinding(
   const cited = run.ledger.filter((e) =>
     run.report.includes("ledger/" + e.id + ".md"),
   );
+  if (slug === "wage-panel") {
+    const branches = run.nodes.filter(
+      (n) => n.role === "branch" && n.id.startsWith("branch-"),
+    );
+    expect(branches.length).toBeGreaterThanOrEqual(3);
+    const placebos = run.ledger.filter(
+      (e) =>
+        e.metric === "placebo MAE" && branches.some((n) => n.id === e.node),
+    );
+    expect(placebos).toHaveLength(branches.length);
+    expect(
+      placebos.every((e) => e.value >= 0 && Number.isFinite(e.value)),
+    ).toBe(true);
+    expect(run.report).toMatch(/placebo/i);
+    expect(run.report).toMatch(/downgrad|reject|lower confidence/i);
+    expect(cited.some((e) => e.metric === "end-year contrast")).toBe(true);
+    expect(
+      run.nodes.some((n) => n.role === "replicator" && n.state === "complete"),
+    ).toBe(true);
+    return;
+  }
   if (slug === "cool-roofs") {
     const paper = run.sources.find(
       (s) => s.sha256 && /cool roofs/i.test(s.title) && /Nouna/i.test(s.title),
@@ -206,7 +237,8 @@ async function captureWorkspace(page: Page, filename: string) {
 }
 
 for (const study of studies) {
-  test(study.title + " @live-study", async ({ page }, info) => {
+  const tag = study.slug === "wage-panel" ? "@panel-study" : "@live-study";
+  test(study.title + " " + tag, async ({ page }, info) => {
     test.skip(
       process.env.SIFT_LIVE_STUDIES !== "1" || !!process.env.CI,
       "Explicit local-model acceptance run",
@@ -258,7 +290,12 @@ for (const study of studies) {
           );
         return (await result.json()) as T;
       }
-      const inventory = study.slug === "code-size" ? moduleInventory() : "";
+      const inventory =
+        study.slug === "wage-panel"
+          ? readFileSync(path.join(panelFolder, "panel.csv"), "utf8")
+          : study.slug === "code-size"
+            ? moduleInventory()
+            : "";
       expect(["127.0.0.1", "[::1]", "localhost"]).toContain(
         new URL(endpoint).hostname,
       );
@@ -331,7 +368,7 @@ for (const study of studies) {
         await page
           .locator('input[type="file"]:not([webkitdirectory])')
           .setInputFiles({
-            name: "modules.csv",
+            name: study.slug === "wage-panel" ? "panel.csv" : "modules.csv",
             mimeType: "text/csv",
             buffer: Buffer.from(inventory),
           });
@@ -369,13 +406,23 @@ for (const study of studies) {
         if (
           !mid &&
           research.nodes.length >= 5 &&
+          (study.slug !== "wage-panel" ||
+            research.nodes.filter(
+              (n) => n.role === "branch" && n.id.startsWith("branch-"),
+            ).length >= 3) &&
           research.sources.some((s) => s.sha256) &&
           lastState === "running" &&
           (await page
             .getByRole("tree", { name: "Research agents" })
             .isVisible())
         ) {
-          if (study.slug === "cool-roofs") {
+          if (study.slug === "wage-panel") {
+            await page.locator('[data-agent="protocol"]').click();
+            const methods = page.locator('[data-agent^="branch-"]');
+            await methods.last().scrollIntoViewIfNeeded();
+            await expect(methods.first()).toBeInViewport();
+            await expect(methods.last()).toBeInViewport();
+          } else if (study.slug === "cool-roofs") {
             const search = research.nodes.find((n) => n.id === "search-paper");
             if (search)
               await page.locator('[data-agent="search-paper"]').click();

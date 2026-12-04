@@ -17,3 +17,5 @@ The three pictured runs started from empty projects in one acceptance test. A se
 The literature report quotes Kate Bärnighausen and colleagues, _Acceptability of cool roofs: a qualitative study in Nouna, Burkina Faso_. The screenshot shows an excerpt from the published text with normalized whitespace. [Paper](https://doi.org/10.1186/s12889-025-23806-w) · [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/)
 
 Follow the local acceptance instructions to repeat the studies with your model. Catalog results, model decisions and repository line counts can change between runs. [Live acceptance instructions](../CONTRIBUTING.md#live-research-acceptance)
+
+A fourth, open-ended study tested three competing explanations of teen employment trends after state minimum-wage increases. It includes the Critic's selection, a fresh-kernel replication, a downloadable report with notebook receipts, per-node costs and screenshots of failure recovery. [Minimum-wage study](studies/minimum-wage/README.md)

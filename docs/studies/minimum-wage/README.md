@@ -18,6 +18,26 @@ Seven treated states qualify: Arkansas, Maine, Maryland, Massachusetts, Nebraska
 
 Each method receives the same pre-event folds. The Critic can compare mean absolute errors against each other and against the prediction of no change. Only after recording the comparison does the engine measure the event-year contrast and the change through 2023. Methods use percentage points and give each qualifying treated state equal weight.
 
+## Observed results in the local-model run
+
+Lead commissioned three independent notebook branches. The Critic rejected pooled controls for primary interpretation and downgraded both neighbor methods. A fresh kernel reproduced the pooled result. Seven treated states supplied fourteen pre-event comparisons. [Branching tree](../../screenshots/wage-panel-local-tree.png) · [Completed report](../../screenshots/wage-panel-local-report.png) · [Download the report, evidence receipts, captured notebooks and inputs](local-report.zip)
+
+| Approach                                   | Pre-event mean absolute error | Event-year difference | Difference through 2023 |
+| ------------------------------------------ | ----------------------------: | --------------------: | ----------------------: |
+| Pooled control change                      |                         1.450 |                −0.640 |                  −1.856 |
+| Adjacent-control difference-in-differences |                         1.838 |                −0.832 |                  −2.517 |
+| Pretrend-matched adjacent controls         |                         1.733 |                −0.423 |                  −2.339 |
+
+All figures are percentage points. Pooled controls had the lowest error among the three competing methods. Simply predicting no change had a lower error still, **1.165**. The neighbor-only estimates suggest slower teen employment growth in the qualifying states, but none of these comparisons supported a confident causal conclusion. In particular, the comparison says little about states excluded by the stability or adjacency criteria.
+
+The local model made eight calls across thirteen nodes and incurred **$0 in provider charges**. The node export includes each task's input tokens, output tokens and cost. The paid verifier uses a saved connection and reconciles each Responses API usage receipt against its task in the project. [Per-node cost export](local-node-costs.tsv) · [Paid verification instructions](../../openai-verification.md)
+
+## Failure checks
+
+- Killing a kernel during execution preserved the partial cell output and marked the branch failed. The incomplete cell produced no ledger entry. Resuming reran the cell in a fresh kernel. [Kernel failure](../../screenshots/study-kernel-failure.png)
+- A dataset that returned HTTP 404 kept its retrieval error in Sources and the agent tree. Discovery could continue with another source. The screenshot uses a controlled HTTP endpoint so the case is repeatable. [Source failure](../../screenshots/study-source-failure.png)
+- A second run in the same verification project replayed a recorded API response. Its first call accounted for $0.001083 at the model tariff. The next call needed a reservation of $0.01125975 against a total run cap of $0.0111285. Sift stopped before dispatch, showed the reason on the affected node and released all reservations. This replay incurred $0 in provider charges. [Budget stop](../../screenshots/study-budget-replay.png)
+
 ## Reproduction
 
 Open a new Sift project, enter the study question and attach the CSV. The general research workspace supports this panel without a study-specific screen. The opt-in local end-to-end test uses a configured loopback model and real Jupyter kernels.
