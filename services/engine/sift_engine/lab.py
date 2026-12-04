@@ -281,10 +281,12 @@ class Project(Notebook):
             (self.id,),
         ).fetchall()
         from sift_engine.research import latest
+        from sift_engine.research_store import project_model_selection
 
         research = latest(self)
         return {
             "research": research.snapshot() if research else None,
+            "model_selection": project_model_selection(self),
             **self.info,
             "state": self.state,
             "run": self.run_id,

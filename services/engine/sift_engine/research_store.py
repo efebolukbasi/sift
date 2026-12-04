@@ -80,6 +80,16 @@ def unpack(row):
     return node
 
 
+def project_model_selection(project):
+    row = project.db.execute(
+        """SELECT c.value FROM research_runs r JOIN research_checkpoints c ON c.run=r.id
+           WHERE r.project=? AND c.node='lead' AND c.name='model_selection'
+           ORDER BY r.rowid DESC LIMIT 1""",
+        (project.id,),
+    ).fetchone()
+    return json.loads(row[0]) if row else None
+
+
 class ResearchStore:
     def __init__(self, p, rid):
         self.project, self.db, self.run = p, p.db, rid
@@ -111,6 +121,11 @@ class ResearchStore:
                     settings.sample,
                 ),
             )
+            if settings.model_selection:
+                p.db.execute(
+                    "INSERT INTO research_checkpoints(run,node,name,value) VALUES(?,'lead','model_selection',?)",
+                    (rid, settings.model_selection.model_dump_json()),
+                )
         return store
 
     def info(self):
@@ -434,8 +449,34 @@ class ResearchStore:
         recent = self.trace_page()
         for entry in recent:
             entry["detail"] = entry["detail"][:1200]
+        rating = None
+        if info["report"] and info["state"] == "complete":
+            rating = self.restore("report", "conclusion")
+            if rating is None:
+                # Existing reports retain their immutable Markdown and capture files.
+                from sift_engine.conclusions import conclusion
+
+                rating = conclusion(self)
+        if rating is not None:
+            panel = self.restore("protocol", "panel_methods")
+            if panel or rating["verdict"] == "Inconclusive":
+                primaries = set(
+                    self.restore(
+                        "report",
+                        "primary_methods",
+                        self.restore("panel-review", "leaders", []),
+                    )
+                )
+                if rating["verdict"] == "Inconclusive":
+                    primaries.clear()
+                for n in nodes:
+                    if n.get("branch"):
+                        n["interpretation"] = (
+                            "primary" if n["branch"] in primaries else "diagnostic"
+                        )
         return {
             "id": self.run,
+            "conclusion": rating,
             "state": info["state"],
             "run_cap": info["cap"] / DOLLAR,
             "project_cap": pcap / DOLLAR,
@@ -457,6 +498,7 @@ class ResearchStore:
             "calls": calls,
             "memory": self.recall(),
             "roles": json.loads(info["models"]),
+            "model_selection": self.restore("lead", "model_selection"),
             "report": info["report"],
         }
 

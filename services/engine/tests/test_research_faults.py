@@ -249,7 +249,14 @@ def test_dead_attached_url_is_excluded_from_evidence(
         x["kind"] == "source_error" and receipt["url"] in x["detail"]
         for x in snap["trace"]
     )
-    assert snap["state"] == "complete" and snap["calls"] == [] and snap["ledger"] == []
+    assert snap["state"] == "complete" and snap["calls"] == []
+    # No failed source becomes study evidence. The live verdict cites the kernel's
+    # honest zero count of available prior result receipts.
+    assert [(m["node"], m["metric"], m["value"]) for m in snap["ledger"]] == [
+        ("report", "prior ledger measurements", 0)
+    ]
+    assert snap["conclusion"]["verdict"] == "Inconclusive"
+    assert snap["conclusion"]["evidence"] == [snap["ledger"][0]["id"]]
     assert missing["id"] not in snap["report"] and missing["url"] not in snap["report"]
     if with_good_source:
         assert node["state"] == "complete"

@@ -383,16 +383,10 @@ def test_empty_selection_finishes_with_a_negative_report(tmp_path, monkeypatch):
     lab, s = create(tmp_path)
     s.add("selection", "pi", "Select", params={"operation": "select"})
 
-    class Book:
-        async def measure(self, *_args):
-            pass
-
-        def note(self, *_args):
-            pass
-
     r = Runner(s, connection())
-    monkeypatch.setattr(r, "notebook", lambda _nid: Book())
-    asyncio.run(asyncio.wait_for(r.schedule(), 3))
+    asyncio.run(asyncio.wait_for(r.schedule(), 30))
+    assert s.snapshot()["conclusion"]["evidence"]
+    assert s.ledger("report")[0]["value"] == 0
     assert s.info()["state"] == "complete"
     assert "inconclusive" in s.info()["report"]
     assert "holdout" not in s.info()["report"].lower()
@@ -616,6 +610,22 @@ def test_lead_routes_attached_evidence_to_verified_report(tmp_path, mode):
             assert len(snap["sources"]) == 1
             assert any(m["role"] == "lead" for m in snap["thread"])
             report = snap["report"]
+            rating = snap["conclusion"]
+            assert rating["verdict"] == (
+                "Weak" if mode == "literature" else "Supported"
+            )
+            assert rating["evidence"] and all(
+                f"ledger/{i}.md" in report for i in rating["evidence"]
+            )
+            if mode == "literature":
+                assert (
+                    next(
+                        row["value"]
+                        for row in s.ledger("report")
+                        if row["metric"] == "verified source passages"
+                    )
+                    == 1
+                )
             assert "(sources/local-" in report and "(ledger/" in report
             if mode != "literature":
                 assert (

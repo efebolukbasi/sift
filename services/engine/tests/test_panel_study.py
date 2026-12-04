@@ -91,10 +91,16 @@ def test_event_methods_handle_missing_years_without_filling_or_changing_controls
 
 
 @pytest.mark.parametrize(
-    ("identical", "reject_all"), [(True, False), (False, False), (False, True)]
+    ("identical", "reject_all", "retain_failed"),
+    [
+        (True, False, False),
+        (False, False, False),
+        (False, True, False),
+        (False, False, True),
+    ],
 )
 def test_event_comparison_through_scheduler_with_ties_and_replication(
-    tmp_path, identical, reject_all
+    tmp_path, identical, reject_all, retain_failed
 ):
     real = tmp_path / "workspace"
     real.mkdir()
@@ -112,7 +118,9 @@ def test_event_comparison_through_scheduler_with_ties_and_replication(
     s = ResearchStore.create(project, settings)
     files = project.folder / "files"
     files.mkdir(exist_ok=True)
-    write_panel(files / "panel.csv", identical=identical, flat_pre=reject_all)
+    write_panel(
+        files / "panel.csv", identical=identical, flat_pre=(reject_all or retain_failed)
+    )
     s.add("plan", "pi", "Lead", params={"operation": "lead"})
 
     chosen = ["pooled", "adjacent", "matched"]
@@ -169,6 +177,8 @@ def test_event_comparison_through_scheduler_with_ties_and_replication(
                     for item in comparisons.values()
                 )
                 result.update({m: "reject_persistence" for m in chosen})
+            if retain_failed:
+                result.update({m: "retain" for m in chosen})
         return terminal(name, result)
 
     async def check():
@@ -195,11 +205,15 @@ def test_event_comparison_through_scheduler_with_ties_and_replication(
                     and "was tied" in report
                     and "downgraded" not in report
                 )
-            elif reject_all:
+            elif reject_all or retain_failed:
                 assert leaders == []
                 assert s.restore("panel-review", "validation_leaders") == ["matched"]
-                assert s.restore("branch-matched", "verdict")["decision"] == "rejected"
-                assert "won the pre-event prediction comparison" in report
+                assert s.restore("branch-matched", "verdict")["decision"] == (
+                    "retained" if retain_failed else "rejected"
+                )
+                assert (
+                    "had the lowest pre-event error among the tested methods" in report
+                )
                 assert (
                     "primary effect is inconclusive" in report
                     and "As a diagnostic estimate only" in report
@@ -212,6 +226,20 @@ def test_event_comparison_through_scheduler_with_ties_and_replication(
                 assert leaders == ["matched"] and "Downgraded because" in report
                 assert s.restore("branch-pooled", "verdict")["decision"] == "rejected"
             assert s.restore("replicate", "matched")
+            result = s.snapshot()["conclusion"]
+            assert result["verdict"] == (
+                "Inconclusive" if reject_all or retain_failed else "Weak"
+            )
+            assert result == s.restore("report", "conclusion")
+            assert result["evidence"] and set(result["evidence"]) <= {
+                row["id"] for row in s.ledger()
+            }
+            assert report.partition("## Findings")[0].startswith(
+                "# Panel comparison\n\n## Evidence verdict\n"
+            )
+            if reject_all or retain_failed:
+                assert "assuming no change" in result["reason"]
+                assert "diagnostic" in result["reason"]
             assert (
                 "percentage points" in report
                 and "From the year before each event" in report

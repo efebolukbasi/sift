@@ -8,6 +8,7 @@ from typing import Literal
 from pydantic import Field, create_model
 
 from sift_engine import panel_methods
+from sift_engine.conclusions import improves
 from sift_engine.research_store import KernelEvidenceError
 from sift_engine.research_tools import (
     Tool,
@@ -421,7 +422,12 @@ class PanelStudy:
             )
         validation_leaders = leaders
         s.checkpoint(nid, "validation_leaders", validation_leaders)
-        retained = [m for m in rows if rulings[m] == "retain"]
+        retained = [
+            m
+            for m, r in rows.items()
+            if rulings[m] == "retain"
+            and improves(r["placebo MAE"]["value"], r["no-change MAE"]["value"])
+        ]
         if retained:
             best = min(rows[m]["placebo MAE"]["value"] for m in retained)
         leaders = [
@@ -431,6 +437,17 @@ class PanelStudy:
                 rows[m]["placebo MAE"]["value"], best, rel_tol=1e-12, abs_tol=1e-12
             )
         ]
+        if not leaders:
+            s.finding(
+                nid,
+                "No estimator cleared both review and the no-change benchmark. Any replication is diagnostic.",
+            )
+        for m in rows:
+            if rulings[m] == "retain" and m not in retained:
+                s.finding(
+                    "branch-" + m,
+                    "The Critic retained this method, but its placebo error did not improve on no change. Its result is diagnostic.",
+                )
         s.checkpoint(nid, "concern", review.concern)
         s.checkpoint(nid, "leaders", leaders)
         self.notebook(nid).note(
@@ -456,7 +473,8 @@ class PanelStudy:
             s.add(
                 key,
                 "replicator",
-                "Replicate " + METHODS[m][0],
+                ("Replicate " if m in leaders else "Replicate diagnostic · ")
+                + METHODS[m][0],
                 ["final-" + m],
                 {"operation": "panel_replica", "method": m, "source": "final-" + m},
                 m,
@@ -547,12 +565,20 @@ class PanelStudy:
                 for i, m in enumerate(leaders)
             },
         )
+        leaders = [
+            m
+            for m in leaders
+            if m in replicas
+            and s.restore(replicas[m], "matched", False)
+            and effects[m].get("estimated contrast", {}).get("value") is not None
+        ]
+        s.checkpoint(n["id"], "primary_methods", leaders)
         if validation_leaders:
             raw = validation_leaders[0]
             r = placebos[raw]
             title = ", ".join(METHODS[m][0] for m in validation_leaders)
             verb = (
-                "won the pre-event prediction comparison"
+                "had the lowest pre-event error among the tested methods"
                 if len(validation_leaders) == 1
                 else "tied for the lowest pre-event prediction error"
             )
@@ -610,6 +636,10 @@ class PanelStudy:
                 m
                 for m in methods
                 if m != winner
+                and improves(
+                    placebos[m]["placebo MAE"]["value"],
+                    placebos[m]["no-change MAE"]["value"],
+                )
                 and s.restore("branch-" + m, "verdict", {}).get("decision")
                 == "retained"
             ]
@@ -620,7 +650,9 @@ class PanelStudy:
                 )
                 reason += f" The closest other retained method, {METHODS[runner_up][0]}, had an error of {cite(placebos[runner_up], 'placebo MAE')}."
             elif len(methods) > 1:
-                reason += " Each alternative was downgraded or rejected during review."
+                reason += (
+                    " No other retained method improved on the no-change benchmark."
+                )
             lines += [reason, ""]
         else:
             lines += [
@@ -796,4 +828,4 @@ class PanelStudy:
                 "",
             ]
         lines.extend(source_section(s, s.restore("source-review", "accepted", [])))
-        self.save_report(n["id"], "\n".join(lines) + "\n")
+        await self.save_report(n["id"], "\n".join(lines) + "\n")

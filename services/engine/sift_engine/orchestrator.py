@@ -28,6 +28,7 @@ from sift_engine.study_sources import (
     markdown_text,
 )
 
+from sift_engine.conclusions import conclusion, stated_change, verdict_markdown
 from sift_engine import responses, sensor_sample
 from sift_engine.kernel import KernelError
 from sift_engine.panel_study import PanelStudy, panel_requested
@@ -63,6 +64,7 @@ from sift_engine.research_tools import (
     frozen_inputs,
     inventory,
     write_text,
+    write_ledger_receipts,
     report,
 )
 
@@ -1101,6 +1103,11 @@ class Runner(PanelStudy):
                 + "\n"
                 + TABLE_COMPUTE
             )
+            s.checkpoint(
+                nid,
+                "stated_change",
+                stated_change(s.project.info["question"], spec.model_dump()),
+            )
             try:
                 await b.measure(code, "description", data_hash, 0)
             except KernelEvidenceError as exc:
@@ -1354,7 +1361,7 @@ class Runner(PanelStudy):
         concern = s.restore("table-review", "limitation", "")
         if concern and not any(ch.isdigit() for ch in concern):
             lines.extend(["", "Reviewer’s assessment: " + markdown_text(concern)])
-        self.save_report(n["id"], "\n".join(lines) + "\n")
+        await self.save_report(n["id"], "\n".join(lines) + "\n")
 
     async def stage_reading(self, n):
         s = self.s
@@ -1536,6 +1543,34 @@ class Runner(PanelStudy):
     async def stage_literature_report(self, n):
         s = self.s
         accepted = s.restore("source-review", "accepted", [])
+        if accepted and s.ledger("reading"):
+            origin = (
+                s.project.folder
+                / "research"
+                / s.run
+                / "tasks"
+                / "reading"
+                / "files"
+                / "passages.json"
+            )
+            payload = origin.read_bytes()
+            fingerprint = hashlib.sha256(payload).hexdigest()
+            if fingerprint != s.ledger("reading")[0]["data_hash"]:
+                raise ValueError(
+                    "The passage corpus differs from the reading notebook capture."
+                )
+            book = self.notebook(n["id"])
+            write_text(book.work / "passages.json", payload.decode())
+            ids = sorted({r["passage_id"] for r in accepted})
+            source = (
+                LOCATE_INPUTS + "import json\nfrom pathlib import Path\n"
+                "corpus=json.loads(Path('passages.json').read_text())\n"
+                + f"wanted={ids!r}\n"
+                + "checked=[p for p in corpus if p['id'] in wanted and p['text'].strip()]\n"
+                "assert len(checked)==len(wanted), 'A reviewed passage is missing'\n"
+                "display({'application/json':{'verified source passages':len(checked),'quoted records':checked}},raw=True)"
+            )
+            await book.measure(source, "reviewed passages", fingerprint, 0)
         source_lines = source_section(s, accepted)
         lines = ["# Research findings", "", "## Evidence from the literature", ""]
         if not accepted:
@@ -1565,10 +1600,38 @@ class Runner(PanelStudy):
                 "The review covers the accessible passages saved in this run. Findings depend on their study designs, populations and measurement choices.",
             ]
         )
-        self.save_report(n["id"], "\n".join(lines) + "\n")
+        await self.save_report(n["id"], "\n".join(lines) + "\n")
 
-    def save_report(self, nid, text):
+    async def save_report(self, nid, text):
         s = self.s
+        rating = conclusion(s)
+        if not rating["evidence"]:
+            # Even an empty study has a verifiable evidence inventory. Measure it
+            # in a fresh kernel; archive that receipt alongside the verdict.
+            book = self.notebook(nid)
+            inventory_rows = [
+                (m["id"], m["node"]) for m in s.ledger() if m["node"] != nid
+            ]
+            data = json.dumps(inventory_rows, sort_keys=True)
+            write_text(book.work / "evidence-inventory.json", data)
+            source = (
+                LOCATE_INPUTS + "import json\nfrom pathlib import Path\n"
+                "entries=json.loads(Path('evidence-inventory.json').read_text())\n"
+                "display({'application/json':{'prior ledger measurements':len(entries)}},raw=True)"
+            )
+            await book.measure(
+                source,
+                "evidence coverage",
+                hashlib.sha256(data.encode()).hexdigest(),
+                0,
+            )
+            coverage = next(
+                m for m in s.ledger(nid) if m["metric"] == "prior ledger measurements"
+            )
+            rating["evidence"] = [coverage["id"]]
+            write_ledger_receipts(s)
+        text = verdict_markdown(text, rating, s.ledger())
+        s.checkpoint(nid, "conclusion", rating)
         write_text(s.project.folder / "research" / s.run / "report.md", text)
         with s.db:
             s.db.execute("UPDATE research_runs SET report=? WHERE id=?", (text, s.run))
@@ -1892,7 +1955,7 @@ class Runner(PanelStudy):
             instruction = (
                 "Implement a Python function estimate(values) that returns a filtered sequence of the same length. Use only the supplied observations and standard library, without file access or display calls. The engine evaluates estimates against the withheld reference and captures negative mean absolute error."
                 if self.sensor
-                else "Write executable Python using the standard library. Read the listed frozen inputs by their relative paths. Implement the shared preregistered score, units and direction from actual files, mathematical computation or the expressly identified simulation. Never invent an observation, hardcode a result, or fetch data. Consume seed for randomized methods. End with display({'application/json': {'score': computed_value, ...}},raw=True). The cell must be reproducible from an empty kernel."
+                else "Write executable Python using the standard library. Read the listed frozen inputs by their relative paths. Implement the shared preregistered score, units and direction from actual files, mathematical computation or the expressly identified simulation. When the protocol defines a naive comparator, compute it on the identical evaluation observations and emit baseline_score in the same higher-is-better units. Never invent an observation, hardcode a result, or fetch data. Consume seed for randomized methods. End with display({'application/json': {'score': computed_value, ...}},raw=True). The cell must be reproducible from an empty kernel."
             )
             result = await self.ask(
                 nid,
@@ -2384,4 +2447,4 @@ class Runner(PanelStudy):
                     + "\n".join(section)
                     + "\n"
                 )
-        self.save_report(n["id"], text)
+        await self.save_report(n["id"], text)

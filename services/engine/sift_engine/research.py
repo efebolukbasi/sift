@@ -15,7 +15,12 @@ from pydantic import BaseModel, Field
 from sift_engine.orchestrator import Runner
 from sift_engine.projects import workspace
 from sift_engine.providers import Connection
-from sift_engine.research_store import BudgetLimit, ResearchStore, usd
+from sift_engine.research_store import (
+    BudgetLimit,
+    ResearchStore,
+    project_model_selection,
+    usd,
+)
 from sift_engine import responses
 from sift_engine.responses import DOLLAR, official, redact
 from sift_engine.security import authorized
@@ -34,6 +39,25 @@ class Roles(BaseModel):
     synthesizer: Model = "gpt-5.4-mini"
 
 
+PricedModel = Literal["gpt-5.4", "gpt-5.4-mini"]
+
+
+class ProjectModels(BaseModel):
+    model: PricedModel
+    overrides: dict[Literal["lead", "workers", "critic"], PricedModel] = Field(
+        default_factory=dict
+    )
+
+    def assignments(self):
+        workers = self.overrides.get("workers", self.model)
+        names = dict.fromkeys(Roles.model_fields, workers)
+        names.update(
+            pi=self.overrides.get("lead", self.model),
+            critic=self.overrides.get("critic", self.model),
+        )
+        return Roles(**names)
+
+
 class Settings(BaseModel):
     action: Literal["start", "resume"]
     sample: bool
@@ -41,6 +65,7 @@ class Settings(BaseModel):
     run_cap: float = Field(default=5, gt=0, le=1000, allow_inf_nan=False)
     project_cap: float = Field(default=5, gt=0, le=10000, allow_inf_nan=False)
     roles: Roles = Field(default_factory=Roles)
+    model_selection: ProjectModels | None = None
 
 
 class Request(BaseModel):
@@ -82,12 +107,6 @@ async def start(pid: UUID, request: Request):
         raise HTTPException(
             400, "Select a configured local model or a supported remote provider."
         )
-    if not is_local and any(
-        name not in responses.PRICES for name in cfg.roles.model_dump().values()
-    ):
-        raise HTTPException(
-            400, "Choose a supported priced model for each remote role."
-        )
     if p.research_runner:
         if cfg.action == "resume" and p.research_runner.s.info()["state"] == "paused":
             p.research_runner.s.run_state("running")
@@ -96,6 +115,24 @@ async def start(pid: UUID, request: Request):
         raise HTTPException(409, "A project run is already open.")
     p.idle()
     if cfg.action == "start":
+        if is_local:
+            cfg.model_selection = None
+            cfg.roles = Roles(**dict.fromkeys(Roles.model_fields, conn.model))
+        else:
+            if cfg.model_selection is None and "roles" not in cfg.model_fields_set:
+                previous = project_model_selection(p)
+                if previous:
+                    cfg.model_selection = ProjectModels.model_validate(previous)
+                elif conn.model in responses.PRICES:
+                    cfg.model_selection = ProjectModels(model=conn.model)
+            if cfg.model_selection:
+                cfg.roles = cfg.model_selection.assignments()
+            if any(
+                name not in responses.PRICES for name in cfg.roles.model_dump().values()
+            ):
+                raise HTTPException(
+                    400, "Choose a supported priced model for each remote role."
+                )
         try:
             store = ResearchStore.create(p, cfg)
         except BudgetLimit as exc:
@@ -106,13 +143,6 @@ async def start(pid: UUID, request: Request):
             "provider",
             {"local": is_local, "model": conn.model if is_local else ""},
         )
-        if is_local:
-            with store.db:
-                roles = {role: conn.model for role in cfg.roles.model_dump()}
-                store.db.execute(
-                    "UPDATE research_runs SET models=? WHERE id=?",
-                    (json.dumps(roles), store.run),
-                )
         operation = (
             "plan" if cfg.sample or p.info.get("starter") == "sensor" else "lead"
         )
