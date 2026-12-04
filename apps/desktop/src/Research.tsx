@@ -1,4 +1,10 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type FormEvent,
+} from "react";
 import {
   ArrowUp,
   ArrowLeft,
@@ -594,22 +600,28 @@ export function ResearchPage({
     }
     return sendControl(action, id, direction, scope);
   }
+  const pendingInspectorFocus = useRef<string | null>(null);
+  function focusInspector() {
+    const heading = insp.current?.querySelector("h3");
+    if (!heading) return;
+    pendingInspectorFocus.current = null;
+    insp.current?.scrollIntoView({ block: "start" });
+    heading.focus({ preventScroll: true });
+  }
+  useLayoutEffect(() => {
+    if (node && view === "graph" && pendingInspectorFocus.current === node.id) {
+      focusInspector();
+    }
+  }, [node?.id, view]);
   function choose(id: string) {
-    const narrow = matchMedia("(max-width: 960px)").matches;
+    const split = insp.current?.parentElement;
+    const stacked =
+      !!split &&
+      (matchMedia("(max-width: 960px)").matches ||
+        getComputedStyle(split).gridTemplateColumns.split(" ").length === 1);
+    pendingInspectorFocus.current = stacked ? id : null;
     selectAgent(id);
-    if (
-      insp.current &&
-      (narrow ||
-        getComputedStyle(insp.current.parentElement!).gridTemplateColumns.split(
-          " ",
-        ).length === 1)
-    )
-      requestAnimationFrame(() =>
-        requestAnimationFrame(() => {
-          insp.current?.scrollIntoView({ block: "start" });
-          insp.current?.querySelector("h3")?.focus({ preventScroll: true });
-        }),
-      );
+    if (stacked && node?.id === id) focusInspector();
   }
   useEffect(() => {
     const switchToAgent = () => setView("agent");
