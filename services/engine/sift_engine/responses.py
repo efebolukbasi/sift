@@ -7,6 +7,7 @@ import re
 from dataclasses import dataclass
 from email.utils import parsedate_to_datetime
 from time import time
+from urllib.parse import urlsplit
 
 import httpx
 
@@ -35,6 +36,16 @@ def clean(value, secret=""):
 
 def official(conn):
     return conn.endpoint.rstrip("/") == ORIGIN and conn.kind in {"openai", "compatible"}
+
+
+def local(conn):
+    url = urlsplit(conn.endpoint)
+    return (
+        conn.kind == "compatible"
+        and url.scheme in {"http", "https"}
+        and url.hostname in {"127.0.0.1", "::1", "localhost"}
+        and not any((url.username, url.password, url.query, url.fragment))
+    )
 
 
 @dataclass(frozen=True)
@@ -146,6 +157,10 @@ async def call(
     sleep=asyncio.sleep,
 ):
     """Force a single app-owned tool; never expose a hosted or remote tool."""
+    if local(conn):
+        return await local_call(
+            conn, model, instruction, prompt, tool, book, limit, transport
+        )
     if not official(conn) or model not in PRICES or not conn.key.get_secret_value():
         raise ProviderError(
             "Choose a configured OpenAI profile and a priced role model."
@@ -231,7 +246,10 @@ async def call(
                                 result = event["response"]
                                 usage = usage_of(result)
                                 book.close(
-                                    ticket, "billed", usage, result.get("id", "")
+                                    ticket,
+                                    "billed",
+                                    usage,
+                                    clean(result.get("id", ""), key),
                                 )
                                 settled = True
                                 if kind != "response.completed":
@@ -295,3 +313,117 @@ async def call(
             if delay is not None:
                 await sleep(delay)
     raise ProviderError("OpenAI retry limit reached.")
+
+
+async def local_call(conn, model, instruction, prompt, tool, book, limit, transport):
+    """Constrain local generation to the same action schema used for a remote call."""
+    if model != conn.model or not 64 <= limit <= 4096:
+        raise ProviderError("Select the model served by this local connection.")
+    key = conn.key.get_secret_value()
+    schema = tool["parameters"]
+    system = (
+        instruction
+        + "\nReturn only the arguments for "
+        + tool["name"]
+        + ". Required format: "
+        + json.dumps(schema, separators=(",", ":"))
+    )
+    payload = clean(prompt, key)
+    # Memory repeats earlier turns. Preserve the question, operator directions,
+    # tool schema and current evidence when packing a smaller local context.
+    if isinstance(payload, dict) and isinstance(payload.get("memory"), list):
+        while payload["memory"] and len(json.dumps(payload, ensure_ascii=False)) > 8500:
+            payload["memory"].pop()
+    data = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
+    if len(data.encode()) > 64000:
+        raise ProviderError("The research context exceeds the bounded local input.")
+    body = {
+        "model": model,
+        "messages": [
+            {"role": "system", "content": system},
+            {"role": "user", "content": data},
+        ],
+        "response_format": {
+            "type": "json_schema",
+            "json_schema": {"name": tool["name"], "strict": True, "schema": schema},
+        },
+        "temperature": 0,
+        "max_tokens": limit,
+        "stream": True,
+        "stream_options": {"include_usage": True},
+    }
+    ticket = book.reserve(
+        model, 0, {"instructions": system, "input": data, "tools": [tool]}
+    )
+    parts = []
+    counts = None
+    finished = False
+    response_id = ""
+    status = "rejected"
+    try:
+        async with (
+            httpx.AsyncClient(
+                timeout=httpx.Timeout(180, connect=10),
+                trust_env=False,
+                follow_redirects=False,
+                transport=transport,
+            ) as client,
+            client.stream(
+                "POST",
+                conn.endpoint + "/chat/completions",
+                json=body,
+                headers={"Authorization": "Bearer " + key} if key else {},
+            ) as response,
+        ):
+            if response.status_code != 200:
+                raise ProviderError(
+                    f"Local model returned HTTP {response.status_code}"
+                    + await error_fields(response)
+                    + "."
+                )
+            size = 0
+            async for line in response.aiter_lines():
+                size += len(line)
+                if size > 2_000_000:
+                    raise ProviderError("The local stream exceeded the size limit.")
+                if not line.startswith("data:"):
+                    continue
+                chunk = line[5:].strip()
+                if chunk == "[DONE]":
+                    break
+                event = json.loads(chunk)
+                response_id = clean(event.get("id", ""), key)
+                if usage := event.get("usage"):
+                    counts = usage_of(
+                        {
+                            "usage": {
+                                "input_tokens": usage["prompt_tokens"],
+                                "output_tokens": usage["completion_tokens"],
+                            }
+                        }
+                    )
+                for choice in event.get("choices", []):
+                    content = choice.get("delta", {}).get("content") or ""
+                    parts.append(content)
+                    book.streaming(ticket, len(content))
+                    if choice.get("finish_reason") == "stop":
+                        finished = True
+            if not finished:
+                raise ProviderError(
+                    "Local model stopped before completing its research action."
+                )
+            answer = clean(json.loads("".join(parts)), key)
+            if not isinstance(answer, dict):
+                raise ProviderError(
+                    "The local model returned an invalid research action."
+                )
+            book.record_response(
+                ticket,
+                {"type": "local.completed", "tool": tool["name"], "arguments": answer},
+            )
+            status = "local"
+            return answer
+    except (httpx.HTTPError, ValueError, KeyError, TypeError):
+        raise ProviderError("The local model stream could not be verified.") from None
+    finally:
+        book.close(ticket, status, counts if status == "local" else None, response_id)

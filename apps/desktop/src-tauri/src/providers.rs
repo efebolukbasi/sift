@@ -192,8 +192,20 @@ pub async fn provider_action(
         serde_json::json!({"kind":p.kind,"model":p.model,"endpoint":p.endpoint,"key":key});
     let (path, body) = if let Some(settings) = research {
         let pid = project.ok_or("Choose a project before starting research.")?;
-        if p.endpoint != "https://api.openai.com/v1" || !p.has_key {
-            return Err("Select a saved OpenAI connection.".into());
+        let loopback = p.kind == "compatible"
+            && url::Url::parse(&p.endpoint).is_ok_and(|u| {
+                matches!(u.scheme(), "http" | "https")
+                    && matches!(u.host_str(), Some("127.0.0.1" | "[::1]" | "localhost"))
+                    && u.username().is_empty()
+                    && u.password().is_none()
+                    && u.fragment().is_none()
+                    && u.query().is_none()
+            });
+        let official = matches!(p.kind.as_str(), "openai" | "compatible")
+            && p.endpoint == "https://api.openai.com/v1"
+            && p.has_key;
+        if !(loopback || official) {
+            return Err("Select a saved local model or a budgeted research connection.".into());
         }
         (
             format!("/projects/{pid}/research"),
