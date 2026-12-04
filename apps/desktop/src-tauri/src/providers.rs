@@ -92,6 +92,9 @@ pub async fn provider_save(
     }
     let name = config.name.trim();
     let model = config.model.trim();
+    if key.len() >= 8 && [name, model, endpoint].iter().any(|s| s.contains(&key)) {
+        return Err("Keep the credential in the API key field.".into());
+    }
     if !matches!(
         config.kind.as_str(),
         "compatible" | "anthropic" | "gemini" | "openai"

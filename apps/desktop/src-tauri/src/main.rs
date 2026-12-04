@@ -6,6 +6,8 @@ use std::{
     sync::Mutex,
 };
 use tauri::Manager;
+#[cfg(all(test, target_os = "macos"))]
+mod openai_live_test;
 mod providers;
 #[derive(Clone, serde::Serialize)]
 struct Session {

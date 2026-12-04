@@ -1,0 +1,22 @@
+{
+  "model": "gpt-5.4-mini",
+  "event": {
+    "type": "response.completed",
+    "response": {
+      "output": [
+        {
+          "type": "function_call",
+          "name": "run_backtest",
+          "arguments": "{\"variant\": 0, \"rationale\": \"[redacted]\"}"
+        }
+      ],
+      "usage": {
+        "input_tokens": 850,
+        "input_tokens_details": {
+          "cached_tokens": 0
+        },
+        "output_tokens": 99
+      }
+    }
+  }
+}

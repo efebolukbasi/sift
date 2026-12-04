@@ -18,7 +18,7 @@ ORIGIN = "https://api.openai.com/v1"
 PRICES = {"gpt-5.4": (2500, 250, 15000), "gpt-5.4-mini": (750, 75, 4500)}
 DOLLAR = 1_000_000_000
 SECRET = re.compile(
-    r"(?i)(?:sk-[a-z0-9_-]{8,}|bearer\s+[a-z0-9_.-]{8,}|AIza[a-z0-9_-]{20,}|(?:ghp_|github_pat_|xox[baprs]-)[a-z0-9_-]{8,})"
+    r"(?i)(?<![A-Za-z0-9])(?:sk-[a-z0-9_-]{8,}|bearer\s+[a-z0-9_.-]{8,}|AIza[a-z0-9_-]{20,}|(?:ghp_|github_pat_|xox[baprs]-)[a-z0-9_-]{8,})"
 )
 
 
