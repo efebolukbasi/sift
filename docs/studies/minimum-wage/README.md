@@ -2,6 +2,22 @@
 
 This study compares changes in the civilian employment-to-population ratio for residents ages 16–19 around a state's first qualifying minimum-wage increase. Other states supply the comparison trends. The local project contains the same public input for every approach. [Study question](question.txt) · [Event panel](panel.csv) · [Download URLs and SHA-256 checksums](source-manifest.json)
 
+## Findings from the paid desktop run
+
+Teen employment grew more slowly in the seven qualifying states than the comparison methods predicted. The estimates were sensitive to the choice of controls. All five methods made larger errors in pre-increase years than a simple prediction of no change. The evidence is insufficient to attribute the employment differences to the wage increases. [Paid report, notebooks, input and evidence receipts](paid-report.zip) · [Agent tree during the run](../../screenshots/wage-panel-paid-tree.png) · [Final report in Sift](../../screenshots/wage-panel-paid-report.png)
+
+| Approach                                   | Pre-increase prediction error | Event-year difference | Difference through 2023 |
+| ------------------------------------------ | ----------------------------: | --------------------: | ----------------------: |
+| Pooled control change                      |                         1.450 |                −0.640 |                  −1.856 |
+| Pretrend-matched adjacent controls         |                         1.733 |                −0.423 |                  −2.339 |
+| Median neighboring change                  |                         1.824 |                −0.656 |                  −2.364 |
+| Adjacent-control difference-in-differences |                         1.838 |                −0.832 |                  −2.517 |
+| Trend-adjusted adjacent controls           |                         2.394 |                −1.260 |                  −6.567 |
+
+All figures are percentage points. The first column measures mean absolute error over fourteen pre-increase observations. Pooled controls won the five-way comparison, but the no-change benchmark had a smaller error of **1.165**. The Critic rejected pooled controls for the primary interpretation because, on average, **88.6%** of their donors were outside the neighboring states the question specified. It also rejected the four neighbor-only methods because of their pre-increase errors. A fresh kernel reproduced the pooled estimator's pre-increase and post-increase observations. Follow-up through 2023 covers a different number of years for each cohort.
+
+The desktop used the saved provider connection and default role assignments. Ten metered Responses API calls used 8,966 input tokens and 1,366 output tokens, for **$0.025268500** at the standard model tariffs. Each task's cost reconciled to the token counts on its model responses and the stored project total. The ledger captured 132 measurements from notebooks. [Per-node usage and costs](paid-full-node-costs.tsv)
+
 ## Population and exposure
 
 The employment ratio is 100 times employed civilian teenagers divided by all civilian teenagers, including those outside the labor force. The numerator adds the male and female employed cells in American Community Survey one-year table B23001. The denominator adds the two age-group totals and subtracts the Armed Forces counts. The six estimate cells are 007, 093, 003, 089, 005 and 091. The regular 2020 one-year release is unavailable. The panel leaves that year missing. Each state-year uses the survey's published counts, rounded to six decimal places only after calculating the percentage. [ACS summary files](https://www.census.gov/programs-surveys/acs/data/summary-file.html) · [2020 data availability](https://www.census.gov/programs-surveys/acs/data/experimental-data/1-year.html)
@@ -36,6 +52,7 @@ The local model made eight calls across thirteen nodes and incurred **$0 in prov
 
 - Killing a kernel during execution preserved the partial cell output and marked the branch failed. The incomplete cell produced no ledger entry. Resuming reran the cell in a fresh kernel. [Kernel failure](../../screenshots/study-kernel-failure.png)
 - A dataset that returned HTTP 404 kept its retrieval error in Sources and the agent tree. Discovery could continue with another source. The screenshot uses a controlled HTTP endpoint so the case is repeatable. [Source failure](../../screenshots/study-source-failure.png)
+- In a second **paid** run of the same wage project, the desktop kept the $3 cumulative project cap and set the run cap to $0.04. Seven billed calls used 4,562 input and 781 output tokens for **$0.013997250**. The Critic needed a new $0.046692500 reservation. Sift marked the Critic blocked before dispatch and finished with zero reserved or unconfirmed charges. Together the two paid runs used **$0.039265750** at the recorded model tariffs. [Budget failure in the paid study](../../screenshots/wage-panel-paid-budget.png) · [Per-node costs in the capped run](paid-capped-node-costs.tsv)
 - A second run in the same verification project replayed a recorded API response. Its first call accounted for $0.001083 at the model tariff. The next call needed a reservation of $0.01125975 against a total run cap of $0.0111285. Sift stopped before dispatch, showed the reason on the affected node and released all reservations. This replay incurred $0 in provider charges. [Budget stop](../../screenshots/study-budget-replay.png)
 
 ## Reproduction

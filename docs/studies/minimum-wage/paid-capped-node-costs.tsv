@@ -1,0 +1,9 @@
+node	name	role	state	model	billed_calls	rejected_calls	input_tokens	cached_input_tokens	uncached_input_tokens	output_tokens	usage_cost_usd
+plan	Lead	pi	complete	gpt-5.4	1	0	804	0	804	204	0.005070000
+protocol	Review available evidence	pi	complete	gpt-5.4	1	0	735	0	735	212	0.005017500
+branch-adjacent	Adjacent-control DiD	branch	complete	gpt-5.4-mini	1	0	603	0	603	71	0.000771750
+branch-matched	Pretrend-matched adjacent DiD	branch	complete	gpt-5.4-mini	1	0	602	0	602	67	0.000753000
+branch-neighbor_median	Median neighboring change	branch	complete	gpt-5.4-mini	1	0	602	0	602	71	0.000771000
+branch-pooled	Pooled control change	branch	complete	gpt-5.4-mini	1	0	599	0	599	79	0.000804750
+branch-trend_adjusted	Trend-adjusted adjacent DiD	branch	complete	gpt-5.4-mini	1	0	617	0	617	77	0.000809250
+panel-review	Compare placebo errors and freeze selection	critic	blocked		0	0	0	0	0	0	0.000000000

@@ -18,4 +18,4 @@ The literature report quotes Kate Bärnighausen and colleagues, _Acceptability o
 
 Follow the local acceptance instructions to repeat the studies with your model. Catalog results, model decisions and repository line counts can change between runs. [Live acceptance instructions](../CONTRIBUTING.md#live-research-acceptance)
 
-A fourth, open-ended study tested three competing explanations of teen employment trends after state minimum-wage increases. It includes the Critic's selection, a fresh-kernel replication, a downloadable report with notebook receipts, per-node costs and screenshots of failure recovery. [Minimum-wage study](studies/minimum-wage/README.md)
+A fourth, open-ended study compared five methods for estimating teen employment trends after state minimum-wage increases in the paid desktop app. A local rehearsal used three methods. Both include a Critic review, a fresh-kernel replication, notebook receipts and per-node costs. [Minimum-wage study and failure checks](studies/minimum-wage/README.md)
