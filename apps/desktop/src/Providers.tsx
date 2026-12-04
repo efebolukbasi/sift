@@ -22,11 +22,13 @@ import {
   type Profile,
 } from "./native";
 const names: Record<Kind, string> = {
+  openai: "OpenAI",
   compatible: "Compatible endpoint",
   anthropic: "Anthropic",
   gemini: "Google Gemini",
 };
 const endpoints: Record<Kind, string> = {
+  openai: "https://api.openai.com/v1",
   compatible: "http://127.0.0.1:8080/v1",
   anthropic: "https://api.anthropic.com/v1",
   gemini: "https://generativelanguage.googleapis.com/v1beta",
@@ -206,7 +208,12 @@ export function Settings() {
               onChange={(e) => {
                 const kind = e.target.value as Kind;
                 setKey("");
-                setConfig((c) => ({ ...c, kind, endpoint: endpoints[kind] }));
+                setConfig((c) => ({
+                  ...c,
+                  kind,
+                  endpoint: endpoints[kind],
+                  model: kind === "openai" ? "gpt-5.4-mini" : "",
+                }));
               }}
             >
               {Object.entries(names).map(([v, n]) => (
@@ -230,6 +237,7 @@ export function Settings() {
             Endpoint
             <Input
               type="url"
+              readOnly={config.kind === "openai"}
               value={config.endpoint}
               onChange={(e) => field("endpoint", e.target.value)}
               required
@@ -253,7 +261,12 @@ export function Settings() {
               spellCheck={false}
               value={key}
               onChange={(e) => setKey(e.target.value)}
-              placeholder="Optional for local endpoints"
+              required={config.kind === "openai"}
+              placeholder={
+                config.kind === "openai"
+                  ? "Enter your API key"
+                  : "Optional for local endpoints"
+              }
               disabled={!native}
             />
           </label>
@@ -272,7 +285,11 @@ export function Settings() {
             type="submit"
             variant="primary"
             disabled={
-              !native || !!busy || !config.name.trim() || !config.model.trim()
+              !native ||
+              !!busy ||
+              !config.name.trim() ||
+              !config.model.trim() ||
+              (config.kind === "openai" && !key.trim())
             }
           >
             {busy === "save" ? "Saving…" : "Save connection"}

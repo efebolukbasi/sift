@@ -1,5 +1,7 @@
+import { ResearchPage } from "./Research";
+import { marketProject, sensorStarter } from "./researchTypes";
 import { LiveActivity, LiveNotebook } from "./Live";
-import { api, message } from "./native";
+import { api, message, native, profiles, openAIProfile } from "./native";
 import { useExperiment } from "./useExperiment";
 import {
   useCallback,
@@ -39,6 +41,7 @@ import {
   Search,
   Settings2,
   Terminal,
+  Lightbulb,
   X,
 } from "lucide-react";
 import { invoke, isTauri } from "@tauri-apps/api/core";
@@ -207,31 +210,33 @@ function NewProject({
 }: {
   open: boolean;
   setOpen: (b: boolean) => void;
-  onCreate: (name: string, q: string) => boolean;
+  onCreate: (name: string, q: string, starter?: Draft["starter"]) => boolean;
 }) {
   const [name, setName] = useState(""),
-    [q, setQ] = useState("");
+    [q, setQ] = useState(""),
+    [useSensor, setUseSensor] = useState(false);
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    if (name.trim() && q.trim() && onCreate(name.trim(), q.trim())) {
+    const words = q.trim().replace(/\s+/g, " ");
+    const title =
+      name.trim() ||
+      (words.length <= 58
+        ? words
+        : (words.slice(0, 57).replace(/\s+\S*$/, "") || words.slice(0, 57)) +
+          "…");
+    if (
+      q.trim() &&
+      onCreate(title, q.trim(), useSensor ? "sensor" : undefined)
+    ) {
       setName("");
       setQ("");
+      setUseSensor(false);
       setOpen(false);
     }
   };
   return (
     <Dialog open={open} onOpenChange={setOpen} title="New project">
       <form onSubmit={submit} className="project-form">
-        <label>
-          Project name
-          <Input
-            maxLength={80}
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="Signal recovery"
-            required
-          />
-        </label>
         <label>
           Research question
           <textarea
@@ -242,12 +247,36 @@ function NewProject({
             required
           />
         </label>
-        <p>Your notebook and activity stay on this device.</p>
-        <Button
-          type="submit"
-          variant="primary"
-          disabled={!name.trim() || !q.trim()}
+        <label>
+          Project name (optional)
+          <Input
+            maxLength={80}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Use the research question"
+          />
+        </label>
+        <button
+          className="starter-project"
+          type="button"
+          aria-pressed={useSensor}
+          onClick={() => {
+            if (useSensor) {
+              if (name === sensorStarter.name) setName("");
+              if (q === sensorStarter.question) setQ("");
+            } else {
+              if (!name.trim()) setName(sensorStarter.name);
+              if (!q.trim()) setQ(sensorStarter.question);
+            }
+            setUseSensor(!useSensor);
+          }}
         >
+          <Lightbulb />
+          <span>{useSensor ? "Sensor data included" : "Try a starter"}</span>
+          {sensorStarter.name}
+        </button>
+        <p>Your notebook and activity stay on this device.</p>
+        <Button type="submit" variant="primary" disabled={!q.trim()}>
           Create project
         </Button>
       </form>
@@ -289,7 +318,10 @@ function Shell() {
   const book = route.startsWith("/notebook/") || route === "/commands",
     branch = branches.find((b) => b.id === route.split("/")[2]) ?? branches[0];
   const draft = drafts.find((d) => route === "/projects/" + d.id);
-  const lab = useExperiment(draft, engine);
+  const researchDraft = [marketProject, ...drafts].find(
+    (d) => route === "/research/" + d.id,
+  );
+  const lab = useExperiment(researchDraft ?? draft, engine);
   const sample = book || route === "/overview" || route === "/compare";
   const openBranch = (b: Branch) => go("/notebook/" + b.id);
   const notify = useCallback((m: string) => {
@@ -344,13 +376,29 @@ function Shell() {
         : { mode: "playing", count: p.mode === "paused" ? p.count : 1 },
     );
   };
-  function save(name: string, q: string) {
-    const d = { id: crypto.randomUUID(), name, question: q };
+  async function openProject(d: Draft) {
+    let graph = false;
+    if (native) {
+      try {
+        graph = (await profiles()).some(openAIProfile);
+      } catch {
+        graph = false;
+      }
+    }
+    go((graph ? "/research/" : "/projects/") + d.id);
+  }
+  function save(name: string, q: string, starter?: Draft["starter"]) {
+    const d: Draft = {
+      id: crypto.randomUUID(),
+      name,
+      question: q,
+      ...(starter ? { starter } : {}),
+    };
     try {
       const next = [...readDrafts(), d];
       localStorage.setItem("sift.projects.v1", JSON.stringify(next));
       setDrafts(next);
-      go("/projects/" + d.id);
+      void openProject(d);
       notify("Project created");
       return true;
     } catch {
@@ -366,6 +414,11 @@ function Shell() {
     return () => window.removeEventListener("storage", sync);
   }, []);
   const actions: Action[] = [
+    {
+      name: "Prediction market strategies",
+      icon: GitCompareArrows,
+      run: () => go("/research/" + marketProject.id),
+    },
     { name: "New project", icon: FolderPlus, run: () => setCreate(true) },
     { name: "Branch overview", icon: LayoutGrid, run: () => go("/overview") },
     {
@@ -395,7 +448,7 @@ function Shell() {
       name: d.name + " · Project",
       icon: Folder,
       group: "Projects",
-      run: () => go("/projects/" + d.id),
+      run: () => void openProject(d),
     })),
     {
       name: "Interface library",
@@ -404,6 +457,20 @@ function Shell() {
       group: "Developer",
     },
   ];
+  if (draft)
+    actions.push({
+      name: "Open research graph",
+      group: "Project",
+      icon: GitCompareArrows,
+      run: () => go("/research/" + draft.id),
+    });
+  if (researchDraft && researchDraft.id !== marketProject.id)
+    actions.push({
+      name: "Open project notebook",
+      group: "Project",
+      icon: BookOpen,
+      run: () => go("/projects/" + researchDraft.id),
+    });
   const agentActive =
     !!draft &&
     !!lab.snapshot &&
@@ -569,7 +636,8 @@ function Shell() {
           <ChevronRight />
           {sample
             ? "Signal recovery"
-            : (draft?.name ??
+            : (researchDraft?.name ??
+              draft?.name ??
               (route === "/settings"
                 ? "Settings"
                 : route === "/dev/ui"
@@ -643,18 +711,6 @@ function Shell() {
                   <div className="side-caption">Workspace</div>
                   <nav aria-label="Workspace">
                     {nav("Home", Home, "/", route === "/")}
-                    {nav(
-                      "Overview",
-                      LayoutGrid,
-                      "/overview",
-                      route === "/overview",
-                    )}
-                    {nav(
-                      "Compare",
-                      GitCompareArrows,
-                      "/compare",
-                      route === "/compare",
-                    )}
                   </nav>
                   <div className="project-nav">
                     <div className="side-caption spread">
@@ -670,24 +726,70 @@ function Shell() {
                       <button
                         key={d.id}
                         className={
-                          "nav " + (draft?.id === d.id ? "selected" : "")
+                          "nav " +
+                          ((draft?.id ?? researchDraft?.id) === d.id
+                            ? "selected"
+                            : "")
                         }
-                        onClick={() => go("/projects/" + d.id)}
+                        onClick={() => void openProject(d)}
                       >
                         <Folder />
                         {d.name}
                       </button>
                     ))}
+                  </div>
+                  <details
+                    className="example-nav"
+                    key={
+                      sample || researchDraft?.id === marketProject.id
+                        ? "active"
+                        : "closed"
+                    }
+                    open={sample || researchDraft?.id === marketProject.id}
+                  >
+                    <summary>
+                      <ChevronRight /> Examples
+                    </summary>
+                    <button
+                      className={
+                        "nav sample-project " +
+                        (researchDraft?.id === marketProject.id
+                          ? "selected"
+                          : "")
+                      }
+                      aria-current={
+                        researchDraft?.id === marketProject.id
+                          ? "page"
+                          : undefined
+                      }
+                      onClick={() => go("/research/" + marketProject.id)}
+                      title="Prediction market strategies"
+                    >
+                      <GitCompareArrows />
+                      <span>Prediction market strategies</span>
+                    </button>
                     <button
                       className="nav project-title"
                       onClick={() => go("/overview")}
                     >
                       <Folder />
                       <span>Signal recovery</span>
-                      <small>Example</small>
                     </button>
                     {sample && (
                       <nav className="branches" aria-label="Example branches">
+                        {" "}
+                        {nav(
+                          "Overview",
+                          LayoutGrid,
+                          "/overview",
+                          route === "/overview",
+                        )}
+                        {nav(
+                          "Compare",
+                          GitCompareArrows,
+                          "/compare",
+                          route === "/compare",
+                        )}
                         {branches.map((b) => (
                           <button
                             key={b.id}
@@ -706,7 +808,7 @@ function Shell() {
                         ))}
                       </nav>
                     )}
-                  </div>
+                  </details>
                 </div>
                 <div className="sidebar-foot">
                   {nav(
@@ -744,7 +846,16 @@ function Shell() {
           )}
         </PanelPresence>
         <main id="workspace-main" key={route} tabIndex={-1}>
-          {book ? (
+          {researchDraft ? (
+            <ResearchPage
+              key={researchDraft.id}
+              notebook={() => go("/projects/" + researchDraft.id)}
+              draft={researchDraft}
+              lab={lab}
+              settings={() => go("/settings")}
+              notify={notify}
+            />
+          ) : book ? (
             <Notebook
               branch={branch}
               replay={replay}
@@ -764,6 +875,7 @@ function Shell() {
             <Gallery />
           ) : draft ? (
             <LiveNotebook
+              research={() => go("/research/" + draft.id)}
               draft={draft}
               lab={lab}
               settings={() => go("/settings")}
@@ -775,7 +887,7 @@ function Shell() {
                 <Mark />
                 <Heading
                   title="Start a research project"
-                  description="Give your question a place to live. Each branch keeps its own notebook."
+                  description="Ask a research question. Follow the experiments in notebooks and inspect the evidence behind each result."
                 />
                 <Button variant="primary" onClick={() => setCreate(true)}>
                   <Plus />

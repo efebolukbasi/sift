@@ -174,6 +174,7 @@ function Cell({
   );
 }
 export function LiveNotebook({
+  research,
   draft,
   lab,
   settings,
@@ -182,6 +183,7 @@ export function LiveNotebook({
   draft: Draft;
   lab: Experiment;
   settings: () => void;
+  research: () => void;
   notify: (s: string) => void;
 }) {
   const { snapshot: s } = lab,
@@ -254,6 +256,10 @@ export function LiveNotebook({
     <section className="page notebook live-notebook">
       <Heading title={draft.name} description={draft.question} />
       <div className="live-meta">
+        <button className="text-control" onClick={research}>
+          <GitBranch />
+          Research graph
+        </button>
         <span>
           <GitBranch /> Main branch
         </span>
@@ -315,7 +321,17 @@ export function LiveNotebook({
               variant="primary"
               data-command="Run experiment"
               disabled={locked || !lab.profile}
-              onClick={() => action(() => useProvider(lab.profile, draft.id))}
+              onClick={() => {
+                const p = lab.items.find((x) => x.id === lab.profile);
+                if (
+                  p &&
+                  (p.kind === "openai" ||
+                    p.endpoint.replace(/\/+$/, "") ===
+                      "https://api.openai.com/v1")
+                )
+                  research();
+                else void action(() => useProvider(lab.profile, draft.id));
+              }}
             >
               <Play />
               {busyState(s?.state) ? "Run in progress" : "Run experiment"}

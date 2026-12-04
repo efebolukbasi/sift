@@ -83,7 +83,12 @@ export function downloadNotebook(branch: Branch) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
-export type Draft = { id: string; name: string; question: string };
+export type Draft = {
+  id: string;
+  name: string;
+  question: string;
+  starter?: "sensor";
+};
 export function readDrafts(): Draft[] {
   try {
     const value: unknown = JSON.parse(

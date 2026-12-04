@@ -1,0 +1,513 @@
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { expect, test, type Page } from "@playwright/test";
+import {
+  marketProject,
+  defaultModels,
+  type Research,
+  type PaperAccount,
+} from "../../apps/desktop/src/researchTypes";
+const origin = "http://127.0.0.1:19382";
+const path = "/projects/" + marketProject.id;
+const nativeCalls: { action: string; scope?: string }[] = [];
+const evidenceId = "7518aff1-51dd-48a6-940b-191787ff8245";
+const roles = [
+  "pi",
+  "data",
+  "branch",
+  "branch",
+  "critic",
+  "replicator",
+  "synthesizer",
+];
+const labels = [
+  "Plan hypotheses",
+  "Prepare event history",
+  "Mean reversion",
+  "Calibration",
+  "Review fills",
+  "Replicate result",
+  "Write report",
+];
+const deps = [[], ["0"], ["1"], ["1"], ["2", "3"], ["4"], ["5"]];
+const fixture: Research = {
+  id: "ui-run",
+  state: "running",
+  run_cap: 5,
+  project_cap: 5,
+  spent: 0.042,
+  reserved: 0.01,
+  project_spent: 0.052,
+  nodes: roles.map((role, i) => ({
+    id: String(i),
+    label: labels[i],
+    role,
+    branch: i === 2 || i === 4 ? "reversion" : "",
+    deps: deps[i],
+    state:
+      i < 2
+        ? "complete"
+        : i === 2
+          ? "running"
+          : i === 4
+            ? "approval"
+            : "pending",
+    detail:
+      i === 4
+        ? "Review the next model call before spending."
+        : "Checking event-time trade eligibility.",
+    notebook: i === 2 ? "strategy.ipynb" : null,
+    budget: i === 2 ? 0.9 : 0,
+  })),
+  ledger: [
+    {
+      id: evidenceId,
+      node: "2",
+      metric: "trade_count",
+      value: 3,
+      phase: "validation",
+      cell: "cell-alpha",
+      notebook: "evidence.ipynb",
+      run: "ui-run",
+      code_hash: "a".repeat(64),
+      data_hash: "b".repeat(64),
+      seed: 7,
+    },
+  ],
+  trace: [
+    {
+      seq: 103,
+      node: "2",
+      kind: "observation",
+      at: "2026-01-20T10:00:00Z",
+      detail: "Kernel returned a metric.",
+    },
+  ],
+  memory: [{ node: "2", kind: "dataset_note", text: "Require a prior quote." }],
+  report:
+    "# Research notes\nObserved trades [" + "3](ledger/" + evidenceId + ".md).",
+  calls: [
+    {
+      node: "2",
+      model: "gpt-5.4-mini",
+      input_tokens: 200,
+      cached_tokens: 50,
+      output_tokens: 150,
+      cost: 0.042,
+      status: "settled",
+    },
+  ],
+  roles: defaultModels,
+};
+async function workspace(page: Page, initial: Research | null) {
+  nativeCalls.length = 0;
+  const snapshot = {
+    ...marketProject,
+    state: "idle",
+    kernel: "stopped",
+    run: null,
+    active_cell: null,
+    cells: [],
+    events: [],
+    research: initial,
+  };
+  let socket: ((s: typeof snapshot) => void) | undefined;
+  await page.exposeFunction(
+    "captureAction",
+    (data: { action: string; scope?: string }) => nativeCalls.push(data),
+  );
+  await page.addInitScript(
+    ({ origin }) => {
+      Object.assign(window, {
+        isTauri: true,
+        __TAURI_INTERNALS__: {
+          invoke: async (cmd: string, payload: Record<string, unknown>) => {
+            if (cmd === "engine_status") return "ready";
+            if (cmd === "provider_list")
+              return [
+                {
+                  id: "openai",
+                  name: "Research connection",
+                  kind: "compatible",
+                  endpoint: "https://api.openai.com/v1",
+                  model: "gpt-5.4-mini",
+                  has_key: true,
+                },
+              ];
+            if (cmd === "provider_action")
+              return (
+                window as unknown as { captureAction: (r: unknown) => void }
+              ).captureAction(payload.research);
+            return { url: origin, token: "" };
+          },
+        },
+      });
+    },
+    { origin },
+  );
+  await page.route(origin + "/projects", (r) => r.fulfill({ json: snapshot }));
+  await page.routeWebSocket("ws://127.0.0.1:19382/**", (ws) => {
+    socket = (s) => ws.send(JSON.stringify(s));
+    ws.onMessage(() => socket?.(snapshot));
+  });
+  await page.route(origin + path + "/research/control", (r) => {
+    nativeCalls.push(r.request().postDataJSON());
+    return r.fulfill({ json: {} });
+  });
+  await page.route(origin + path + "/research/trace**", (r) => {
+    const id = new URL(r.request().url()).searchParams.get("node");
+    return r.fulfill({
+      json: {
+        trace: (initial?.trace ?? [])
+          .filter((e) => !id || e.node === id)
+          .reverse(),
+      },
+    });
+  });
+  await page.goto("/research/" + marketProject.id);
+  await expect(
+    page.getByRole("heading", { name: marketProject.name }),
+  ).toBeVisible();
+  return (run: Research) => socket?.({ ...snapshot, research: run });
+}
+const screenshot = async (page: Page, name: string) => {
+  await page.evaluate(() => document.fonts.ready);
+  if (
+    process.env.SIFT_RESEARCH_REVIEW === "1" ||
+    test.info().config.updateSnapshots === "all"
+  )
+    await page.screenshot({
+      path: join(
+        process.env.SIFT_SCREENSHOT_DIR ?? tmpdir(),
+        "sift-research-" + name + ".png",
+      ),
+      animations: "disabled",
+    });
+};
+test("paid research uses explicit limits and per-role models", async ({
+  page,
+}) => {
+  await workspace(page, null);
+  await page
+    .getByRole("button", { name: "Configure run", exact: true })
+    .click();
+  await expect(page.getByLabel("Run limit (USD)")).toHaveValue("5");
+  await expect(
+    page.getByRole("combobox", { name: "Critic", exact: true }),
+  ).toHaveCount(0);
+  await screenshot(page, "setup");
+  await page.getByText("Configure models", { exact: true }).click();
+  await expect(
+    page.getByRole("combobox", { name: "Critic", exact: true }),
+  ).toHaveValue("gpt-5.4");
+  await page
+    .getByRole("combobox", { name: "Branch agent", exact: true })
+    .selectOption("gpt-5.4");
+  await page.getByLabel("Run limit (USD)").fill("6");
+  await expect(
+    page.getByRole("button", { name: "Start paid run" }),
+  ).toBeDisabled();
+  await page.getByLabel("Run limit (USD)").fill("4");
+  await screenshot(page, "models");
+  expect(nativeCalls).toHaveLength(0);
+  await page.getByRole("button", { name: "Start paid run" }).click();
+  await expect
+    .poll(() => nativeCalls)
+    .toMatchObject([
+      {
+        action: "start",
+        sample: true,
+        run_cap: 4,
+        project_cap: 5,
+        roles: { branch: "gpt-5.4" },
+      },
+    ]);
+});
+test("live graph controls, costs, full trace and report provenance", async ({
+  page,
+}) => {
+  const update = await workspace(page, fixture);
+  await expect(page.locator(".graph-edges path")).toHaveCount(7);
+  await expect(
+    page.getByRole("button", { name: "Pause run", exact: true }),
+  ).toBeEnabled();
+  await screenshot(page, "graph");
+  await page
+    .getByRole("button", { name: "View run cost and model calls" })
+    .click();
+  await expect(page.getByRole("dialog")).toContainText("gpt-5.4-mini");
+  await page.keyboard.press("Escape");
+  update({ ...fixture, spent: 0.05795 });
+  await expect(
+    page.getByRole("button", { name: "View run cost and model calls" }),
+  ).toContainText("0.05795");
+  await page.getByRole("button", { name: "Stop run", exact: true }).click();
+  await expect(page.getByRole("dialog", { name: "Stop run?" })).toBeVisible();
+  await page.getByRole("button", { name: "Keep running" }).click();
+  expect(nativeCalls.some((c) => c.action === "stop")).toBe(false);
+  await page
+    .getByRole("textbox", { name: "Direction", exact: true })
+    .fill("Recheck the split");
+  await page.getByRole("button", { name: /Critic Review fills/ }).click();
+  await page
+    .getByRole("button", { name: /Branch agent Mean reversion/ })
+    .click();
+  await expect(
+    page.getByRole("textbox", { name: "Direction", exact: true }),
+  ).toHaveValue("Recheck the split");
+  await page
+    .getByRole("combobox", { name: "Control scope" })
+    .selectOption("branch");
+  await page.getByRole("button", { name: "Send agent direction" }).click();
+  await expect
+    .poll(() => nativeCalls)
+    .toContainEqual(
+      expect.objectContaining({
+        node: "2",
+        action: "redirect",
+        scope: "branch",
+      }),
+    );
+  await page.getByRole("button", { name: /Critic Review fills/ }).click();
+  await page.getByRole("button", { name: "Approve this task" }).click();
+  await expect
+    .poll(() => nativeCalls)
+    .toContainEqual(expect.objectContaining({ node: "4", action: "approve" }));
+  const notebook = {
+    cells: [
+      {
+        id: "cell-alpha",
+        cell_type: "code",
+        source: ["print(trades)"],
+        outputs: [{ output_type: "stream", text: ["3\n"] }],
+      },
+    ],
+  };
+  await page.route(origin + path + "/research/evidence/" + evidenceId, (r) =>
+    r.fulfill({ json: { entry: fixture.ledger[0], cell: notebook.cells[0] } }),
+  );
+  await page.route(origin + path + "/research/trace**", (r) =>
+    r.fulfill({
+      json: {
+        trace: [{ ...fixture.trace[0], detail: "Complete kernel message." }],
+      },
+    }),
+  );
+  await page.getByRole("button", { name: "Full trace" }).click();
+  await page.getByText("Observation", { exact: true }).last().click();
+  await expect(page.getByRole("dialog")).toContainText(
+    "Complete kernel message.",
+  );
+  await page.keyboard.press("Escape");
+  await page.getByRole("tab", { name: "Results" }).click();
+  await screenshot(page, "ledger");
+  await page.getByRole("tab", { name: "Report" }).click();
+  await screenshot(page, "report");
+  await page.getByRole("button", { name: "Inspect Trade count 3" }).click();
+  await expect(page.getByRole("dialog")).toContainText("a".repeat(64));
+  await page.getByRole("button", { name: "Open producing cell" }).click();
+  await expect(
+    page.getByRole("dialog", { name: "Producing cell" }),
+  ).toContainText("print(trades)");
+  await page.keyboard.press("Escape");
+  await expect(
+    page.getByRole("button", { name: "Inspect Trade count 3" }),
+  ).toBeFocused();
+  await page.getByRole("tab", { name: "Graph", exact: true }).click();
+  await page.setViewportSize({ width: 800, height: 600 });
+  const task = page.getByRole("button", {
+    name: /Branch agent Mean reversion/,
+  });
+  await task.focus();
+  await page.keyboard.press("Enter");
+  await expect(
+    page.getByRole("heading", { name: "Mean reversion", exact: true }),
+  ).toBeFocused();
+  await screenshot(page, "narrow");
+  await page.getByRole("button", { name: "Back to graph" }).click();
+  await expect(task).toBeFocused();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+});
+test("paper account and public quote require separate user actions", async ({
+  page,
+}) => {
+  const paper: PaperAccount = {
+    enabled: false,
+    cash: 1000,
+    positions: [],
+    quote: null,
+    fills: [],
+  };
+  const requests: string[] = [];
+  await page.route(origin + path + "/paper", (r) => {
+    if (r.request().method() === "POST") {
+      const data = r.request().postDataJSON();
+      requests.push(data.action);
+      if (data.action === "enable") paper.enabled = true;
+      if (data.action === "quote")
+        paper.quote = {
+          id: "public-book",
+          market: "example",
+          title: "Example public book",
+          bid: 0.4,
+          ask: 0.42,
+          bid_size: 100,
+          ask_size: 100,
+          min_quantity: 5,
+          used: false,
+          observed_at: new Date().toISOString(),
+          expires_at: new Date(Date.now() + 60000).toISOString(),
+        };
+      if (data.action === "buy") {
+        expect(data).toMatchObject({
+          quantity: 5,
+          market: "example",
+          quote_id: "public-book",
+        });
+        paper.quote!.used = true;
+      }
+    }
+    return r.fulfill({ json: paper });
+  });
+  await workspace(page, null);
+  await page.getByRole("tab", { name: "Paper trading" }).click();
+  await expect(page.getByText("Simulation is off")).toBeVisible();
+  await screenshot(page, "paper-off");
+  expect(requests).toEqual([]);
+  await page.getByRole("button", { name: "Enable paper trading" }).click();
+  await expect(page.getByText("$1,000.00")).toBeVisible();
+  expect(requests).toEqual(["enable"]);
+  await page.getByRole("button", { name: "Fetch public quote" }).click();
+  await expect(
+    page.getByRole("button", { name: "Simulate sell" }),
+  ).toBeDisabled();
+  await screenshot(page, "paper-on");
+  await page.getByRole("button", { name: "Simulate buy" }).click();
+  await expect(
+    page.getByText("Fetch a fresh quote to simulate another fill."),
+  ).toBeVisible();
+  expect(requests).toEqual(["enable", "quote", "buy"]);
+});
+
+test("question-first home, optional starter, local inputs and generic run consent", async ({
+  page,
+}) => {
+  await workspace(page, null);
+  let loaded: string[] = [];
+  await page.route(origin + "/projects/*/inputs**", (r) => {
+    if (r.request().method() === "POST") {
+      expect(r.request().headers()["content-type"]).toBe(
+        "application/octet-stream",
+      );
+      expect(r.request().postData()).toBe("x,y\n1,2");
+      loaded.push(new URL(r.request().url()).searchParams.get("name")!);
+    }
+    return r.fulfill({
+      json: { files: loaded.map((name) => ({ name, bytes: 7 })) },
+    });
+  });
+  await page.goto("/");
+  await expect(
+    page.getByRole("button", {
+      name: "Prediction market strategies",
+      exact: true,
+    }),
+  ).toHaveCount(0);
+  await screenshot(page, "home");
+  await page
+    .getByRole("button", { name: "New project", exact: true })
+    .last()
+    .click();
+  await page
+    .getByRole("button", { name: /Recover a noisy sensor signal/ })
+    .click();
+  await expect(page.getByLabel("Research question")).toHaveValue(
+    "Which smoothing method best recovers the clean sensor signal on held-out timestamps?",
+  );
+  await screenshot(page, "starter");
+  await page
+    .getByLabel("Research question")
+    .fill("How stable is the sensor filter?");
+  await page.getByRole("button", { name: "Create project" }).click();
+  await expect(
+    page.getByRole("button", { name: "Configure run" }),
+  ).toBeEnabled();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  expect(nativeCalls).toHaveLength(0);
+  expect(
+    await page.evaluate(
+      () => JSON.parse(localStorage.getItem("sift.projects.v1")!)[0].starter,
+    ),
+  ).toBe("sensor");
+  await expect(page.getByRole("tab", { name: "Paper trading" })).toHaveCount(0);
+  const chooser = page.waitForEvent("filechooser");
+  await page.getByRole("button", { name: "Add data" }).click();
+  await (
+    await chooser
+  ).setFiles({
+    name: "observations.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from("x,y\n1,2"),
+  });
+  await expect(page.getByRole("list", { name: "Project data" })).toContainText(
+    "observations.csv",
+  );
+  expect(loaded).toEqual(["observations.csv"]);
+  await screenshot(page, "generic-workspace");
+  await page.getByRole("button", { name: "Notebook", exact: true }).click();
+  await expect(page).toHaveURL(/\/projects\//);
+  expect(nativeCalls).toHaveLength(0);
+});
+test("a question alone creates a general project with a readable title", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page
+    .getByRole("button", { name: "New project", exact: true })
+    .last()
+    .click();
+  const q = "How does noise affect phase estimation?";
+  await page.getByLabel("Research question").fill(q);
+  const starter = page.getByRole("button", {
+    name: /Recover a noisy sensor signal/,
+  });
+  await starter.click();
+  await expect(page.getByLabel("Research question")).toHaveValue(q);
+  await starter.click();
+  await expect(page.getByLabel("Research question")).toHaveValue(q);
+  await page.getByRole("button", { name: "Create project" }).click();
+  await expect(page.getByRole("heading", { name: q })).toBeVisible();
+  const draft = await page.evaluate(
+    () => JSON.parse(localStorage.getItem("sift.projects.v1")!)[0],
+  );
+  expect(draft.name).toBe(q);
+  expect(draft.starter).toBeUndefined();
+});
+test("an archived task loads its node-specific activity", async ({ page }) => {
+  await workspace(page, { ...fixture, state: "complete", trace: [] });
+  const entry = {
+    seq: 1,
+    node: "2",
+    kind: "observation",
+    at: "2026-01-20T10:00:00Z",
+    detail: "The kernel evaluated the earlier slice.",
+  };
+  await page.route(origin + path + "/research/trace?node=2", (r) =>
+    r.fulfill({ json: { trace: [entry] } }),
+  );
+  await page.getByRole("button", { name: /Critic Review fills/ }).click();
+  await page
+    .getByRole("button", { name: /Branch agent Mean reversion/ })
+    .click();
+  await expect(page.locator(".node-events")).toContainText(entry.detail);
+  await page
+    .getByRole("button", { name: "View trace for Mean reversion" })
+    .click();
+  const dialog = page.getByRole("dialog", { name: "Activity trace" });
+  await dialog.getByText("Observation", { exact: true }).click();
+  await expect(dialog).toContainText(entry.detail);
+});

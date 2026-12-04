@@ -194,6 +194,7 @@ export function Dialog({
   );
 }
 export function Tabs({
+  label = "Notebook views",
   value,
   onChange,
   items,
@@ -201,11 +202,12 @@ export function Tabs({
   value: string;
   onChange: (v: string) => void;
   items: { id: string; name: string; content: ReactNode }[];
+  label?: string;
 }) {
   const reduced = useReducedMotion();
   return (
     <R.Root value={value} onValueChange={onChange}>
-      <R.List className="tabs" aria-label="Notebook views">
+      <R.List className="tabs" aria-label={label}>
         {items.map((i) => (
           <R.Trigger key={i.id} className="tab" value={i.id}>
             {i.name}

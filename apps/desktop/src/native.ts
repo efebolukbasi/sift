@@ -1,5 +1,6 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
-export type Kind = "compatible" | "anthropic" | "gemini";
+import type { RunSetup } from "./researchTypes";
+export type Kind = "openai" | "compatible" | "anthropic" | "gemini";
 export type Profile = {
   id: string;
   name: string;
@@ -24,6 +25,15 @@ export const removeProfile = (id: string) =>
   invoke<void>("provider_remove", { id });
 export const useProvider = (id: string, project: string | null) =>
   invoke("provider_action", { id, project });
+export const openAIProfile = (p: Profile) =>
+  (p.kind === "compatible" || p.kind === "openai") &&
+  p.endpoint.replace(/\/+$/, "") === "https://api.openai.com/v1" &&
+  p.has_key;
+export const startResearch = (
+  id: string,
+  project: string,
+  research: RunSetup,
+) => invoke("provider_action", { id, project, research });
 export type Session = { url: string; token: string };
 export const session = () => invoke<Session>("engine_session");
 export async function api<T>(path: string, body?: unknown): Promise<T> {
@@ -43,4 +53,29 @@ export async function api<T>(path: string, body?: unknown): Promise<T> {
       typeof data.detail === "string" ? data.detail : "Invalid request.",
     );
   return data;
+}
+
+export async function uploadProjectInput(project: string, file: File) {
+  const desktop = await session();
+  const res = await fetch(
+    desktop.url +
+      "/projects/" +
+      project +
+      "/inputs?name=" +
+      encodeURIComponent(file.name),
+    {
+      method: "POST",
+      headers: {
+        Authorization: "Bearer " + desktop.token,
+        "Content-Type": "application/octet-stream",
+      },
+      body: file,
+    },
+  );
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(
+      typeof err.detail === "string" ? err.detail : "Could not add this file.",
+    );
+  }
 }

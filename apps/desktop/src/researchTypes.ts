@@ -1,0 +1,189 @@
+import type { Draft } from "./data";
+export const sensorStarter = {
+  name: "Recover a noisy sensor signal",
+  question:
+    "Which smoothing method best recovers the clean sensor signal on held-out timestamps?",
+} as const;
+export const marketProject: Draft = {
+  id: "3f4b03f2-52c3-45de-8b03-3ce5ea020077",
+  name: "Prediction market strategies",
+  question:
+    "Which systematic strategies would have produced positive risk-adjusted returns on resolved prediction markets, after realistic fees, spreads, and slippage?",
+};
+export const roleNames = {
+  pi: "Principal investigator",
+  branch: "Branch agent",
+  critic: "Critic",
+  replicator: "Replicator",
+  synthesizer: "Synthesizer",
+};
+export type Role = keyof typeof roleNames;
+export const modelNames = ["gpt-5.4", "gpt-5.4-mini"] as const;
+export const defaultModels: Record<Role, string> = {
+  pi: modelNames[0],
+  branch: modelNames[1],
+  critic: modelNames[0],
+  replicator: modelNames[1],
+  synthesizer: modelNames[1],
+};
+export type ResearchNode = {
+  id: string;
+  role: string;
+  label: string;
+  state: string;
+  deps: string[];
+  branch: string;
+  detail: string;
+  notebook: string | null;
+  budget: number;
+};
+export type Evidence = {
+  id: string;
+  node: string;
+  metric: string;
+  value: number | null;
+  phase: string;
+  cell: string;
+  notebook: string;
+  run: string;
+  code_hash: string;
+  data_hash: string;
+  at?: string;
+  seed: number;
+};
+export type TraceEntry = {
+  seq: number;
+  node: string;
+  at: string;
+  kind: string;
+  detail: unknown;
+};
+export type CallRecord = {
+  node: string;
+  model: string;
+  input_tokens: number;
+  cached_tokens: number;
+  output_tokens: number;
+  streamed_chars?: number;
+  cost: number;
+  status: string;
+};
+export type Research = {
+  id: string;
+  state: string;
+  run_cap: number;
+  project_cap: number;
+  spent: number;
+  reserved: number;
+  unconfirmed?: number;
+  project_spent: number;
+  nodes: ResearchNode[];
+  ledger: Evidence[];
+  trace: TraceEntry[];
+  memory: { node: string; kind: string; text: string }[];
+  report: string;
+  calls: CallRecord[];
+  roles: Record<Role, string>;
+};
+export type ResearchControl =
+  | "pause"
+  | "resume"
+  | "stop"
+  | "redirect"
+  | "approve";
+export type RunSetup = {
+  action: "start" | "resume";
+  project_cap: number;
+  run_cap: number;
+  roles: Record<Role, string>;
+  sample: boolean;
+};
+export type PaperQuote = {
+  id: string;
+  market: string;
+  title: string;
+  bid: number | null;
+  ask: number | null;
+  bid_size: number;
+  ask_size: number;
+  min_quantity: number;
+  observed_at: string;
+  expires_at: string;
+  used: boolean;
+};
+export type PaperAccount = {
+  enabled: boolean;
+  cash: number;
+  positions: { market: string; quantity: number }[];
+  quote: PaperQuote | null;
+  fills: {
+    id: string;
+    market: string;
+    side: "buy" | "sell";
+    quantity: number;
+    price: number;
+    fee: number;
+    at: string;
+  }[];
+};
+export const displayName = (v: string) =>
+  v.replaceAll("_", " ").replace(/^./, (c) => c.toUpperCase());
+export const labelRole = (role: string) =>
+  roleNames[role as Role] ?? displayName(role);
+export const money = (value: number) =>
+  new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    minimumFractionDigits: 2,
+    maximumFractionDigits: value > 0 && value < 0.1 ? 5 : 2,
+  }).format(value);
+export const exactMoney = (value: number) =>
+  new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 8,
+  }).format(value);
+export const displayTime = (value: string) =>
+  new Date(value).toLocaleTimeString([], {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+export const terminal = (s: string) =>
+  [
+    "completed",
+    "complete",
+    "succeeded",
+    "pruned",
+    "cancelled",
+    "canceled",
+    "killed",
+    "stopped",
+    "failed",
+    "skipped",
+    "rejected",
+    "error",
+    "done",
+  ].includes(s);
+export function tone(
+  s: string,
+): "success" | "warning" | "running" | "error" | "idle" {
+  if (["complete", "completed", "succeeded", "done"].includes(s))
+    return "success";
+  if (["running", "streaming", "working"].includes(s)) return "running";
+  if (
+    [
+      "paused",
+      "approval",
+      "needs_approval",
+      "awaiting_approval",
+      "waiting_approval",
+      "interrupted",
+      "budget_limited",
+      "budget_blocked",
+      "blocked",
+    ].includes(s)
+  )
+    return "warning";
+  return ["failed", "error"].includes(s) ? "error" : "idle";
+}
