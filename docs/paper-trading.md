@@ -1,0 +1,11 @@
+# Paper trading
+
+Each project has an optional paper account with $1,000 of simulated cash. Open the paper view and enable it, then request a quote. Enter an open binary market slug or leave the field empty to discover a liquid YES/NO market. Enabling, viewing and disabling the account work offline. Each **Quote** action makes a public market-metadata request and an order-book request. The engine sends both requests directly from your device. [Public API endpoints](https://docs.polymarket.com/quickstart/reference/endpoints)
+
+The quote shows the YES bid and ask, available quantities across the best five levels, minimum order size, and the observation time supplied by the order book. A quote expires after thirty seconds. A simulated purchase walks the displayed asks and a sale walks the bids. Each fill uses the volume-weighted execution price. Insufficient depth, cash or holdings rejects the whole request. The maximum simulated holding in a market is one thousand whole shares. [Prices and order books](https://docs.polymarket.com/concepts/prices-orderbook)
+
+Sift applies the market’s published taker fee schedule at each matched price level. It charges the fee in virtual cash and rounds the total fee up to the nearest millionth of a dollar. Each observed book can fund one fill per project and market. The simulation omits queue position, network latency, rebates, settlement and changes in liquidity during execution. A closed contract can remain in the inventory. [Fee methodology](https://docs.polymarket.com/trading/fees)
+
+Fills, fees and balances persist in the local project database. Disabling the simulation clears the current quote and preserves its history. This mode handles simulated orders only. It has no exchange account connection, wallet, or order-submission endpoint.
+
+The public price feed is subject to its provider’s terms. Access depends on jurisdiction. Professional capital-market entities and market-data distributors should review the provider’s written-agreement requirements before requesting data. The app downloads quotes on demand for local use. Paper and backtested results do not guarantee future returns. [Source terms](https://polymarket.com/tos) · [Geographic restrictions](https://docs.polymarket.com/api-reference/geoblock)
