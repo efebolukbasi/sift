@@ -422,7 +422,7 @@ def source_receipts(store):
             raise ValueError("Cannot cite a changed or missing source.")
         from urllib.parse import quote
 
-        link = quote(os.path.relpath(file, base / "sources"), safe="/")
+        link = quote(os.path.relpath(file, (base / "sources").resolve()), safe="/")
         text = [
             "# " + markdown_text(rec["title"]),
             "",

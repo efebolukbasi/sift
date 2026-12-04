@@ -96,7 +96,11 @@ def test_event_methods_handle_missing_years_without_filling_or_changing_controls
 def test_event_comparison_through_scheduler_with_ties_and_replication(
     tmp_path, identical, reject_all
 ):
-    lab = Lab(tmp_path)
+    real = tmp_path / "workspace"
+    real.mkdir()
+    alias = tmp_path / "alias"
+    alias.symlink_to(real, target_is_directory=True)
+    lab = Lab(alias)
     project = lab.project(
         uuid4(),
         SimpleNamespace(
@@ -176,6 +180,15 @@ def test_event_comparison_through_scheduler_with_ties_and_replication(
             ]
             leaders = s.restore("panel-review", "leaders")
             report = s.info()["report"]
+            folder = project.folder / "research" / s.run
+            for name, expected in (
+                ("ledger", "](../tasks/"),
+                ("sources", "](../inputs/"),
+            ):
+                receipts = list((folder / name).glob("*.md"))
+                assert receipts and all(
+                    expected in receipt.read_text() for receipt in receipts
+                )
             if identical:
                 assert (
                     leaders == chosen

@@ -346,7 +346,11 @@ def write_ledger_receipts(store):
     evidence = store.ledger()
     folder = store.project.folder / "research" / store.run
     for m in evidence:
-        source = Path("..") / os.path.relpath(store.relative(m["notebook"]), folder)
+        source = Path(
+            os.path.relpath(
+                store.relative(m["notebook"]), (folder / "ledger").resolve()
+            )
+        )
         write_text(
             folder / "ledger" / (m["id"] + ".md"),
             f"# {markdown_text(m['metric'])}\n\nCaptured value: {m['value']}\n\n[Notebook]({source.as_posix()}) · cell `{m['cell']}` · run `{store.run}`\n\nCode SHA-256: `{m['code_hash']}`\n\nData SHA-256: `{m['data_hash']}`\n\nSeed: `{m['seed']}`\n\nPhase: {m['phase']}\n",
